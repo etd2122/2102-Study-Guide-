@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-11-18T21:00:00Z";
+window.ENTRIES_SAVED = "2026-12-02T17:00:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -6751,7 +6751,7 @@ window.ENTRIES = {
   "pdfs": [],
   "notes": "Every Python function and operator from the Python lectures so far, one card each: **what it does, when to use it, the R function you already know**, a tiny example run in Python with its output, and the usual mistake.\n\n**Find one by what you want to do:** search \"remove duplicates\", \"first element of a list\", \"convert text to number\" or \"lowercase\". **Python comes first in every search**, since the rest of the course is Python. To get the R version instead, say so: \"mean by group **in R**\", \"add a column in **tidyverse**\", or type an R function like `tapply(`. New cards get added with each Python lecture.",
   "takeaways": [],
-  "updatedAt": "2026-11-14T20:00:00Z",
+  "updatedAt": "2026-12-02T17:00:00Z",
   "chunks": [
    {
     "id": "kit-04-p00",
@@ -7236,6 +7236,51 @@ window.ENTRIES = {
     "question": "Use it when: You want an average (or count, sum) for each group: by day, by section.\n\nSearch words: group by, groupby, by group, tapply, aggregate, per group, mean by, average by, summarise",
     "code": "tips.groupby(\"time\")[\"tip\"].mean()\n#> time\n#> Dinner    3.102670\n#> Lunch     2.728088\n#> Name: tip, dtype: float64",
     "comment": "**Why / when:** R's `tapply(x, g, mean)` / `group_by() |> summarise()`. Beyond the slides, but the natural next step.\n\n**Watch out:** with a categorical group, add `observed=True`.\n\n**From:** Py 18 (beyond the slides)",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-cf1",
+    "label": "for x in ... / range() / enumerate() / zip() · loops",
+    "question": "Use it when: Repeat the same steps for every item, every position, or two lists at once.\n\nSearch words: python for loop, loop over list, iterate, range, seq_along, enumerate, index and value, zip, two lists, loop over dictionary, items",
+    "code": "for x in [10, 20]:\n    print(x)\n#> 10\n#> 20\nlist(range(3)), list(enumerate(['a', 'b'])), list(zip([1, 2], ['a', 'b']))\n#> ([0, 1, 2], [(0, 'a'), (1, 'b')], [(1, 'a'), (2, 'b')])\nfor k, v in {'a': 1, 'b': 2}.items():\n    print(k, v)\n#> a 1\n#> b 2",
+    "comment": "**Why / when:** `for x in v:` over values; `range(len(v))` over positions (0-based); `enumerate` gives both; `zip` pairs two lists (stops at the shorter); `.items()` gives a dict's keys and values. The body is indented; the colon is required.\n\n**R version:** `for (x in v) { }`, `seq_along(v)`, `names(l)`\n\n**From:** Py 20",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-cf2",
+    "label": "if / elif / else · a if cond else b · choose what to run",
+    "question": "Use it when: Run different code depending on a condition, or pick one of two values in one line.\n\nSearch words: python if else, else if, elif, conditional, ifelse, one line if, ternary, and or not",
+    "code": "x = -2\nif x < 0:\n    print('negative')\nelif x == 0:\n    print('zero')\nelse:\n    print('positive')\n#> negative\n'big' if x > 5 else 'small'\n#> 'small'",
+    "comment": "**Why / when:** only the first true branch runs, so put the strictest test first. One-liner: `value_if_true if cond else value_if_false`. Use `and` / `or` / `not` (pandas masks use `&` / `|` / `~`).\n\n**R version:** `if (c) {} else if (c2) {} else {}`, `if (c) a else b`; vectorized: `ifelse()` → `np.where()`\n\n**From:** Py 20",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-cf3",
+    "label": "continue / break · skip an item or stop a loop",
+    "question": "Use it when: Skip some items inside a loop, or stop the loop as soon as something happens.\n\nSearch words: python next, skip iteration, continue, break, stop loop, exit loop early",
+    "code": "out = []\nfor v in [1, -3, 5]:\n    if v < 0:\n        continue\n    out.append(v)\nout\n#> [1, 5]",
+    "comment": "**Why / when:** `continue` ends this pass and goes to the next item; `break` ends the whole loop (the rest of the items are never seen).\n\n**R version:** `next`, `break`\n\n**From:** Py 20",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-cf4",
+    "label": "try / except / raise · catch or throw an error",
+    "question": "Use it when: Keep going when something might fail, or stop with your own clear error message.\n\nSearch words: python tryCatch, catch error, exception, error handling, stop, raise error, TypeError, ValueError, isinstance, check type",
+    "code": "try:\n    float('abc')\nexcept ValueError as e:\n    print('could not convert:', e)\n#> could not convert: could not convert string to float: 'abc'\nisinstance('abc', str)\n#> True",
+    "comment": "**Why / when:** name the error you expect (`except ValueError`), never a bare `except:`. `raise TypeError('msg')` stops with your message. In a .qmd, a chunk meant to error needs `#| error: true`.\n\n**R version:** `tryCatch()`, `stop()`, `is.character()`\n\n**From:** Py 20",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-cf5",
+    "label": "def f(args): ... return · write a function",
+    "question": "Use it when: Package steps you'll reuse into a function, or return more than one value.\n\nSearch words: python function, define function, def, return, return two values, unpack, local variable, scope",
+    "code": "def lo_hi(v):\n    return min(v), max(v)\nlo, hi = lo_hi([4, 9, 1])\nlo, hi\n#> (1, 9)",
+    "comment": "**Why / when:** you must write `return`; without it the function gives `None`. `return a, b` returns a tuple you can unpack. Names created inside are local (gone afterwards).\n\n**R version:** `f <- function(v) { ... }`, last value or `return()`\n\n**From:** Py 20",
     "key": false,
     "lang": "python"
    }
@@ -8787,6 +8832,273 @@ window.ENTRIES = {
     "question": "With plotnine, draw a 20-bin histogram of tip, with bars split by lunch/dinner, in one panel per smoker value.",
     "code": "(p9.ggplot(tips)\n + p9.geom_histogram(p9.aes(\"tip\", fill=\"time\"), bins=20)\n + p9.facet_wrap(\"smoker\"))",
     "comment": "Matches **the fatalities plot**, on the tips data: x first in `aes`, `fill=` splits each bar, `facet_wrap` makes panels (No / Yes smoker).\n\n![Histograms of tip by smoker, filled by lunch vs dinner](files/plots/lec19-prac4.png)",
+    "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "py-20": {
+  "type": "py",
+  "num": "20",
+  "title": "Control flow in Python: for loops, if / elif / else, break / continue, try / except and functions",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "for loop",
+   "range",
+   "len",
+   "enumerate",
+   "zip",
+   "dict.items",
+   "keys",
+   "append",
+   "accumulator",
+   "assert",
+   "if",
+   "elif",
+   "else",
+   "truthy",
+   "conditional expression",
+   "continue",
+   "break",
+   "try",
+   "except",
+   "TypeError",
+   "raise",
+   "isinstance",
+   "def",
+   "return",
+   "scope",
+   "DRY",
+   "error: true"
+  ],
+  "pdfs": [
+   {
+    "name": "Lecture20 slides - Control Flow in Python.html",
+    "size": 3505258,
+    "type": "text/html"
+   }
+  ],
+  "notes": "Professor Goodrich's slides **Lecture20.html** (\"Control Flow in Python\"). This is the Python version of what you already did in R in **Lec 5** (if-else, loops) and **Lec 6** (functions): same ideas, new spelling. The big change from R: **no `{ }` and no `( )` around conditions. A colon `:` opens a block and indentation (4 spaces) is what's inside it.** Every output below came from running the code (Python 3.13).\n\n**R → Python, everything in this lecture:**\n\n| Task | R | Python |\n|---|---|---|\n| loop over values | `for (x in v) { ... }` | `for x in v:` + indented body |\n| loop over positions | `for (i in seq_along(v))` (1, 2, …) | `for i in range(len(v)):` (0, 1, …) |\n| position and value | `v[i]` inside a `seq_along` loop | `for i, x in enumerate(v):` |\n| two vectors together | `for (i in seq_along(a)) a[i]; b[i]` | `for x, y in zip(a, b):` |\n| names and values | `for (nm in names(l)) l[[nm]]` | `for k, v in d.items():` |\n| grow a result | `out <- c(out, x)` | `out.append(x)` |\n| if / else if / else | `if (c) {} else if (c2) {} else {}` | `if c:` / `elif c2:` / `else:` |\n| one-line if-else | `ifelse(c, a, b)` (vectorized) | `a if c else b` (one value) |\n| and / or / not | `&&` `\\|\\|` `!` | `and` `or` `not` |\n| skip to next pass | `next` | `continue` |\n| stop the loop | `break` | `break` |\n| catch an error | `tryCatch(expr, error = function(e) ...)` | `try:` / `except TypeError as e:` |\n| throw an error | `stop(\"message\")` | `raise TypeError(\"message\")` |\n| check type | `is.character(x)` | `isinstance(x, str)` |\n| write a function | `f <- function(a, b) { ... }` | `def f(a, b):` + indented body |\n| return | last line, or `return(x)` | **only** `return x` (no `return` → `None`) |\n\n**Four places the slides are wrong or misleading** (each one is explained in its card below):\n1. **Slide 21 (defaults):** `x = 2 if y else 1` is **not** the same as the `if y: x = 1 / else: x = 2` block above it. It's backwards: with `y = True` the block gives 1, the one-liner gives 2. The matching one-liner is `x = 1 if y else 2`.\n2. **Slide 13 (dictionaries):** \"dictionaries are not ordered\" was true before Python 3.7. Now a dict loops in the order you **inserted** the keys, every time.\n3. **Slide 20 (elif):** \"with `x = -2`, it is unclear which line will be printed.\" It is clear: `x < 0` is checked first and is True, so it prints `x is bad` and never looks at the `elif`. The point he's making is that the **overlapping conditions** are bad style, not that Python is unpredictable.\n4. **Slide 7** mentions `n`, but the code uses `len(nums)` directly. Same thing: `n = len(nums)`.\n\n**For homework in Quarto (.qmd):** a chunk that throws an error stops the whole render. When you *want* to show an error (like slide 27), put `#| error: true` as the first line of the chunk; that's what the comment in his code is about.\n\n**Textbook:** *Python for Data Analysis*, [Chapter 2, Python Language Basics](https://wesmckinney.com/book/python-basics.html) (the \"Control Flow\" section: `if`, `for`, `while`, `range`, ternary expressions) and [Chapter 3, Built-In Data Structures, Functions, and Files](https://wesmckinney.com/book/python-builtin.html) (`enumerate` and `zip` in 3.1; functions, scope, returning multiple values and \"Errors and Exception Handling\" in 3.2).",
+  "takeaways": [
+   "A for loop: for VARIABLE in COLLECTION: then the body indented 4 spaces. The colon and the indentation are required; there are no { }.",
+   "The loop variable keeps its LAST value after the loop ends: after for num in [1, 3, -1, 10], num is 10.",
+   "range(n) gives 0, 1, ..., n-1 (starts at 0, stops BEFORE n). range(len(x)) loops over the positions of x, like seq_along(x) in R but 0-based.",
+   "enumerate(x) gives (position, value) pairs: for i, val in enumerate(x):",
+   "zip(a, b) pairs up two lists element by element: for x, y in zip(a, b):. It stops at the SHORTER list, silently.",
+   "Looping over a dict gives its KEYS. Use for k, v in d.items(): for keys and values. Dicts keep insertion order (Python 3.7+).",
+   "To keep results, make an empty list BEFORE the loop and .append() inside it. Re-running the loop without resetting the list doubles it.",
+   "To total something, set total = 0 before the loop and do total = total + x (or total += x) inside it.",
+   "if / elif / else: only the FIRST true branch runs; else catches everything left over, so order matters.",
+   "if x: on a non-boolean tests whether it's empty: '', [], {}, 0 and None are False; anything else is True.",
+   "Plain Python uses and / or / not. In pandas masks you use & / | / ~ instead (with parentheses).",
+   "One-line if-else: value_if_true if condition else value_if_false. The slide's x = 2 if y else 1 is backwards from its own if/else block.",
+   "continue skips the rest of THIS pass and goes to the next item; break stops the WHOLE loop.",
+   "try: ... except TypeError as e: catches only that error type and e holds the message. A bare except: hides every bug, so name the error.",
+   "raise TypeError('message') stops the code with your own error, like stop() in R. isinstance(x, str) checks the type.",
+   "def name(args): with an indented body. Without return, a function returns None. return a, b returns a tuple you can unpack: lo, hi = f(x).",
+   "Variables made inside a function are local: they don't exist outside it (NameError).",
+   "In a .qmd, add #| error: true to a chunk that's supposed to error, or the render stops."
+  ],
+  "updatedAt": "2026-12-02T17:00:00Z",
+  "chunks": [
+   {
+    "id": "py-20-dry",
+    "label": "Why loops: don't repeat yourself (DRY)",
+    "question": "",
+    "code": "print(1)\n#> 1\nprint(3)\n#> 3\nprint(-1)\n#> -1\nprint(10)\n#> 10\nnums = [1, 3, -1, 10]          # the data lives in ONE place\nfor num in nums:\n    print(num)\n#> 1\n#> 3\n#> -1\n#> 10",
+    "comment": "The first four lines do the same thing four times. If you then want `abs()` of each number you'd have to edit **four** lines; with the loop you edit **one** (`print(abs(num))`), and the list can be any length. That's the slide's **DRY** rule (don't repeat yourself), and its second rule: **don't hard-code data**. Keep it in one variable (or a file) so a change shows up everywhere it's used.\n\nSame loop in R: `for (num in nums) { print(num) }`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-for",
+    "label": "The for loop: colon, indentation, and the loop variable",
+    "question": "",
+    "code": "nums = [1, 3, -1, 10]\nfor num in nums:\n    print(num)\n#> 1\n#> 3\n#> -1\n#> 10\nnum                             # still exists after the loop: the LAST value\n#> 10",
+    "comment": "The shape is always:\n\n```\nfor VARIABLE in COLLECTION:\n    CODE_THAT_WILL_BE_REPEATED\n    CODE_THAT_WILL_BE_REPEATED\n```\n\n- **`for` and `in`** are keywords; the **colon** ends the first line. Forget it and you get `SyntaxError: expected ':'`.\n- **The body is whatever is indented** under it (4 spaces). The first line that isn't indented is *after* the loop and runs once.\n- **`num` is created by the loop** and changes each pass: 1, then 3, then -1, then 10. The name is your choice; singular `num` for plural `nums` is just a readable habit.\n- **After the loop, `num` is still 10.** Same in R.\n\n**Watch out:** mixing tabs and spaces, or indenting one line 3 spaces and the next 4, gives `IndentationError`. In RStudio, select the lines and use the Tab / Shift+Tab keys to fix them together.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-range",
+    "label": "Looping over positions: range(len(x)) and two lists at once",
+    "question": "",
+    "code": "list(range(4))                  # 0, 1, 2, 3: starts at 0, stops BEFORE 4\n#> [0, 1, 2, 3]\nnums = [1, 3, -1, 10]\nfor index in range(len(nums)):\n    num = nums[index]\n    print(index, num)\n#> 0 1\n#> 1 3\n#> 2 -1\n#> 3 10\n\nheights = [70, 71, 68]\nweights = [180, 172, 160]\nn = len(heights)\nfor i in range(n):\n    print('For person', i, 'their height is', heights[i],\n          'and their weight is', weights[i])\n#> For person 0 their height is 70 and their weight is 180\n#> For person 1 their height is 71 and their weight is 172\n#> For person 2 their height is 68 and their weight is 160",
+    "comment": "Loop over **positions** when you need the same position in two lists that are in the same order (his example: midterm and final scores sorted by name). Here person 0 is 70 inches and 180 lbs.\n\n- **`range(n)`** gives 0, 1, …, n−1. It's lazy (it doesn't build the list), so wrap it in `list()` to see it.\n- **`range(len(nums))`** is Python's `seq_along(nums)`, except it starts at **0**, not 1.\n- Everyone calls the position **`i`**.\n\n| R | Python |\n|---|---|\n| `seq_along(x)` → 1 2 3 | `range(len(x))` → 0 1 2 |\n| `1:4` | `range(1, 5)` (stop is **excluded**) |\n| `seq(0, 10, by = 2)` | `range(0, 11, 2)` |\n\n**Watch out:** `range(len(x))` stops at the last position automatically. `range(len(x) + 1)` or `range(1, len(x))` (an R habit) gives `IndexError: list index out of range` or skips the first item.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-enumerate",
+    "label": "Position and value together: enumerate()",
+    "question": "",
+    "code": "nums = [1, 3, -1, 10]\nfor index, num in enumerate(nums):\n    print('index is {}'.format(index), '| num is', num)\n#> index is 0 | num is 1\n#> index is 1 | num is 3\n#> index is 2 | num is -1\n#> index is 3 | num is 10\nlist(enumerate(nums))           # what enumerate actually hands the loop\n#> [(0, 1), (1, 3), (2, -1), (3, 10)]\nindex, num = (0, 1)             # \"unpacking\": two names, one tuple\nindex\n#> 0",
+    "comment": "`enumerate(nums)` hands the loop **(position, value) pairs**, so you skip the `num = nums[index]` line. `for index, num in ...` works because Python can assign two names from one tuple at once: `index, num = (0, 1)` sets `index = 0` and `num = 1`.\n\n`'index is {}'.format(index)` puts the value where `{}` is, like `paste()` / `sprintf()` in R. The modern way is an **f-string**: `f'index is {index}'`. Both work.\n\n**Watch out:** the order is **position first, value second**. `for num, index in enumerate(nums)` runs fine but the names are swapped, so every later line is quietly wrong.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-record",
+    "label": "Keeping results: start an empty list, .append() inside the loop",
+    "question": "",
+    "code": "nums = [1, 3, -1, 10]\nrecord_keeper = []                       # 1. empty list OUTSIDE the loop\nfor num in nums:\n    record_keeper.append(42 * num % 13)  # 2. add one result per pass\nprint(record_keeper)\n#> [3, 9, 10, 4]\n\nfor num in nums:                         # run it again WITHOUT resetting...\n    record_keeper.append(42 * num % 13)\nrecord_keeper                            # ...and it has 8 values, not 4\n#> [3, 9, 10, 4, 3, 9, 10, 4]",
+    "comment": "Anything you **assign** inside a loop (`result = ...`) is overwritten each pass, so only the last value survives. To keep all of them: make a container **before** the loop and **add to** it inside.\n\n- **`.append(x)`** adds one item to the end of the list (R: `out <- c(out, x)`, or filling `out[i]`).\n- **`42 * num % 13`** is `(42 * num) % 13` (multiply first, then remainder): 42 % 13 = 3, 126 % 13 = 9, −42 % 13 = **10** (Python's remainder takes the sign of 13, same as R's `%%`), 420 % 13 = 4.\n\n**Watch out (the slide's warning):** re-running only the loop, without `record_keeper = []` above it, keeps the old results and adds the new ones. In a .qmd always put the empty list **in the same chunk** as the loop.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-total",
+    "label": "Adding things up in a loop (an accumulator)",
+    "question": "",
+    "code": "nums = [1, 3, -1, 10]\ntotal = 0                     # start at 0 for a sum (1 for a product)\nfor num in nums:\n    total = total + num       # same as: total += num\ntotal\n#> 13\nassert total == sum(nums)     # silent if True, AssertionError if not\nbiggest = nums[0]             # a running max works the same way\nfor num in nums:\n    if num > biggest:\n        biggest = num\nbiggest\n#> 10",
+    "comment": "Same pattern as the list, but the \"record\" is one number that each pass **builds on**: new total = old total + this value. Passes: 0 → 1 → 4 → 3 → 13.\n\n- **`total += num`** is shorthand for `total = total + num` (also `-=`, `*=`).\n- **`assert condition`** checks your work: it does nothing when the condition is True and stops with `AssertionError` when it's False. The slide writes `assert(total == sum(nums))`; the parentheses are harmless but `assert` isn't a function.\n- The running max shows you can put an `if` inside the loop body (indent it one more level).\n\nIn practice you'd use `sum(nums)` / `max(nums)` (or `.sum()` / `.max()` on a pandas column). The loop is how you do it when there's **no** built-in for what you need.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-dict",
+    "label": "Looping over a dictionary: keys, and .items() for keys + values",
+    "question": "",
+    "code": "demo = {'a': 1, 'b': 2, 'd': 4}\nfor key in demo:                  # a dict loops over its KEYS\n    print(key)\n#> a\n#> b\n#> d\nfor key, val in demo.items():     # keys AND values\n    print('The key {} maps to the value {}'.format(key, val))\n#> The key a maps to the value 1\n#> The key b maps to the value 2\n#> The key d maps to the value 4\nlist(demo.items())\n#> [('a', 1), ('b', 2), ('d', 4)]",
+    "comment": "- **`for key in demo:`** gives the keys. `for key in demo.keys():` is the same thing, spelled out.\n- **`demo.items()`** gives `(key, value)` pairs, unpacked into two names, just like `enumerate`. `demo.values()` gives values only.\n- R version: `for (nm in names(l)) { l[[nm]] }`.\n\n**Slide correction:** the slide says dictionaries \"are not ordered\", so the loop order isn't predictable. That was true in old Python. Since **Python 3.7**, a dict always loops in the order the keys were **inserted** (here a, b, d). What dicts don't have is *positions*: `demo[0]` is a `KeyError`, not the first item.\n\n**Watch out:** changing a dict's keys (adding or deleting) while looping over it gives `RuntimeError: dictionary changed size during iteration`. Loop over `list(demo)` instead if you must.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-zip",
+    "label": "Two lists side by side: zip(), and building a dict in a loop",
+    "question": "",
+    "code": "a = [1, 2, 3]\nb = ['a', 'b', 'c']\nlist(zip(a, b))\n#> [(1, 'a'), (2, 'b'), (3, 'c')]\noutput = {}                        # an empty DICT (an empty set is set())\nfor ai, bi in zip(a, b):\n    output.update({bi: ai})        # or: output[bi] = ai\nprint(output)\n#> {'a': 1, 'b': 2, 'c': 3}\ndict(zip(b, a))                    # same dict, one line\n#> {'a': 1, 'b': 2, 'c': 3}\nlist(zip([1, 2, 3], ['x', 'y']))   # lengths differ: stops at the shorter\n#> [(1, 'x'), (2, 'y')]",
+    "comment": "`zip(a, b)` pairs the 1st items, the 2nd items, and so on. It does the job of `range(len(...))` + indexing with less clutter.\n\n**His question, \"What type of object is this?\":** `output = {}` is an empty **dict**. `{}` is never an empty set; for that you need `set()`.\n\nInside the loop, `output.update({bi: ai})` adds one key-value pair. `output[bi] = ai` is the shorter way to do the same, and `dict(zip(keys, values))` builds the whole thing at once.\n\n**Watch out:** when the lists have different lengths, `zip` **silently drops** the extras (the 3 above vanished). R would recycle or warn; Python says nothing. Check `len(a) == len(b)` first when it matters.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-if",
+    "label": "if / else, and what counts as True (empty vs. not)",
+    "question": "",
+    "code": "x = ''\nif x:\n    print('x is not empty')\n    print(x)\nelse:\n    print('x seems to be empty')\n#> x seems to be empty\nbool(''), bool([]), bool({}), bool(0), bool(None)\n#> (False, False, False, False, False)\nbool('hi'), bool([0]), bool(-1)\n#> (True, True, True)\na = [1, 2, 3]\nif len(a) >= 10:                  # a comparison already gives True/False\n    print('big')\nelse:\n    print('small')\n#> small",
+    "comment": "```\nif CONDITION:\n    CODE_TO_RUN_IF_CONDITION_IS_TRUE\nelse:\n    CODE_TO_RUN_IF_CONDITION_IS_FALSE\n```\n\nNo parentheses around the condition, a colon after it and after `else`, bodies indented. The `else` part is optional; an `if` alone just does nothing when the condition is False.\n\nThe condition can be:\n- **A comparison** (`len(a) >= 10`), already True or False.\n- **Any object.** Python calls `bool(x)` on it: **empty or zero is False** (`''`, `[]`, `{}`, `0`, `None`); anything else is True, even `[0]` (a list with one item) and `-1`. So `if x:` means \"if x has something in it\".\n\nR is stricter: `if (\"\")` is an error in R. And R's `if` needs **one** True/False; a pandas Series in `if` gives `ValueError: The truth value of a Series is ambiguous` (use `.any()` / `.all()`, or a mask with `.loc`).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-elif",
+    "label": "elif: only the first true branch runs, so order matters",
+    "question": "",
+    "code": "for x in [2, -2, 7]:\n    if x < 0:\n        print(x, 'is bad')\n    elif x >= -3 and x < 5:       # Python also allows: -3 <= x < 5\n        print(x, 'is okay')\n    else:\n        print(x, 'is good')\n#> 2 is okay\n#> -2 is bad\n#> 7 is good",
+    "comment": "`elif` is R's `else if`. Python checks the conditions **top to bottom** and runs **only the first one that's True**; the rest are skipped, even if they'd also be True. `else` catches whatever is left.\n\nHis example is \"intentionally bad\": `x < 0` and `x >= -3` **overlap** (−3 to −1 fits both). With **x = −2** the slide says it's \"unclear which line will be printed\", but it isn't: `x < 0` comes first, so **`-2 is bad`**, as the output shows. The real lessons:\n\n1. **Order matters.** Swap the first two branches and −2 becomes \"okay\".\n2. **`else` takes everything left over**, including values you didn't think about (7 lands in \"good\" without any test that says so).\n3. **Python won't warn** you that the logic is odd.\n\n`and` / `or` / `not` are words in plain Python (R: `&&` / `||` / `!`). Python also lets you chain: `-3 <= x < 5`.\n\n**Watch out:** in **pandas** it's the opposite: masks need `&` / `|` / `~` with parentheses; `and` on a Series is an error.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-ternary",
+    "label": "Defaults and one-line if-else (the slide's version is backwards)",
+    "question": "",
+    "code": "y = True\nif y:\n    x = 1\nelse:\n    x = 2\nx                                 # the block gives 1\n#> 1\nx = 2 if y else 1                 # the slide's \"simpler\" version\nx                                 # gives 2: NOT the same\n#> 2\nx = 1 if y else 2                 # the one-liner that matches the block\nx\n#> 1\nx = 2                             # \"default, then overwrite\" style\nif y:\n    x = 1\nx\n#> 1",
+    "comment": "The one-line form is **`value_if_true if condition else value_if_false`**. So `2 if y else 1` means \"2 when y is True\", but the block above it gives **1** when y is True. **The slide's two versions disagree**; the output proves it. The matching one-liner is `x = 1 if y else 2`.\n\nThe idea he's describing (\"x is defaulted to 2 and overwritten if y is True\") is the last version: assign a default first, then change it only when the condition holds. Its advantage, and the slide's real point: x always gets a value, so you can't forget to set it in some branch.\n\nR comparison: `x <- if (y) 1 else 2` is the same one-liner. `ifelse(y, 1, 2)` is the **vectorized** version; Python's one-liner works on one value at a time (for a NumPy array or pandas column use `np.where(cond, 1, 2)`).\n\n**Watch out on an exam:** read it as English, left to right: \"x is **1 if** y, **else 2**\". The value next to `if` is the True value.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-continue",
+    "label": "continue vs. break inside a loop",
+    "question": "",
+    "code": "nums = [1, -3, -4, 5]\noutput = []\nfor num in nums:\n    if num <= 0:\n        continue                  # skip the rest of THIS pass\n    output.append(num * 10)\nprint(output)\n#> [10, 50]\n\noutput = []\nfor num in nums:\n    if num <= 0:\n        break                     # stop the WHOLE loop\n    output.append(num * 10)\nprint(output)\n#> [10]",
+    "comment": "Same loop, one word different:\n\n- **`continue`** ends the current pass and jumps to the next item. −3 and −4 are skipped, 5 is still processed → `[10, 50]`. R: `next`.\n- **`break`** ends the loop completely. It stops at −3 and never reaches 5 → `[10]`. R: `break`.\n\nWhy bother: `if num <= 0: continue` at the top of the body is a **guard clause**. It saves wrapping the rest of the body in `if num > 0:` and indenting everything one more level, which is what his slide means by \"a lot of code indented due to a single condition\".\n\n**Watch out:** both only affect the **innermost** loop they're in. A `break` in an inner loop doesn't stop the outer one.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-try",
+    "label": "Catching errors: try / except, a specific error, and its message",
+    "question": "",
+    "code": "answer = 1\ntry:\n    print('the answer is ' + answer)\nexcept:\n    print('something went wrong')            # bare except: catches ANYTHING\n#> something went wrong\n\ntry:\n    print('the answer is ' + answer)\nexcept TypeError as e:\n    print('something about types went wrong')\n    print(e)                                  # the original message\n#> something about types went wrong\n#> can only concatenate str (not \"int\") to str\n\nanswer = \"1\"                                  # no error now: except is skipped\ntry:\n    print('the answer is ' + answer)\nexcept TypeError:\n    print('never printed')\n#> the answer is 1\nprint('the answer is ' + str(1))              # the real fix: convert\n#> the answer is 1",
+    "comment": "`'text' + 1` is a **TypeError**: Python won't join a string and a number (R's `paste()` would). `try` runs its body; if an error happens, Python jumps to `except` instead of crashing. If nothing goes wrong, `except` is skipped.\n\nThree versions from the slides, from worst to best:\n1. **`except:`** catches *every* error, including typos like a misspelled variable (`NameError`). The bug hides and you get \"something went wrong\" forever.\n2. **`except TypeError:`** catches only the error you expected; anything else still stops the program so you notice it.\n3. **`except TypeError as e:`** also keeps the error in `e`, so `print(e)` shows Python's own message.\n\nCommon error names: `TypeError` (wrong type), `ValueError` (right type, bad value: `float(\"abc\")`), `KeyError` (missing dict key / column), `IndexError` (position too big), `NameError` (no such variable), `ZeroDivisionError`. R version: `tryCatch(expr, error = function(e) print(conditionMessage(e)))`.\n\n**Watch out:** `try` is for errors you can't easily check first. Here the honest fix is `str(answer)`, not a try block.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-raise",
+    "label": "Your own error messages: raise and isinstance()",
+    "question": "",
+    "code": "value = 1                  # the slide calls this `input`; see below\nisinstance(value, str)\n#> False\nisinstance('hi', str), isinstance(3.5, (int, float))\n#> (True, True)\nif not isinstance(value, str):\n    raise TypeError('expecting str input but got non-str values')\n#> TypeError: expecting str input but got non-str values",
+    "comment": "`raise ErrorType('message')` stops the code on purpose with **your** message. It's R's `stop(\"message\")`. Use it at the top of a function to reject bad input with a clear explanation instead of a confusing error ten lines later.\n\n- **`isinstance(x, str)`** is True if x is a string. Give a tuple to allow several types: `isinstance(x, (int, float))`. R: `is.character(x)`, `is.numeric(x)`.\n- **`not`** flips True/False (R: `!`).\n\n**In a .qmd:** his chunk has `#| error: true` because otherwise **this error would stop Quarto from rendering** the whole file. Only use it on chunks that are supposed to fail; never to hide real errors in homework.\n\n**Watch out:** the slide names the variable `input`, which **replaces Python's built-in `input()` function** for the rest of your session. Same problem as naming something `list`, `sum`, `str` or `type`. Pick another name.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-def",
+    "label": "Writing functions: def, return, and returning several values",
+    "question": "",
+    "code": "def my_function(a, b):        # def, name, arguments, colon\n    print(\"a is\", a)           # body indented\n    print(\"b is\", b)\n    return None\n\nresult = my_function(1, \"two\")\n#> a is 1\n#> b is two\nprint(result)\n#> None\n\ndef min_max(values):\n    return min(values), max(values)    # really returns ONE tuple\n\nmin_max([4, 9, 1])\n#> (1, 9)\nlo, hi = min_max([4, 9, 1])            # unpack it into two names\nlo, hi\n#> (1, 9)",
+    "comment": "| R | Python |\n|---|---|\n| `f <- function(a, b) {` | `def f(a, b):` |\n| body in `{ }` | body indented |\n| last value returned automatically | **must write `return`**; otherwise returns `None` |\n| `return(list(lo = ..., hi = ...))` | `return lo, hi` (a tuple) |\n\n- **`my_function` prints but returns `None`.** Printing shows something on screen; returning hands a value back so you can store it. `result = my_function(...)` → `None`.\n- **\"Functions can return a tuple that can be unpacked\"** (the slide's last line, with no example): `return min(values), max(values)` gives `(1, 9)`, and `lo, hi = min_max(...)` splits it, same trick as `enumerate` and `.items()`.\n\n**Watch out:** forgetting `return` is the #1 function bug coming from R. The function runs, nothing errors, and you get `None` back. Then `None + 1` → `TypeError`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-scope",
+    "label": "Function scope: names made inside stay inside",
+    "question": "",
+    "code": "def make_name(first, last):\n    full_name = []             # local: only exists while the function runs\n    full_name.insert(0, first)\n    full_name.insert(1, last)\n    return full_name\n\nmake_name(\"Jennifer\", \"Mnookin\")\n#> ['Jennifer', 'Mnookin']\nfull_name                      # NameError: it was never created out here\n#> NameError: name 'full_name' is not defined\n\ngreeting = \"Hi\"                # global: made outside every function\ndef say(name):\n    return greeting + \", \" + name   # read from outside: allowed\nsay(\"Emmy\")\n#> 'Hi, Emmy'",
+    "comment": "Inside a function, Python looks for a name **locally first** (arguments and anything assigned in the body), then outside. So:\n\n- **`full_name` is local.** It's created when `make_name` runs and is gone when it returns. Outside, `full_name` → `NameError`. To keep it, store what the function returns: `n = make_name(...)`.\n- **Reading an outside variable works** (`greeting` in `say`), but relying on it makes the function depend on something that isn't in its arguments. Better: pass it in.\n- **`.insert(i, x)`** puts x at position i (Py 15); `.append(x)` would have done the same here.\n\nSame rule as R functions (R also has local variables), so nothing new except the spelling.\n\n**Watch out:** assigning to an outside name *inside* a function (`greeting = \"Yo\"`) makes a new **local** `greeting` and leaves the outside one unchanged.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-pandas",
+    "label": "Beyond the slides · loops with pandas, and when not to loop",
+    "question": "",
+    "code": "import pandas as pd\ntips = pd.read_csv(\"files/tips.csv\")\nfor col in tips.columns:                       # loop over column names\n    if pd.api.types.is_numeric_dtype(tips[col]):\n        print(col, round(tips[col].mean(), 2))\n    else:\n        print(col, \"is text:\", tips[col].nunique(), \"values\")\n#> total_bill 19.79\n#> tip 3.0\n#> smoker is text: 2 values\n#> day is text: 4 values\n#> time is text: 2 values\n#> size 2.57\n\nmeans = {}                                     # one mean per day, in a dict\nfor day in tips[\"day\"].unique():\n    means[day] = round(float(tips.loc[tips[\"day\"] == day, \"tip\"].mean()), 2)\nmeans\n#> {'Sun': 3.26, 'Sat': 2.99, 'Thur': 2.77, 'Fri': 2.73}\ntips.groupby(\"day\")[\"tip\"].mean().round(2)     # same thing, no loop\n#> day\n#> Fri     2.73\n#> Sat     2.99\n#> Sun     3.26\n#> Thur    2.77\n#> Name: tip, dtype: float64",
+    "comment": "Not on the slides, but this is how loops show up with real data.\n\n- **`for col in tips.columns:`** goes through the column names; `tips[col]` gets each column. The `if / else` treats numbers and text differently.\n- **Loop + dict** is the \"record keeper\" pattern with labels: one entry per day. The `float()` is only so the dict prints as plain numbers; without it pandas 3 shows `np.float64(3.26)`.\n- **The last line does the same without a loop.** For summaries by group, pandas (`.groupby`, `.mean()`, `.loc` masks, `np.where`) is shorter and much faster. Write a loop when there's no built-in way, or when the question says \"use a for loop\".\n\n**Reading the data:** this reads the copy attached to Py 18 (`files/tips.csv` on this site; save it next to your .qmd and use `pd.read_csv(\"tips.csv\")`). The slides' `pd.read_csv(\"https://tinyurl.com/5206tips\")` is the same 244 bills.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-prac1",
+    "label": "Practice 1 · count and keep with one loop",
+    "question": "Given `temps = [68, 74, 59, 81, 77, 62]`, use one for loop to (a) count how many are above 70 and (b) build a list of those temperatures converted to Celsius, `(t - 32) * 5 / 9`, rounded to 1 decimal.",
+    "code": "temps = [68, 74, 59, 81, 77, 62]\ncount = 0\nhot_c = []\nfor t in temps:\n    if t > 70:\n        count += 1\n        hot_c.append(round((t - 32) * 5 / 9, 1))\ncount\n#> 3\nhot_c\n#> [23.3, 27.2, 25.0]",
+    "comment": "Two record-keepers, both made **before** the loop: a number for the count, a list for the values. Both updates sit inside the `if`, so they only happen for temperatures over 70 (74, 81, 77).\n\nR version: `sum(temps > 70)` and `round((temps[temps > 70] - 32) * 5 / 9, 1)`, vectorized with no loop, which is what you'd do with a NumPy array too.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-prac2",
+    "label": "Practice 2 · zip + elif: letter grades",
+    "question": "`names = ['Ana', 'Ben', 'Cy', 'Di']` and `scores = [91, 78, 85, 64]`. Build a dict mapping each name to a letter: A for 90+, B for 80–89, C for 70–79, F otherwise.",
+    "code": "names = ['Ana', 'Ben', 'Cy', 'Di']\nscores = [91, 78, 85, 64]\ngrades = {}\nfor name, s in zip(names, scores):\n    if s >= 90:\n        grades[name] = 'A'\n    elif s >= 80:\n        grades[name] = 'B'\n    elif s >= 70:\n        grades[name] = 'C'\n    else:\n        grades[name] = 'F'\ngrades\n#> {'Ana': 'A', 'Ben': 'C', 'Cy': 'B', 'Di': 'F'}",
+    "comment": "Because only the first true branch runs, the `elif s >= 80` line doesn't need `and s < 90`: anyone with 90+ already took the first branch. **Check from the top down**, highest cutoff first. Writing `if s >= 70` first would give everyone 70+ a C.\n\n`zip` pairs each name with its score; `grades[name] = ...` adds a key. R: `cut(scores, c(-Inf, 70, 80, 90, Inf), labels = c(\"F\", \"C\", \"B\", \"A\"), right = FALSE)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-prac3",
+    "label": "Practice 3 · predict the output (continue, break, one-line if)",
+    "question": "Without running it, what do `out`, `last` and `label` hold at the end?",
+    "code": "out = []\nfor v in [3, 0, 8, -1, 6]:\n    if v == 0:\n        continue\n    if v < 0:\n        break\n    out.append(v * 2)\nlast = v\nlabel = \"positive\" if last > 0 else \"not positive\"\nout, last, label\n#> ([6, 16], -1, 'not positive')",
+    "comment": "Pass by pass: 3 → append 6. 0 → `continue` (skipped). 8 → append 16. −1 → `break`, loop over; 6 is never reached. So `out = [6, 16]`.\n\n`v` keeps the value it had when the loop stopped: **−1**, not 6. Then `\"positive\" if -1 > 0 else \"not positive\"` → `\"not positive\"`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-prac4",
+    "label": "Practice 4 · a function with a type check that returns two values",
+    "question": "Write `spread(values)` that raises a `TypeError` if `values` isn't a list, and otherwise returns the range (max − min) and the mean. Call it on `[4, 9, 1, 6]` and unpack the result. Then show what happens for `spread(5)` without crashing.",
+    "code": "def spread(values):\n    if not isinstance(values, list):\n        raise TypeError('spread() needs a list, got ' + type(values).__name__)\n    total = 0\n    for v in values:\n        total += v\n    return max(values) - min(values), total / len(values)\n\nrng, avg = spread([4, 9, 1, 6])\nrng, avg\n#> (8, 5.0)\ntry:\n    spread(5)\nexcept TypeError as e:\n    print('Error:', e)\n#> Error: spread() needs a list, got int",
+    "comment": "Every piece of the lecture in one function: `def`, a guard with `isinstance` + `raise`, an accumulator loop, `return a, b`, unpacking, and `try / except ... as e` to show the error without stopping the file.\n\n`type(values).__name__` gives the type's name as text (`'int'`), so the message says what was actually passed. In a .qmd you could instead call `spread(5)` in its own chunk with `#| error: true`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-20-prac5",
+    "label": "Practice 5 · skip bad entries with try / except",
+    "question": "`raw = ['3.5', '2', 'n/a', '4', 'seven']` came from a survey. Convert what you can to numbers, keep a list of the entries that failed, and report the mean of the good ones.",
+    "code": "raw = ['3.5', '2', 'n/a', '4', 'seven']\ngood, bad = [], []\nfor r in raw:\n    try:\n        good.append(float(r))\n    except ValueError:\n        bad.append(r)\ngood\n#> [3.5, 2.0, 4.0]\nbad\n#> ['n/a', 'seven']\nsum(good) / len(good)\n#> 3.1666666666666665",
+    "comment": "`float('n/a')` raises a **ValueError** (right type, string, but a bad value), so this is the error to catch, not `TypeError`. Catching only `ValueError` means a real bug, like a typo in a variable name, would still stop the code.\n\npandas does this in one line: `pd.to_numeric(pd.Series(raw), errors=\"coerce\")` turns the bad ones into `NaN`. R: `as.numeric(raw)` gives `NA` plus a warning.",
     "key": false,
     "lang": "python"
    }

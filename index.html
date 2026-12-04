@@ -477,6 +477,7 @@ function groupOpen(t){
   return t==='hw' || t==='py' || !!(curId&&entries[curId]&&entries[curId].type===t);
 }
 const isPrac=c=>/-prac$/.test(c.id||'')||/(^|· )Practice\b/.test(c.label||'');
+const isExp=c=>/-exp$/.test(c.id||'');
 const isAlt=c=>/-sol2$/.test(c.id||'')||/Solution #2/.test(c.label||'');
 
 const $=s=>document.querySelector(s);
@@ -711,8 +712,9 @@ function answersHTML(list){
 }
 function codeSectionHTML(e,chunks){
   const all=chunks.map((c,i)=>[c,i]);
-  const prac=all.filter(([c])=>isPrac(c)), ans=all.filter(([c])=>!isPrac(c));
-  if(!prac.length||!ans.length){
+  const exp=all.filter(([c])=>isExp(c));
+  const prac=all.filter(([c])=>isPrac(c)&&!isExp(c)), ans=all.filter(([c])=>!isPrac(c)&&!isExp(c));
+  if(!ans.length||(!prac.length&&!exp.length)){
     const hide=(e.type==='prac'||e.type==='kit'||e.type==='core')&&!chunks.length;
     return `<section class="block" ${hide?'hidden':''}>
     <div class="block-h"><h3>Code<span class="count">${chunks.length} chunk${chunks.length===1?'':'s'}</span></h3></div>
@@ -725,11 +727,15 @@ function codeSectionHTML(e,chunks){
   return `<section class="block" id="codeTabs">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" type="button" data-act="tab" data-tab="ans" aria-selected="${tab==='ans'}">${first}<span class="count">${nMain}</span></button>
-      <button class="tab" role="tab" type="button" data-act="tab" data-tab="prac" aria-selected="${tab==='prac'}">Practice problems<span class="count">${prac.length}</span></button>
+      ${exp.length?`<button class="tab" role="tab" type="button" data-act="tab" data-tab="exp" aria-selected="${tab==='exp'}">Explained line by line<span class="count">${exp.length}</span></button>`:''}
+      ${prac.length?`<button class="tab" role="tab" type="button" data-act="tab" data-tab="prac" aria-selected="${tab==='prac'}">Practice problems<span class="count">${prac.length}</span></button>`:''}
     </div>
     <div class="tabpane" data-pane="ans" ${tab==='ans'?'':'hidden'}>
       ${ans.some(([c])=>isAlt(c))?'<p class="pane-intro">Each answer has its walkthrough beside it. Click <b>Alternative answer</b> under a part to see another way that also works.</p>':''}
       ${answersHTML(ans)}</div>
+    ${exp.length?`<div class="tabpane" data-pane="exp" ${tab==='exp'?'':'hidden'}>
+      <p class="pane-intro">Every line of the code, translated: what it's doing in plain English and what comes back (a table, a column, one number, or True/False). Start with the first card for how to read any pandas line.</p>
+      ${exp.map(([c,i])=>chunkHTML(c,i,{label:(c.label||'').replace(/^Explained · /,'')})).join('')}</div>`:''}
     <div class="tabpane" data-pane="prac" ${tab==='prac'?'':'hidden'}>
       <p class="pane-intro">${e.type==='hw'||e.type==='rec'?'New problems built the same way as each part, with different data, so you can practice the same steps. Each one says which part it matches.':'Practice problems that use the same tools on new data.'}</p>
       ${prac.map(([c,i])=>chunkHTML(c,i,{label:(c.label||'').replace(/Practice: a problem just like it\s*\((.*)\)\s*$/,'$1')})).join('')}</div>
@@ -865,6 +871,7 @@ function buildIndex(){
   const docs=[];
   for(const e of sorted()){
     (e.chunks||[]).forEach((c,i)=>{
+      if(isExp(c)) return;   // "Explained line by line" cards repeat the code of an answer card
       const code=(c.code||'').split('\n').filter(l=>!/^\s*#>/.test(l)).join('\n');
       const calls=(code.match(/[A-Za-z_.][A-Za-z0-9_.]*(?=\s*\()/g)||[]).map(x=>stem(x.toLowerCase()));
       const tf=new Map(); let len=0;
@@ -1001,6 +1008,7 @@ function csIndex(){
   const docs=[], df=new Map();
   for(const [eid,e] of Object.entries(entries)){
     (e.chunks||[]).forEach((c,i)=>{
+      if(isExp(c)) return;   // "Explained line by line" cards repeat the code of an answer card
       const code=(c.code||'').split('\n').filter(l=>!/^\s*#>/.test(l)).join('\n');
       if(!code.trim()&&!(c.question||'').trim()) return;
       const tf=new Map(); let len=0;
@@ -1693,7 +1701,7 @@ document.addEventListener('click',async ev=>{
   }
   if(act==='goto'){
     curId=b.dataset.eid; view='entry'; store('s2102.cur',curId);
-    const tc=(entries[curId]?.chunks||[])[+b.dataset.i]; entryTab=tc&&isPrac(tc)?'prac':'ans'; tabFor=curId;
+    const tc=(entries[curId]?.chunks||[])[+b.dataset.i]; entryTab=tc&&isExp(tc)?'exp':tc&&isPrac(tc)?'prac':'ans'; tabFor=curId;
     if(window.innerWidth<820){$('#side').classList.add('collapsed');$('#btnMenu').setAttribute('aria-expanded','false');}
     renderSide(); renderMain();
     const el=document.getElementById('ch-'+b.dataset.i);

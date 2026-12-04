@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="STAT UN2102 recitation notes on intermediate data wrangling with pandas.">
+<title>Intermediate Data Wrangling with pandas</title>
+<style>
+:root { --ink:#17283e; --muted:#435161; --blue:#1d4f93; --line:#dce3ec; --paper:#fff; --code:#f5f7fb; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:24px; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+a { color:var(--blue); text-underline-offset:3px; }
+a:hover { color:#12366c; }
+.skip { position:absolute; top:-100px; left:16px; z-index:10; background:white; padding:10px; }
+.skip:focus { top:12px; }
+.masthead { max-width:1240px; margin:auto; padding:48px 42px 30px; border-bottom:1px solid var(--line); }
+.eyebrow { color:var(--blue); font-weight:700; letter-spacing:.13em; font-size:12px; margin:0 0 12px; }
+.masthead h1 { font-size:clamp(29px,4vw,43px); line-height:1.2; letter-spacing:-.025em; max-width:850px; margin:0 0 14px; }
+.subtitle { margin:0; font-size:18px; color:var(--muted); }
+.edition { font-size:13px; color:var(--muted); margin:14px 0 0; }
+.toolbar { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
+button { border:1px solid #c9d4e1; background:white; border-radius:6px; padding:7px 12px; color:var(--ink); cursor:pointer; font-family:inherit; font-size:13px; font-weight:500; line-height:1.5; }
+button:hover { background:#edf3fb; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid #315d8e; outline-offset:3px; }
+.layout { display:grid; grid-template-columns:258px minmax(0,1fr); gap:55px; max-width:1240px; margin:auto; padding:34px 42px 70px; }
+.toc { position:sticky; top:24px; align-self:start; max-height:calc(100vh - 48px); overflow:auto; padding:2px 18px 16px 0; font-size:13px; line-height:1.5; }
+.toc summary { font-weight:700; font-size:14px; cursor:pointer; margin-bottom:13px; }
+.toc ul { list-style:none; padding:0; margin:0; }
+.toc ul ul { padding-left:15px; margin:5px 0 10px; font-size:12px; }
+.toc li { margin:9px 0; }
+.toc a { color:#435161; text-decoration:none; }
+.toc a:hover { color:var(--blue); text-decoration:underline; }
+main { min-width:0; max-width:820px; }
+main h2 { font-size:27px; line-height:1.28; letter-spacing:-.015em; margin:56px 0 18px; padding-top:6px; }
+main h2:first-child { margin-top:0; }
+main h3 { font-size:20px; line-height:1.4; margin:34px 0 14px; }
+main p { margin:14px 0; }
+main li { margin:7px 0; }
+main ul,main ol { padding-left:25px; }
+strong { font-weight:650; }
+code { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; font-size:.89em; }
+:not(pre)>code { color:#203e68; background:#eef3fa; padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { margin:0; white-space:pre; overflow-x:auto; padding:17px 19px; font:13px/1.7 "SFMono-Regular",Consolas,"Liberation Mono",monospace; tab-size:4; background:var(--code); }
+pre code { font-size:inherit; }
+div.sourceCode { margin:18px 0; overflow:visible; }
+details.code-block { border:1px solid var(--line); border-radius:7px; overflow:hidden; margin:18px 0; }
+details.code-block > summary { padding:8px 13px; font-size:12px; font-weight:650; background:#fafbfd; cursor:pointer; user-select:none; }
+details.code-block[open] > summary { border-bottom:1px solid var(--line); }
+details.code-block > div.sourceCode { margin:0; }
+details.code-block .copy-code { float:right; font-size:11px; padding:1px 8px; margin-top:-1px; }
+pre.console-output { background:#fff; border-left:3px solid #bbc9dc; padding:8px 16px; margin:12px 0 24px; color:#3b5169; }
+table { width:100%; border-collapse:collapse; margin:23px 0; font-size:14px; line-height:1.6; }
+th,td { text-align:left; border:1px solid var(--line); padding:10px 12px; vertical-align:top; }
+th { background:#edf2f9; font-weight:650; }
+tbody tr:nth-child(even) { background:#fafbfd; }
+.table-scroll { overflow-x:auto; }
+footer { border-top:1px solid var(--line); padding:23px 42px; color:var(--muted); font-size:12px; max-width:1240px; margin:auto; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #4e4e4e;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #a30000; font-weight: bold; } /* Alert */
+code span.an { color: #32535c; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #485418; } /* Attribute */
+code span.bn { color: #23583e; } /* BaseN */
+code span.bu { color: #005d00; } /* BuiltIn */
+code span.cf { color: #005d1b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #2f5275; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #32535c; font-style: italic; } /* Comment */
+code span.cv { color: #32535c; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #9a1b1b; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #23583e; } /* DecVal */
+code span.er { color: #a30000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #23583e; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #005d00; font-weight: bold; } /* Import */
+code span.in { color: #32535c; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #005d1b; font-weight: bold; } /* Keyword */
+code span.op { color: #4f4f4f; } /* Operator */
+code span.ot { color: #005d1b; } /* Other */
+code span.pp { color: #6d4700; } /* Preprocessor */
+code span.sc { color: #2f5275; } /* SpecialChar */
+code span.ss { color: #743f54; } /* SpecialString */
+code span.st { color: #2f5275; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #2f5275; } /* VerbatimString */
+code span.wa { color: #32535c; font-weight: bold; font-style: italic; } /* Warning */
+@media(max-width:900px) { .masthead { padding:30px 22px 25px; } .layout { display:block; padding:20px 22px 45px; } .toc { position:static; max-height:none; border-bottom:1px solid var(--line); padding:0 0 14px; margin-bottom:30px; } main h2 { font-size:25px; } footer { padding:20px 22px; } }
+@media print { body { font-size:10.5pt; line-height:1.5; } .masthead { padding:0 0 18px; } .masthead h1 { font-size:25pt; } .toolbar,.toc,.skip,.copy-code { display:none!important; } .layout { display:block; padding:10px 0 0; } main { max-width:none; } main h2 { font-size:17pt; margin:28px 0 12px; } main h3 { font-size:13pt; } h2,h3,summary { break-after:avoid; } pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:9pt; } details.code-block:not([open]) > :not(summary) { display:block!important; } table { font-size:9.5pt; } a { color:inherit; } footer { padding:20px 0; } }
+
+details.exercise-solution { border:1px solid var(--line); border-radius:7px; margin:22px 0 28px; overflow:hidden; }
+details.exercise-solution > summary { padding:10px 14px; color:var(--blue); font-weight:650; font-size:14px; cursor:pointer; }
+details.exercise-solution[open] > summary { border-bottom:1px solid var(--line); }
+.solution-body { padding:0 17px 8px; }
+@media print { details.exercise-solution:not([open]) { display:none; } }
+
+.heading-time {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: .56em;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: .8em;
+  vertical-align: middle;
+}
+.sourceCode pre { overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  .sourceCode pre { overflow: visible; }
+  pre > code.sourceCode { white-space: pre-wrap; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to lesson</a>
+<header class="masthead">
+<p class="eyebrow">COLUMBIA UNIVERSITY · STAT UN2102</p>
+<h1>Intermediate Data Wrangling with pandas</h1>
+
+</header>
+<div class="layout">
+<aside class="toc" aria-label="Table of contents"><details id="contents" open>
+<summary>Contents</summary><ul><li><a href="#setup">1. The roster and the two quiz exports</a></li><li><a href="#index">2. Combining the quiz exports and indexing the scores</a><ul><li><a href="#append">One row for each recorded score</a></li><li><a href="#multiindex">A two-level index for student and quiz</a></li></ul></li><li><a href="#merge">3. Join tables and audit the matches</a><ul><li><a href="#join-choice">Matching the roster to Quiz 2</a></li><li><a href="#four-joins">Four ways to choose the rows in the result</a></li><li><a href="#column-names">Matching IDs with different column names</a></li><li><a href="#many-one">Attaching a section to each enrolled score</a></li><li><a href="#many-many">Diagnosing a join that doubles the rows</a></li></ul></li><li><a href="#reshape">4. Reshape between long and wide</a><ul><li><a href="#pivot">One row per student, one column per quiz</a></li><li><a href="#melt">From sixteen cells to fifteen observed scores</a></li></ul></li><li><a href="#report">5. Worked example — mean gain by section</a><ul><li><a href="#paired-means">Two calculations for the morning section</a></li></ul></li><li><a href="#retake">6. A grading rule for retakes</a></li><li><a href="#alignment">7. Align grades by their labels</a><ul><li><a href="#move-level">Move a quiz label between the index and the columns</a></li><li><a href="#align-columns">Line up two score columns by student ID</a></li><li><a href="#fill-overlap">Fill a gap from a verified backup</a></li></ul></li><li><a href="#r-connections">8. Connections with R</a></li><li><a href="#closing">9. Reading the final report</a></li><li><a href="#reading">References</a></li></ul></details></aside>
+<main id="lesson">
+<p>Today we’ll use pandas to combine quiz records, check matches by student ID, and reshape the data to calculate average score changes by section.</p>
+<h2 id="setup">1. The roster and the two quiz exports</h2>
+<p>I’ll use a fictional class with eight students. Each row of the roster gives a student ID, a name, and a section. For example, ID 101 belongs to Ari in the morning section. Each quiz file has just two columns, the ID on a submission and its score. We can follow Ari through all three tables using the same ID.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python executed-code"><code class="sourceCode python"><span class="im">import</span> pandas <span class="kw">as</span> pd
+
+roster <span class="op">=</span> pd<span class="op">.</span>DataFrame({
+    <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: [<span class="dv">101</span>, <span class="dv">104</span>, <span class="dv">107</span>, <span class="dv">110</span>, <span class="dv">113</span>, <span class="dv">116</span>, <span class="dv">119</span>, <span class="dv">122</span>],
+    <span class="st">"</span><span class="st">student</span><span class="st">"</span>: [<span class="st">"</span><span class="st">Ari</span><span class="st">"</span>, <span class="st">"</span><span class="st">Bo</span><span class="st">"</span>, <span class="st">"</span><span class="st">Cam</span><span class="st">"</span>, <span class="st">"</span><span class="st">Dev</span><span class="st">"</span>, <span class="st">"</span><span class="st">Eli</span><span class="st">"</span>, <span class="st">"</span><span class="st">Fay</span><span class="st">"</span>, <span class="st">"</span><span class="st">Gia</span><span class="st">"</span>, <span class="st">"</span><span class="st">Han</span><span class="st">"</span>],
+    <span class="st">"</span><span class="st">section</span><span class="st">"</span>: [<span class="st">"</span><span class="st">AM</span><span class="st">"</span>, <span class="st">"</span><span class="st">PM</span><span class="st">"</span>, <span class="st">"</span><span class="st">AM</span><span class="st">"</span>, <span class="st">"</span><span class="st">PM</span><span class="st">"</span>, <span class="st">"</span><span class="st">AM</span><span class="st">"</span>, <span class="st">"</span><span class="st">PM</span><span class="st">"</span>, <span class="st">"</span><span class="st">AM</span><span class="st">"</span>, <span class="st">"</span><span class="st">PM</span><span class="st">"</span>],
+})
+quiz1 <span class="op">=</span> pd<span class="op">.</span>DataFrame({
+    <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: [<span class="dv">101</span>, <span class="dv">104</span>, <span class="dv">107</span>, <span class="dv">110</span>, <span class="dv">113</span>, <span class="dv">116</span>, <span class="dv">119</span>, <span class="dv">122</span>],
+    <span class="st">"</span><span class="st">score</span><span class="st">"</span>: [<span class="dv">60</span>, <span class="dv">82</span>, <span class="dv">75</span>, <span class="dv">90</span>, <span class="dv">55</span>, <span class="dv">88</span>, <span class="dv">70</span>, <span class="dv">68</span>],
+})
+quiz2 <span class="op">=</span> pd<span class="op">.</span>DataFrame({
+    <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: [<span class="dv">116</span>, <span class="dv">101</span>, <span class="dv">122</span>, <span class="dv">104</span>, <span class="dv">113</span>, <span class="dv">119</span>, <span class="dv">110</span>, <span class="dv">125</span>],
+    <span class="st">"</span><span class="st">score</span><span class="st">"</span>: [<span class="dv">91</span>, <span class="dv">68</span>, <span class="dv">72</span>, <span class="dv">85</span>, <span class="dv">64</span>, <span class="dv">78</span>, <span class="dv">94</span>, <span class="dv">86</span>],
+})
+
+<span class="bu">print</span>(roster<span class="op">.</span>head(<span class="dv">3</span>)<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))
+<span class="bu">print</span>(quiz2<span class="op">.</span>head(<span class="dv">3</span>)<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code> student_id student section
+        101     Ari      AM
+        104      Bo      PM
+        107     Cam      AM
+ student_id  score
+        116     91
+        101     68
+        122     72</code></pre>
+<p>The first output shows the first three people on the roster. The second shows three Quiz 2 submissions in the order they arrived. That file starts with a 91 for ID 116. The roster tells us that 116 is Fay. Ari’s 68 appears one row lower, beside ID 101.</p>
+<p>This difference in row order matters even for a simple subtraction. Taking the first score from each file would give us 91 minus 60, a gain of 31 points. Both numbers are valid quiz scores, and the arithmetic is correct. The problem is that the two numbers describe different people. Following ID 101 through both files gives us 68 minus 60. We can check an individual result like this before trusting any average calculated from the whole class.</p>
+<p>Each table starts numbering its own rows at zero. The <code>index=False</code> option hides those row numbers in this preview. The student IDs stay visible, so we can still tell whose score we’re reading.</p>
+<p>Both quiz files contain eight rows. The counts agree, but the IDs differ. Cam’s ID, 107, appears only in Quiz 1. ID 125 appears in Quiz 2 and has no roster entry. We’ll keep track of both when we put the files together.</p>
+<h2 id="index">2. Combining the quiz exports and indexing the scores</h2>
+<h3 id="append">One row for each recorded score</h3>
+<p>I’ll start by collecting all the submitted scores in one table. The two quiz files have the same column names, which makes it possible to put the rows from one underneath the rows from the other. There’s one detail to take care of first. In the original files, the file name tells us which quiz a score belongs to. If I stack the rows as they stand, that information will disappear. The row containing 101 and 68 will have nothing on it to say that Ari earned 68 on the second quiz.</p>
+<p>The two calls to <code>assign</code> give that information its own column. For the first table, the new column is called quiz, and every row receives the label quiz one. For the second table, the same column receives the label quiz two. The code passes both labeled tables to the pandas function <code>concat</code>, short for concatenate. By default, it attaches the second set of rows below the first and lines up columns by name.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python executed-code"><code class="sourceCode python">scores <span class="op">=</span> pd<span class="op">.</span>concat(
+    [quiz1<span class="op">.</span>assign(quiz<span class="op">=</span><span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>), quiz2<span class="op">.</span>assign(quiz<span class="op">=</span><span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>)],
+    ignore_index<span class="op">=</span><span class="cn">True</span>,
+)
+key <span class="op">=</span> [<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz</span><span class="st">"</span>]
+<span class="bu">print</span>(scores<span class="op">.</span>loc[scores[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="dv">101</span>)]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Score rows:</span><span class="st">"</span>, <span class="bu">len</span>(scores))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Repeated student IDs:</span><span class="st">"</span>, scores[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]<span class="op">.</span>duplicated()<span class="op">.</span>any())
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Repeated student–quiz pairs:</span><span class="st">"</span>, scores<span class="op">.</span>duplicated(key)<span class="op">.</span>any())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code> student_id  score   quiz
+        101     60 quiz_1
+        101     68 quiz_2
+Score rows: 16
+Repeated student IDs: True
+Repeated student–quiz pairs: False</code></pre>
+<p>The output shows Ari on two rows. The first holds the score 60 and the label for Quiz 1. The second holds 68 and the label for Quiz 2. The full table contains sixteen rows, the eight from the first export followed by the eight from the second. The option called <code>ignore_index</code> gives these rows a fresh sequence of row numbers. That’s useful because both exports originally had rows numbered zero through seven. The student IDs and quiz labels remain available as ordinary columns.</p>
+<p>The filter in the first print statement shows just Ari’s records. The checks on the next three lines still run on all sixteen scores.</p>
+<p>The last two print statements check for repeated records in two different ways. The first looks only at student ID. It finds that at least one ID occurs more than once and returns true. Ari is already an example. There’s a good reason for the repetition. A person who took both quizzes contributed two separate observations. Removing a row simply because its student ID repeated would throw away one of that person’s scores.</p>
+<p>The second check uses a list of two column names, student ID and quiz. Pandas calls a pair a duplicate only after it has seen that same ID with that same quiz. The two rows for Ari share their ID but carry different quiz labels. The check returns false because no pair repeats anywhere in these sixteen records. The pair is a useful <strong>key</strong> for the combined file. Given a student and a quiz, I can identify at most one recorded score.</p>
+<p>Uniqueness tells us that each recorded student–quiz pair appears once. It says nothing about pairs that are absent. For instance, the duplicate check passes even though Cam has no Quiz 2 row.</p>
+<h3 id="multiindex">A two-level index for student and quiz</h3>
+<p>Until now the ID and the quiz have lived in ordinary columns. Pandas can also use them as the labels along the left side of the table. A row index built from more than one column is called a <code>MultiIndex</code>. Here I’ll put student ID first and quiz second. I’ll then sort the index, which brings all rows for the same student together and orders the quiz labels within each student. That makes the new layout easy to read.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python executed-code"><code class="sourceCode python">indexed <span class="op">=</span> scores<span class="op">.</span>set_index(key)<span class="op">.</span>sort_index()
+<span class="bu">print</span>(indexed<span class="op">.</span>loc[<span class="dv">101</span>])
+<span class="bu">print</span>(indexed<span class="op">.</span>loc[(<span class="dv">101</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>), <span class="st">"</span><span class="st">score</span><span class="st">"</span>])
+<span class="bu">print</span>(indexed<span class="op">.</span>reset_index()<span class="op">.</span>columns<span class="op">.</span>tolist())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>        score
+quiz         
+quiz_1     60
+quiz_2     68
+68
+['student_id', 'quiz', 'score']</code></pre>
+<p>The first lookup supplies only 101. Since student ID is the first level, that selects all the rows under Ari’s ID. The output still needs labels to distinguish the two scores, and the quiz names supply those labels. The second lookup gives pandas the full pair. The parentheses hold the two pieces of one row label, ID 101 and Quiz 2. After that pair comes the name of the column to read. The result is the single number 68.</p>
+<p>The last line uses <code>reset_index</code> to turn the two index levels back into columns. Its output lists student ID, quiz, and score. We can also select by the inner level alone. Here <code>xs</code> selects the rows labeled Quiz 2 and leaves student ID as the index. I’ll sort those scores and display the highest three.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python executed-code"><code class="sourceCode python">second_scores <span class="op">=</span> indexed<span class="op">.</span>xs(<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>, level<span class="op">=</span><span class="st">"</span><span class="st">quiz</span><span class="st">"</span>)[<span class="st">"</span><span class="st">score</span><span class="st">"</span>]
+<span class="bu">print</span>(second_scores<span class="op">.</span>sort_values(ascending<span class="op">=</span><span class="cn">False</span>)<span class="op">.</span>head(<span class="dv">3</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>student_id
+110    94
+116    91
+125    86
+Name: score, dtype: int64</code></pre>
+<p>The highest score is 94 for ID 110, followed by 91 for ID 116 and 86 for ID 125. That last ID is a reminder about what this table represents. The score is genuinely present in the export. We still need the roster to decide whether it belongs in a report for enrolled students. Selecting a quiz and sorting its scores have done nothing to establish anyone’s enrollment.</p>
+<p>For the section report, the information we still need is the section attached to each enrolled student’s ID. That information lives in the roster, so our next operation will bring the two tables together.</p>
+<h2 id="merge">3. Join tables and audit the matches</h2>
+<h3 id="join-choice">Matching the roster to Quiz 2</h3>
+<p>So far we’ve used a student ID to find scores within a table. Now I’ll use that same ID to connect two tables. The roster supplies a name and a section for ID 101. The Quiz 2 export supplies a score of 68. A join brings those entries together because they have the same ID. Ari can be first in the roster and second in the quiz export, and the result still pairs Ari with 68.</p>
+<p>I’ll start by comparing the roster with Quiz 2. In this expression the roster is the table on the left, and the quiz export is the table on the right. The column named in <code>on</code> supplies the matching key. I use an outer join to give every ID in either file a row. Turning on the indicator adds a column called <code>_merge</code> that records which source supplied each ID.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python executed-code"><code class="sourceCode python">audit <span class="op">=</span> roster<span class="op">.</span>merge(
+    quiz2, on<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, how<span class="op">=</span><span class="st">"</span><span class="st">outer</span><span class="st">"</span>,
+    validate<span class="op">=</span><span class="st">"</span><span class="st">one_to_one</span><span class="st">"</span>, indicator<span class="op">=</span><span class="cn">True</span>,
+)
+unmatched <span class="op">=</span> audit<span class="op">.</span>loc[audit[<span class="st">"</span><span class="st">_merge</span><span class="st">"</span>]<span class="op">.</span>ne(<span class="st">"</span><span class="st">both</span><span class="st">"</span>), [<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, <span class="st">"</span><span class="st">_merge</span><span class="st">"</span>]]
+<span class="bu">print</span>(unmatched<span class="op">.</span>sort_values(<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>)<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Matched IDs:</span><span class="st">"</span>, audit[<span class="st">"</span><span class="st">_merge</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="st">"</span><span class="st">both</span><span class="st">"</span>)<span class="op">.</span>sum())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code> student_id     _merge
+        107  left_only
+        125 right_only
+Matched IDs: 7</code></pre>
+<p>The filter keeps every row whose indicator differs from the word “both.” That leaves two rows in the output. The first one is 107, Cam’s ID. The label <code>left_only</code> means Cam is on the roster and has no entry in this quiz export. The second is ID 125. Its label, <code>right_only</code>, means the export contains a submission with this ID, but the roster has no corresponding student.</p>
+<p>These two records need different follow-up. Cam might need a reminder. The score of 86 under ID 125 needs an enrollment check before it can enter a class report. Even though each file has exactly one unmatched entry, there is no evidence connecting those entries to each other. The remaining seven IDs occur on both sides. The last print statement counts them by adding the true values from the comparison with “both.”</p>
+<p>The validation setting adds a separate check. With <code>one_to_one</code>, each ID must occur at most once on each side. An ID can still be absent from one side, so the check succeeds with these two exceptions. The indicator tells us where the ID appears. Validation tells us whether the same ID appears more often than this particular join allows.</p>
+<h3 id="four-joins">Four ways to choose the rows in the result</h3>
+<p>The four familiar join types describe which IDs survive. An inner join keeps the seven shared IDs. A left join keeps those seven plus Cam. A right join keeps the seven plus the submission under 125. An outer join keeps the seven shared IDs and both exceptions, giving nine rows. These counts use the fact that each file has one row per ID. In a moment we’ll see what happens when a key repeats.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Join on student ID</th><th scope="col">Rows retained in this example</th><th scope="col">Count</th></tr></thead><tbody><tr><td><code>inner</code></td><td>Enrolled students with a Quiz 2 submission</td><td>7</td></tr><tr><td><code>left</code></td><td>All enrolled students</td><td>8</td></tr><tr><td><code>right</code></td><td>All Quiz 2 submissions</td><td>8</td></tr><tr><td><code>outer</code></td><td>All IDs in either file</td><td>9</td></tr></tbody></table></div>
+<p>For a class list with a Quiz 2 score beside each student, I want the roster to define the population. A left join from the roster keeps all eight students. I can see the effect by counting the rows and then counting the observed scores.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python executed-code"><code class="sourceCode python">quiz2_roster <span class="op">=</span> roster<span class="op">.</span>merge(quiz2, on<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, how<span class="op">=</span><span class="st">"</span><span class="st">left</span><span class="st">"</span>, validate<span class="op">=</span><span class="st">"</span><span class="st">one_to_one</span><span class="st">"</span>)
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Roster rows:</span><span class="st">"</span>, <span class="bu">len</span>(quiz2_roster))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Recorded Quiz 2 scores:</span><span class="st">"</span>, quiz2_roster[<span class="st">"</span><span class="st">score</span><span class="st">"</span>]<span class="op">.</span>count())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>Roster rows: 8
+Recorded Quiz 2 scores: 7</code></pre>
+<p>The table has eight rows and seven scores. Cam contributes a row, and the missing score is skipped by <code>count</code>. The right join also has eight rows, but the eighth ID would be 125 in place of Cam. Comparing the two lengths alone would miss that change in membership.</p>
+<p>There is a reason for keeping the indicator even when the join already shows a blank score. A grading system might record a submission before the instructor enters a grade. That student would have a row in each input and a missing value in the score column. The indicator would say <code>both</code>. For Cam, it says <code>left_only</code>. The distinction matters if the office uses this table to send reminders about missing submissions.</p>
+<h3 id="column-names">Matching IDs with different column names</h3>
+<p>In the files we started with, both ID columns have the same name. A quiz platform may instead export its ID as learner number. The values still identify the same students. I’ll give the Quiz 2 ID column that name in a copy of the table and join it to the original roster. This time I’ll specify the matching column separately for each source.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python executed-code"><code class="sourceCode python">platform <span class="op">=</span> quiz2<span class="op">.</span>rename(columns<span class="op">=</span>{<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: <span class="st">"</span><span class="st">learner_number</span><span class="st">"</span>})
+matched <span class="op">=</span> roster<span class="op">.</span>merge(
+    platform, left_on<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, right_on<span class="op">=</span><span class="st">"</span><span class="st">learner_number</span><span class="st">"</span>,
+    how<span class="op">=</span><span class="st">"</span><span class="st">left</span><span class="st">"</span>, validate<span class="op">=</span><span class="st">"</span><span class="st">one_to_one</span><span class="st">"</span>,
+)
+<span class="bu">print</span>(matched[[<span class="st">"</span><span class="st">student</span><span class="st">"</span>, <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, <span class="st">"</span><span class="st">learner_number</span><span class="st">"</span>, <span class="st">"</span><span class="st">score</span><span class="st">"</span>]]
+      <span class="op">.</span>head(<span class="dv">3</span>)<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>student  student_id  learner_number  score
+    Ari         101           101.0   68.0
+     Bo         104           104.0   85.0
+    Cam         107             NaN    NaN</code></pre>
+<p>The two column names in the output tell us where each ID came from. For Ari, both ID columns contain 101, and the score is 68. For Bo, both contain 104, and the score is 85. Cam’s roster ID is present on the left, and the learner number on the right is missing. That empty cell records what happened to the match. The left join kept Cam, and the quiz platform had no submission from that ID.</p>
+<p>With a recurring set of exports, we could rename the ID column once when reading each file and then use the same merge throughout. For an audit, keeping both original names can make the result easier to trace back to its source. In either case the match is valid because the two files use the same identifier for the same person.</p>
+<h3 id="many-one">Attaching a section to each enrolled score</h3>
+<p>I’ll now work with the table containing submissions for both quizzes. The goal is to attach the section to every score belonging to an enrolled student. I put the scores on the left, so two rows can carry Ari’s ID. The roster goes on the right, where Ari has just one entry. Both scores should receive the same section from that entry.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python executed-code"><code class="sourceCode python">enrolled <span class="op">=</span> scores<span class="op">.</span>merge(
+    roster, on<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, how<span class="op">=</span><span class="st">"</span><span class="st">inner</span><span class="st">"</span>, validate<span class="op">=</span><span class="st">"</span><span class="st">many_to_one</span><span class="st">"</span>,
+)
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Recorded scores:</span><span class="st">"</span>, <span class="bu">len</span>(scores))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Enrolled scores:</span><span class="st">"</span>, <span class="bu">len</span>(enrolled))
+<span class="bu">print</span>(enrolled<span class="op">.</span>loc[enrolled[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="dv">101</span>),
+                   [<span class="st">"</span><span class="st">student</span><span class="st">"</span>, <span class="st">"</span><span class="st">section</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz</span><span class="st">"</span>, <span class="st">"</span><span class="st">score</span><span class="st">"</span>]]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>Recorded scores: 16
+Enrolled scores: 15
+student section   quiz  score
+    Ari      AM quiz_1     60
+    Ari      AM quiz_2     68</code></pre>
+<p>This relationship is called many to one. Multiple submissions can point to one roster row. Repeated IDs on the scores side are expected. If the roster assigned the same ID to two rows, the validation would raise an error. Both assignments would need checking before the section information could be used.</p>
+<p>I used an inner join because a score needs a roster match to enter the section report. The 16 original scores become 15 enrolled scores. The audit tells us exactly where the difference comes from. The 86 under ID 125 has no known section. Cam’s Quiz 1 score remains among the 15. Enrollment is enough to attach a section to that score, even though Cam is missing the second score needed for a gain.</p>
+<h3 id="many-many">Diagnosing a join that doubles the rows</h3>
+<p>A review log illustrates what happens when an ID appears several times in both tables. Lee reviewed Ari’s Quiz 1 and Pat reviewed Ari’s Quiz 2. There are two valid scores and two valid reviews. I’ll join them on student ID alone first. The two suffixes keep the quiz labels from both files visible in the result.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python executed-code"><code class="sourceCode python">ari <span class="op">=</span> scores<span class="op">.</span>loc[scores[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="dv">101</span>)]
+reviews <span class="op">=</span> pd<span class="op">.</span>DataFrame({
+    <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: [<span class="dv">101</span>, <span class="dv">101</span>],
+    <span class="st">"</span><span class="st">quiz</span><span class="st">"</span>: [<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>],
+    <span class="st">"</span><span class="st">reviewer</span><span class="st">"</span>: [<span class="st">"</span><span class="st">Lee</span><span class="st">"</span>, <span class="st">"</span><span class="st">Pat</span><span class="st">"</span>],
+})
+by_id <span class="op">=</span> ari<span class="op">.</span>merge(reviews, on<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, suffixes<span class="op">=</span>(<span class="st">"</span><span class="st">_score</span><span class="st">"</span>, <span class="st">"</span><span class="st">_review</span><span class="st">"</span>))
+<span class="bu">print</span>(by_id[[<span class="st">"</span><span class="st">quiz_score</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_review</span><span class="st">"</span>, <span class="st">"</span><span class="st">reviewer</span><span class="st">"</span>]]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>quiz_score quiz_review reviewer
+    quiz_1      quiz_1      Lee
+    quiz_1      quiz_2      Pat
+    quiz_2      quiz_1      Lee
+    quiz_2      quiz_2      Pat</code></pre>
+<p>The first score matches both reviews because both carry ID 101. So does the second score. Two scores times two reviews gives four output rows. On the second row, the score comes from Quiz 1 and Pat’s review comes from Quiz 2. The matching rule permitted that pairing even though both input files recorded the correct quiz.</p>
+<p>The extra rows can also change a class average. Take just Ari’s two scores, 60 and 68, and Bo’s first score, 82. Together they total 210, and their mean is 70. If a review join duplicates both Ari scores and keeps Bo’s score once, the total becomes 338 across five rows. The mean falls to 67.6. Each individual score still looks reasonable, but Ari’s work now carries twice its original weight.</p>
+<p>All four output rows differ somewhere, so dropping identical rows would keep the cross-quiz matches. The correction belongs in the matching key itself. Each review describes a particular quiz taken by a particular student. Our two-column key captures both pieces of information.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python executed-code"><code class="sourceCode python">checked <span class="op">=</span> ari<span class="op">.</span>merge(reviews, on<span class="op">=</span>key, validate<span class="op">=</span><span class="st">"</span><span class="st">one_to_one</span><span class="st">"</span>)
+<span class="bu">print</span>(checked[[<span class="st">"</span><span class="st">quiz</span><span class="st">"</span>, <span class="st">"</span><span class="st">score</span><span class="st">"</span>, <span class="st">"</span><span class="st">reviewer</span><span class="st">"</span>]]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>  quiz  score reviewer
+quiz_1     60      Lee
+quiz_2     68      Pat</code></pre>
+<p>The corrected output is back to two rows. Lee reviewed the 60 and Pat reviewed the 68. The key can be smaller for the section lookup because section belongs to the student across quizzes. For the review lookup, quiz is essential. With the section attached to each enrolled score, we can now rearrange those scores so each student’s two quizzes sit side by side.</p>
+<h2 id="reshape">4. Reshape between long and wide</h2>
+<h3 id="pivot">One row per student, one column per quiz</h3>
+<p>The join gave us fifteen enrolled scores. Ari’s 60 on Quiz 1 and 68 on Quiz 2 still occupy different rows. To subtract the two quiz columns for every student at once, I’ll put the scores for each person side by side. This gives the table one row per student.</p>
+<p>I’ll use a method called <code>pivot</code>. Its three arguments describe a single cell in the table I want to build. The student ID tells me which row the cell belongs to. The quiz name tells me which column it belongs to. The score tells me what to put inside it. For Ari’s second submission, those three pieces are ID 101, Quiz 2, and 68. Pandas can place all fifteen records by following that same rule.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python executed-code"><code class="sourceCode python">wide <span class="op">=</span> enrolled<span class="op">.</span>pivot(index<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, columns<span class="op">=</span><span class="st">"</span><span class="st">quiz</span><span class="st">"</span>, values<span class="op">=</span><span class="st">"</span><span class="st">score</span><span class="st">"</span>)
+<span class="bu">print</span>(wide)
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Shape:</span><span class="st">"</span>, wide<span class="op">.</span>shape)</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>quiz        quiz_1  quiz_2
+student_id                
+101           60.0    68.0
+104           82.0    85.0
+107           75.0     NaN
+110           90.0    94.0
+113           55.0    64.0
+116           88.0    91.0
+119           70.0    78.0
+122           68.0    72.0
+Shape: (8, 2)</code></pre>
+<p>The result has eight rows and two score columns. At the top left, <code>quiz</code> names the column axis. The column labels themselves are <code>quiz_1</code> and <code>quiz_2</code>. The student IDs along the left edge form the index. They don’t add a third data column to the shape.</p>
+<p>Ari’s row now reads 60 followed by 68. Farther down, Cam’s row reads 75 followed by a missing value. The Quiz 2 export contained no score for ID 107. When pandas lays out all eight students across both columns, it creates a place for that combination and leaves the value missing. Assigning zero there would give Cam a 75-point decline. The data establish that Cam received 75 on the first quiz. They supply no second score from which to calculate a change.</p>
+<p>The score table now has just the two quiz columns. We’ll recover names and sections later from the roster, where each student has one entry. Keeping student ID as the index gives us the label we’ll need for that join.</p>
+<p>A pivot requires each student–quiz pair to be unique. If two records both belong in Ari’s Quiz 2 cell, a plain pivot raises an error, even if the recorded scores are equal. With a retake, deciding which value to keep requires the instructor’s grading rule.</p>
+<h3 id="melt">From sixteen cells to fifteen observed scores</h3>
+<p>Suppose I next need a table for a system that expects three columns called student ID, quiz, and score. I can turn the wide gradebook back into that layout with <code>melt</code>. Right now student ID lives in the index. Calling <code>reset_index</code> makes it an ordinary column again. I designate it as an identifier, so pandas will copy each ID onto every row produced from that student’s quiz columns.</p>
+<p>The value columns are the two quizzes. Each of their headings becomes an entry in a new column called quiz, and the value underneath that heading goes into a new column called score. For Cam, the heading Quiz 1 travels with 75. The heading Quiz 2 travels with the missing value. Both pairs have a place in the result, even though only one represents a submission.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python executed-code"><code class="sourceCode python">long_again <span class="op">=</span> wide<span class="op">.</span>reset_index()<span class="op">.</span>melt(
+    id_vars<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>,
+    value_vars<span class="op">=</span>[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>],
+    var_name<span class="op">=</span><span class="st">"</span><span class="st">quiz</span><span class="st">"</span>,
+    value_name<span class="op">=</span><span class="st">"</span><span class="st">score</span><span class="st">"</span>,
+)
+<span class="bu">print</span>(long_again<span class="op">.</span>loc[long_again[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="dv">107</span>)]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Student–quiz cells:</span><span class="st">"</span>, <span class="bu">len</span>(long_again))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Observed scores:</span><span class="st">"</span>, long_again[<span class="st">"</span><span class="st">score</span><span class="st">"</span>]<span class="op">.</span>count())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code> student_id   quiz  score
+        107 quiz_1   75.0
+        107 quiz_2    NaN
+Student–quiz cells: 16
+Observed scores: 15</code></pre>
+<p>This accounts for the two counts at the bottom. Eight students multiplied by two quiz columns gives sixteen cells. Melting writes one row for each cell. Counting the entries in the score column skips Cam’s missing value and returns fifteen. The extra row records a combination we created when we drew the wide table. We have the same amount of score information we started with.</p>
+<p>In these files, every submitted record already contains a grade. Dropping the empty score from the melted table would therefore recover the fifteen enrolled ID, quiz, and score combinations, though their order might change. In a file that records submissions before grading is finished, a blank score could belong to a real submission. Dropping that row would also discard the evidence that the student submitted.</p>
+<h2 id="report">5. Worked example — mean gain by section</h2>
+<p>We now have the pieces for the section report. The roster tells us who is enrolled and which section each person attends. The wide table puts each person’s quiz scores together. I’ll put student ID in the roster index and use an index join to attach the two quiz columns. Keeping the roster on the left gives every enrolled student a row, including anyone for whom a gain will be missing.</p>
+<p>I’ll calculate one new column called gain. On each row, the value is Quiz 2 minus Quiz 1, measured in quiz points. A positive value is an increase. Bo went from 82 to 85, so Bo’s gain is three. Cam’s first score is known and the second is missing, so the subtraction produces a missing gain. Keeping Cam in the gradebook allows the same table to supply both the enrollment count and the number with two recorded scores.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python executed-code"><code class="sourceCode python">gradebook <span class="op">=</span> roster<span class="op">.</span>set_index(<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>)<span class="op">.</span>join(wide, how<span class="op">=</span><span class="st">"</span><span class="st">left</span><span class="st">"</span>, validate<span class="op">=</span><span class="st">"</span><span class="st">one_to_one</span><span class="st">"</span>)
+gradebook[<span class="st">"</span><span class="st">gain</span><span class="st">"</span>] <span class="op">=</span> gradebook[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>] <span class="op">-</span> gradebook[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>]
+<span class="bu">print</span>(gradebook[[<span class="st">"</span><span class="st">student</span><span class="st">"</span>, <span class="st">"</span><span class="st">section</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>, <span class="st">"</span><span class="st">gain</span><span class="st">"</span>]])</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>           student section  quiz_1  quiz_2  gain
+student_id                                      
+101            Ari      AM    60.0    68.0   8.0
+104             Bo      PM    82.0    85.0   3.0
+107            Cam      AM    75.0     NaN   NaN
+110            Dev      PM    90.0    94.0   4.0
+113            Eli      AM    55.0    64.0   9.0
+116            Fay      PM    88.0    91.0   3.0
+119            Gia      AM    70.0    78.0   8.0
+122            Han      PM    68.0    72.0   4.0</code></pre>
+<p>There’s now a row for each individual subtraction. In the morning section, Ari contributes eight, Eli contributes nine, and Gia contributes eight. In the afternoon, Bo contributes three, Dev contributes four, Fay contributes three, and Han contributes four. I’ll use pandas to summarize these numbers, retaining the group sizes so the published averages can be read together with their denominators.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python executed-code"><code class="sourceCode python">report <span class="op">=</span> gradebook<span class="op">.</span>groupby(<span class="st">"</span><span class="st">section</span><span class="st">"</span>)<span class="op">.</span>agg(
+    enrolled<span class="op">=</span>(<span class="st">"</span><span class="st">student</span><span class="st">"</span>, <span class="st">"</span><span class="st">size</span><span class="st">"</span>),
+    complete_pairs<span class="op">=</span>(<span class="st">"</span><span class="st">gain</span><span class="st">"</span>, <span class="st">"</span><span class="st">count</span><span class="st">"</span>),
+    mean_gain<span class="op">=</span>(<span class="st">"</span><span class="st">gain</span><span class="st">"</span>, <span class="st">"</span><span class="st">mean</span><span class="st">"</span>),
+)
+<span class="bu">print</span>(report<span class="op">.</span>round(<span class="dv">2</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>         enrolled  complete_pairs  mean_gain
+section                                     
+AM              4               3       8.33
+PM              4               4       3.50</code></pre>
+<p>The grouping column divides the eight gradebook rows into AM and PM. Inside the aggregation, each name on the left becomes a heading in the report. On the right, the first item identifies a source column and the second identifies an operation. The operation called size counts every row in the group. The operation called count counts filled entries in the gain column. The mean of that column skips missing gains, so it uses the same set of students as the complete-pair count.</p>
+<p>The AM row has four enrolled students and three complete pairs. Their gains total 25, so the mean is twenty-five divided by three, or about 8.33 points. The PM row has four enrolled students and four complete pairs. Their gains total fourteen, giving a mean of 3.50 points. Rounding changes the display of the report. The gain column still contains the original individual differences.</p>
+<h3 id="paired-means">Two calculations for the morning section</h3>
+<p>There’s another calculation that sounds very similar in conversation. I could average all the Quiz 2 scores available in the morning section, average all the Quiz 1 scores available there, and subtract those averages. The two quiz columns in the gradebook make that easy. I’ll display their counts next to their means so the membership behind each average is visible.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python executed-code"><code class="sourceCode python">am <span class="op">=</span> gradebook<span class="op">.</span>loc[gradebook[<span class="st">"</span><span class="st">section</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="st">"</span><span class="st">AM</span><span class="st">"</span>)]
+<span class="bu">print</span>(am[[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>]]<span class="op">.</span>agg([<span class="st">"</span><span class="st">count</span><span class="st">"</span>, <span class="st">"</span><span class="st">mean</span><span class="st">"</span>]))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Difference of available-score means:</span><span class="st">"</span>, am[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>]<span class="op">.</span>mean() <span class="op">-</span> am[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>]<span class="op">.</span>mean())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>       quiz_1  quiz_2
+count     4.0     3.0
+mean     65.0    70.0
+Difference of available-score means: 5.0</code></pre>
+<p>For Quiz 1 we have 60, 75, 55, and 70. Their sum is 260 and there are four students, giving 65. For Quiz 2 we have 68, 64, and 78. Their sum is 210 and there are three students, giving 70. Subtracting the available averages gives five points. The figure of five compares the two observed quiz averages. In the first average, Cam’s 75 contributes one quarter of the total weight. In the second average, Cam has no entry.</p>
+<p>I can make the two ways of doing the arithmetic agree by using the same students throughout. I’ll restrict the morning table to rows with both scores and calculate the two quiz means again. The first mean will now use Ari, Eli, and Gia, the same three people who supply the second mean.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python executed-code"><code class="sourceCode python">paired_am <span class="op">=</span> am<span class="op">.</span>dropna(subset<span class="op">=</span>[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>])
+<span class="bu">print</span>(paired_am[[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>, <span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>]]<span class="op">.</span>mean()<span class="op">.</span>round(<span class="dv">2</span>))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">Mean of paired gains:</span><span class="st">"</span>, <span class="bu">round</span>(paired_am[<span class="st">"</span><span class="st">gain</span><span class="st">"</span>]<span class="op">.</span>mean(), <span class="dv">2</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>quiz_1    61.67
+quiz_2    70.00
+dtype: float64
+Mean of paired gains: 8.33</code></pre>
+<p>For those same three students, the Quiz 1 scores sum to 185 and the Quiz 2 scores sum to 210. With three students in both denominators, the difference of the means is 210 minus 185, divided by three. That gives 8.33 points, exactly the mean of the three individual gains up to rounding. Reporting the number of pairs alongside the result makes clear whose change we measured.</p>
+<h2 id="retake">6. A grading rule for retakes</h2>
+<p>So far, each student has had at most one recorded score per quiz. Suppose Ari retakes Quiz 2 and earns 88. The instructor’s rule is to keep the higher score for each student on each quiz. Now one row represents one attempt. Ari has two attempts at the same quiz, and we need a rule to turn those two rows into one grade.</p>
+<p>I’ll keep the earlier records in <code>enrolled</code> and build a separate table called <code>attempts</code>. That way the first score of 68 is still available when I explain how the final grade was chosen. I’ll print all rows belonging to a repeated key. The option <code>keep=False</code> marks both members of a repeated pair, so the output includes the original submission as well as the retake.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python executed-code"><code class="sourceCode python">retake <span class="op">=</span> pd<span class="op">.</span>DataFrame({<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>: [<span class="dv">101</span>], <span class="st">"</span><span class="st">quiz</span><span class="st">"</span>: [<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>], <span class="st">"</span><span class="st">score</span><span class="st">"</span>: [<span class="dv">88</span>]})
+attempts <span class="op">=</span> pd<span class="op">.</span>concat([enrolled[key <span class="op">+</span> [<span class="st">"</span><span class="st">score</span><span class="st">"</span>]], retake], ignore_index<span class="op">=</span><span class="cn">True</span>)
+repeated <span class="op">=</span> attempts<span class="op">.</span>duplicated(key, keep<span class="op">=</span><span class="cn">False</span>)
+<span class="bu">print</span>(attempts<span class="op">.</span>loc[repeated]<span class="op">.</span>to_string(index<span class="op">=</span><span class="cn">False</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code> student_id   quiz  score
+        101 quiz_2     68
+        101 quiz_2     88</code></pre>
+<p>The two rows agree on ID 101 and on the quiz label. They disagree on the score because they describe two separate attempts. An ordinary pivot would need to place both values in one cell and would raise an error. Dropping repeated keys would allow the pivot to proceed, but the choice of grade would then depend on which row was kept. Keeping the first occurrence in this particular export would award 68, even though the instructor has already authorized the higher score.</p>
+<p>The retake raises the number of attempts from fifteen to sixteen. There are still only fifteen distinct student–quiz pairs. The extra row belongs to Ari’s Quiz 2 cell, and Cam’s Quiz 2 cell is still empty.</p>
+<p>I’ll express the grading rule directly with a pivot table. The student ID still determines the row, the quiz still determines the column, and the scores are the values. The extra argument gives the function that turns all attempts in one cell into its official score. For a cell with a single attempt, its maximum is just that score. For Ari’s Quiz 2 cell, the maximum of 68 and 88 is 88.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python executed-code"><code class="sourceCode python">best <span class="op">=</span> attempts<span class="op">.</span>pivot_table(
+    index<span class="op">=</span><span class="st">"</span><span class="st">student_id</span><span class="st">"</span>, columns<span class="op">=</span><span class="st">"</span><span class="st">quiz</span><span class="st">"</span>, values<span class="op">=</span><span class="st">"</span><span class="st">score</span><span class="st">"</span>, aggfunc<span class="op">=</span><span class="st">"</span><span class="st">max</span><span class="st">"</span>,
+)
+gains <span class="op">=</span> best[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>] <span class="op">-</span> best[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>]
+am_ids <span class="op">=</span> roster<span class="op">.</span>loc[roster[<span class="st">"</span><span class="st">section</span><span class="st">"</span>]<span class="op">.</span>eq(<span class="st">"</span><span class="st">AM</span><span class="st">"</span>), <span class="st">"</span><span class="st">student_id</span><span class="st">"</span>]
+<span class="bu">print</span>(gains<span class="op">.</span>reindex(am_ids)<span class="op">.</span>rename(<span class="st">"</span><span class="st">gain</span><span class="st">"</span>))
+<span class="bu">print</span>(<span class="st">"</span><span class="st">AM complete pairs:</span><span class="st">"</span>, gains<span class="op">.</span>reindex(am_ids)<span class="op">.</span>count())
+<span class="bu">print</span>(<span class="st">"</span><span class="st">AM mean gain:</span><span class="st">"</span>, gains<span class="op">.</span>reindex(am_ids)<span class="op">.</span>mean())</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>student_id
+101    28.0
+107     NaN
+113     9.0
+119     8.0
+Name: gain, dtype: float64
+AM complete pairs: 3
+AM mean gain: 15.0</code></pre>
+<p>Ari’s Quiz 1 score was 60. The new gain is 28 points. Eli’s gain is still nine and Gia’s is still eight. Cam still has only one score, so the output shows a missing gain for Cam. Our three observed gains sum to 45 and their mean is 15. The extra attempt raised Ari’s gain by 20 points. Spread over the same three people, that adds 20 divided by three to the original section average of 25 divided by three.</p>
+<p>The retake affects only the morning section. The four afternoon gains still sum to fourteen points, so their average is 3.50.</p>
+<p>There’s a reason for writing the aggregation function explicitly. A pivot table that averages the two attempts would put 78 in Ari’s Quiz 2 cell. Subtracting 60 would give a gain of 18. The three AM gains would then add to 35 and average about 11.67 points. Both gradebooks would have eight students and two quiz columns. Even the number of complete pairs would agree. The difference between 11.67 and 15 comes entirely from how a single pair of attempts was resolved. For the report governed by the highest-score rule, the AM figure is 15.</p>
+<h2 id="alignment">7. Align grades by their labels</h2>
+<p>We’ve just combined two attempts at the same quiz. I’ll return to the original scores for three operations that use labels. We can move quiz labels into the columns, line up score columns by student ID, and use a backup file to fill a missing grade.</p>
+<h3 id="move-level">Move a quiz label between the index and the columns</h3>
+<p>Earlier, we stored the student ID and the quiz name as the two levels of a row index. Ari’s Quiz 1 score had a label made of two pieces, 101 and Quiz 1. The value attached to that pair was 60. I can use that arrangement directly to build a small gradebook. I’ll take Ari and Bo because both students took both quizzes. Together they give us four scores, and I can follow all four through the change in shape.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python executed-code"><code class="sourceCode python">two_students <span class="op">=</span> indexed<span class="op">.</span>loc[[<span class="dv">101</span>, <span class="dv">104</span>], <span class="st">"</span><span class="st">score</span><span class="st">"</span>]
+two_wide <span class="op">=</span> two_students<span class="op">.</span>unstack(<span class="st">"</span><span class="st">quiz</span><span class="st">"</span>)
+<span class="bu">print</span>(two_wide)
+<span class="bu">print</span>(two_wide<span class="op">.</span>stack()<span class="op">.</span>rename(<span class="st">"</span><span class="st">score</span><span class="st">"</span>))</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>quiz        quiz_1  quiz_2
+student_id                
+101             60      68
+104             82      85
+student_id  quiz  
+101         quiz_1    60
+            quiz_2    68
+104         quiz_1    82
+            quiz_2    85
+Name: score, dtype: int64</code></pre>
+<p>In the first line, selecting the score column gives me a Series. Each entry is a single number, and its index tells me which student and which quiz it belongs to. Calling <code>unstack</code> with the name of the quiz level moves those quiz labels up into the column headings. Student ID stays on the left. Ari’s row now contains 60 and 68. Bo’s row contains 82 and 85. The operation rearranged the four scores without doing any arithmetic.</p>
+<p>In the second output, <code>stack</code> puts the quiz labels back into the row index. The first two lines both belong to ID 101. Pandas prints the outer label once to make the display easier to read. The blank space below 101 in the index still refers to Ari. That space has a different meaning from the missing score we saw in Cam’s row. Ari’s row label is repeated in the underlying index, and both of Ari’s scores are present. Naming the resulting Series <code>score</code> makes the value at the end of each line explicit.</p>
+<p>The same four values can be rearranged with <code>pivot</code> when the labels are ordinary columns. Here the labels are already in the index, so naming the quiz level in <code>unstack</code> is enough to move it.</p>
+<h3 id="align-columns">Line up two score columns by student ID</h3>
+<p>There is also a route straight from the two original quiz files to a wide table. Each file has one score per listed student. I can turn each score column into a Series indexed by student ID, give the two Series the names Quiz 1 and Quiz 2, and concatenate them along the column axis. The important work happens before the concatenation. Assigning IDs as index labels gives pandas something meaningful to line up.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python executed-code"><code class="sourceCode python">first <span class="op">=</span> quiz1<span class="op">.</span>set_index(<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>)[<span class="st">"</span><span class="st">score</span><span class="st">"</span>]<span class="op">.</span>rename(<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>)
+second <span class="op">=</span> quiz2<span class="op">.</span>set_index(<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>)[<span class="st">"</span><span class="st">score</span><span class="st">"</span>]<span class="op">.</span>rename(<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>)
+side_by_side <span class="op">=</span> pd<span class="op">.</span>concat([first, second], axis<span class="op">=</span><span class="dv">1</span>)
+<span class="bu">print</span>(side_by_side<span class="op">.</span>loc[[<span class="dv">101</span>, <span class="dv">107</span>, <span class="dv">125</span>]])</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>            quiz_1  quiz_2
+student_id                
+101           60.0    68.0
+107           75.0     NaN
+125            NaN    86.0</code></pre>
+<p>These three rows show the three outcomes of that alignment. For 101 there is a label on both sides. Pandas finds 60 in the first Series and 68 in the second, even though Ari moved down a row in the second file. For 107 there is only a first score, 75, so the second cell is empty. For 125 there is only a second score, 86, so the first cell is empty. The result uses every student ID that appeared in either file.</p>
+<p>This is the same <code>concat</code> function we used to pool submissions near the beginning of class. Back then we added rows with the same column names. Here we add columns with matching row labels. Applying this second operation to the default row numbers would repeat the opening mistake. Both files have a row numbered zero, and those two zeros describe different people. Once ID 101 labels Ari in both Series, the row order of the exports no longer determines whose scores get paired.</p>
+<p>The combined table includes ID 125 because this operation only knows about the two quiz files. The roster supplies the enrollment decision. Reindexing this table to the roster’s IDs would give the eight enrolled rows in roster order. Keeping the full set for an audit also has value, because the score attached to 125 is still visible to the person resolving the discrepancy.</p>
+<h3 id="fill-overlap">Fill a gap from a verified backup</h3>
+<p>I’ll now introduce a separate update to the original gradebook. Suppose we receive a verified backup with a Quiz 2 score of 80 for Cam. The same backup lists 69 for Ari, while the primary file lists 68. The office has a rule for these two sources. An existing primary grade takes precedence, and the backup can supply a grade wherever the primary grade is missing. This is a rule about the source of a value. Taking the higher number would implement the earlier retake policy and would give the wrong result for Ari here.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python executed-code"><code class="sourceCode python">primary <span class="op">=</span> wide[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>]
+backup <span class="op">=</span> pd<span class="op">.</span>Series({<span class="dv">101</span>: <span class="dv">69</span>, <span class="dv">107</span>: <span class="dv">80</span>, <span class="dv">125</span>: <span class="dv">86</span>}, name<span class="op">=</span><span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>)
+filled <span class="op">=</span> primary<span class="op">.</span>combine_first(backup)<span class="op">.</span>reindex(roster[<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>])
+
+source_check <span class="op">=</span> pd<span class="op">.</span>concat(
+    [primary<span class="op">.</span>rename(<span class="st">"</span><span class="st">primary</span><span class="st">"</span>), backup<span class="op">.</span>rename(<span class="st">"</span><span class="st">backup</span><span class="st">"</span>), filled<span class="op">.</span>rename(<span class="st">"</span><span class="st">official</span><span class="st">"</span>)],
+    axis<span class="op">=</span><span class="dv">1</span>,
+)
+<span class="bu">print</span>(source_check<span class="op">.</span>loc[[<span class="dv">101</span>, <span class="dv">107</span>, <span class="dv">125</span>]])</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>     primary  backup  official
+101     68.0    69.0      68.0
+107      NaN    80.0      80.0
+125      NaN    86.0       NaN</code></pre>
+<p>The Series on the left of <code>combine_first</code> gets priority. For 101, both sources contain numbers, so the official grade is the primary 68. For 107, the primary value is missing, so the backup supplies 80. The two input columns are still visible in this check. That matters for Ari, because the final value alone gives no indication that another source reported 69.</p>
+<p>ID 125 explains the final call to <code>reindex</code>. Combining the two sources can introduce a label found only in the backup. Limiting the official Series to roster IDs keeps that entry out of an enrolled-student report. The little comparison table still displays 125, because the backup column contains that label. Its empty official cell means the score has no place in this roster. It remains available for follow-up in the source data.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python executed-code"><code class="sourceCode python">revised <span class="op">=</span> roster<span class="op">.</span>set_index(<span class="st">"</span><span class="st">student_id</span><span class="st">"</span>)<span class="op">.</span>join(wide[[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>]])
+revised[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>] <span class="op">=</span> filled
+revised[<span class="st">"</span><span class="st">gain</span><span class="st">"</span>] <span class="op">=</span> revised[<span class="st">"</span><span class="st">quiz_2</span><span class="st">"</span>] <span class="op">-</span> revised[<span class="st">"</span><span class="st">quiz_1</span><span class="st">"</span>]
+updated <span class="op">=</span> revised<span class="op">.</span>groupby(<span class="st">"</span><span class="st">section</span><span class="st">"</span>)[<span class="st">"</span><span class="st">gain</span><span class="st">"</span>]<span class="op">.</span>agg([<span class="st">"</span><span class="st">count</span><span class="st">"</span>, <span class="st">"</span><span class="st">mean</span><span class="st">"</span>])
+<span class="bu">print</span>(updated)</code></pre></div>
+<p>Output:</p><pre class="text console-output"><code>         count  mean
+section             
+AM           4   7.5
+PM           4   3.5</code></pre>
+<p>Cam now has enough information for a gain. The original Quiz 1 score was 75, and the verified Quiz 2 score is 80, so Cam gains five points. The three original AM gains added to 25. With Cam included, the sum becomes 30 and the number of pairs rises to four. That gives an updated AM mean gain of seven and a half points. The PM row still has four pairs and an average of three and a half. This example also explains how an average gain can fall when the newly added student improved. A gain of five is below the previous AM average, so including it moves that average down.</p>
+<h2 id="r-connections">8. Connections with R</h2>
+<p>The same operations have familiar names in R. The first row of the table pairs pandas <code>concat</code> with <code>bind_rows</code> in dplyr. Both append rows from one table below another. For the two quiz exports, we give each batch its quiz label before appending.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Operation</th><th scope="col">Python / pandas</th><th scope="col">R</th></tr></thead><tbody><tr><td>Append batches with matching columns</td><td><code>pd.concat([a, b], ignore_index=True)</code></td><td><code>dplyr::bind_rows(a, b)</code></td></tr><tr><td>Keep every roster row</td><td><code>roster.merge(quiz2, on="student_id", how="left")</code></td><td><code>dplyr::left_join(roster, quiz2, by="student_id")</code></td></tr><tr><td>Spread quiz names across columns</td><td><code>enrolled.pivot(index="student_id", columns="quiz", values="score")</code></td><td><code>tidyr::pivot_wider(enrolled, id_cols=student_id, names_from=quiz, values_from=score)</code></td></tr><tr><td>Gather quiz columns into rows</td><td><code>book.melt(id_vars="student_id", value_vars=["quiz_1", "quiz_2"], var_name="quiz", value_name="score")</code></td><td><code>tidyr::pivot_longer(book, cols=c(quiz_1, quiz_2), names_to="quiz", values_to="score")</code></td></tr></tbody></table></div>
+<p>The left join reads similarly in both languages. In the R call, the roster is the first argument and Quiz 2 is the second. In the pandas call, the roster is the table before the dot. Both choices put the roster on the left. Using student ID as the joining column preserves Cam in the result, even though Cam has no entry in the original Quiz 2 export. This detail is easy to lose when translating a pipeline one function name at a time.</p>
+<p>In the two reshaping calls, the R argument called <code>names_from</code> tells a particularly clear story. The contents of the quiz column become the names printed over the new score columns. The contents of the score column supply the values below those names. In the other direction, the two quiz headings become entries in a column called quiz. Here the wide table called <code>book</code> has student ID as an ordinary column. In pandas we get that version by resetting the index of <code>wide</code>. The four R expressions illustrate the same transformations as the Python examples.</p>
+<h2 id="closing">9. Reading the final report</h2>
+<p>I’ll finish with the report the instructor could give using the original files. Eight students were enrolled. Seven had a score on each quiz. In the morning section, the three students with two scores improved by an average of 8.33 points. In the afternoon section, all four students had two scores, and their average improvement was 3.50 points. The retake and backup examples illustrate how a later change to the records would produce a different report.</p>
+<p>Each figure can now be traced to individual students. For Ari, ID 101 links the scores 60 and 68. Their difference contributes eight points to the morning section’s total. The other six complete pairs enter their section averages in the same way.</p>
+<h2 id="reading">References</h2>
+<ul>
+<li>Wes McKinney, <em>Python for Data Analysis</em>, 3rd edition, chapter 8. <a href="https://wesmckinney.com/book/data-wrangling">Data Wrangling: Join, Combine, and Reshape</a>.</li>
+<li>pandas User Guide. <a href="https://pandas.pydata.org/docs/user_guide/advanced.html">MultiIndex and advanced indexing</a>, <a href="https://pandas.pydata.org/docs/user_guide/merging.html">merging and concatenating</a>, and <a href="https://pandas.pydata.org/docs/user_guide/reshaping.html">reshaping and pivot tables</a>.</li>
+</ul>
+</main>
+</div>
+<footer>STAT UN2102 · Intermediate Data Wrangling with pandas · Recitation notes</footer>
+</body>
+</html>

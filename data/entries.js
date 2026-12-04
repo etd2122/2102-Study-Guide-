@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-02T17:00:00Z";
+window.ENTRIES_SAVED = "2026-12-04T19:30:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -6751,7 +6751,7 @@ window.ENTRIES = {
   "pdfs": [],
   "notes": "Every Python function and operator from the Python lectures so far, one card each: **what it does, when to use it, the R function you already know**, a tiny example run in Python with its output, and the usual mistake.\n\n**Find one by what you want to do:** search \"remove duplicates\", \"first element of a list\", \"convert text to number\" or \"lowercase\". **Python comes first in every search**, since the rest of the course is Python. To get the R version instead, say so: \"mean by group **in R**\", \"add a column in **tidyverse**\", or type an R function like `tapply(`. New cards get added with each Python lecture.",
   "takeaways": [],
-  "updatedAt": "2026-12-02T17:00:00Z",
+  "updatedAt": "2026-12-04T19:30:00Z",
   "chunks": [
    {
     "id": "kit-04-p00",
@@ -7281,6 +7281,78 @@ window.ENTRIES = {
     "question": "Use it when: Package steps you'll reuse into a function, or return more than one value.\n\nSearch words: python function, define function, def, return, return two values, unpack, local variable, scope",
     "code": "def lo_hi(v):\n    return min(v), max(v)\nlo, hi = lo_hi([4, 9, 1])\nlo, hi\n#> (1, 9)",
     "comment": "**Why / when:** you must write `return`; without it the function gives `None`. `return a, b` returns a tuple you can unpack. Names created inside are local (gone afterwards).\n\n**R version:** `f <- function(v) { ... }`, last value or `return()`\n\n**From:** Py 20",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw1",
+    "label": "pd.concat([a, b]) / axis=1 · stack rows, or line up columns by label",
+    "question": "Use it when: Stack two files with the same columns (label each batch first), or put Series side by side matched by index.\n\nSearch words: concat, bind_rows, rbind, cbind, stack rows, append rows, combine files, side by side, axis=1",
+    "code": "both = pd.concat([q1.assign(quiz=\"q1\"), q2.assign(quiz=\"q2\")], ignore_index=True)\nboth.shape\n#> (6, 3)\nside = pd.concat([q1.set_index(\"student_id\")[\"score\"].rename(\"q1\"),\n                  q2.set_index(\"student_id\")[\"score\"].rename(\"q2\")], axis=1)\nprint(side)\n#>               q1    q2\n#> student_id\n#> 101         60.0  68.0\n#> 104         82.0  85.0\n#> 107         75.0   NaN\n#> 125          NaN  86.0",
+    "comment": "**Why / when:** `axis=0` (default) puts rows under rows, matching **column names**; `ignore_index=True` renumbers. `axis=1` puts columns side by side, matching **row labels**, so `set_index(\"student_id\")` first or you pair different people.\n\n**R version:** `dplyr::bind_rows(a, b)`; side by side by key is a `full_join`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw2",
+    "label": "a.merge(b, on=, how=, validate=, indicator=) · join two tables by a key",
+    "question": "Use it when: Attach columns from another table by an ID (left/inner/right/outer join), and check what matched.\n\nSearch words: merge, join, left_join, inner_join, full_join, right_join, lookup, match rows, key, indicator, validate, left_on, right_on",
+    "code": "m = roster.merge(q2, on=\"student_id\", how=\"outer\",\n                 validate=\"one_to_one\", indicator=True)\nprint(m)\n#>    student_id section  score      _merge\n#> 0         101      AM   68.0        both\n#> 1         104      PM   85.0        both\n#> 2         107      AM    NaN   left_only\n#> 3         125     NaN   86.0  right_only",
+    "comment": "**Why / when:** `how=` decides who survives: `inner` (both), `left` (all of `a`), `right`, `outer` (either). `indicator=True` adds `_merge` = both / left_only / right_only. `validate=\"one_to_one\"` / `\"many_to_one\"` raises an error instead of silently multiplying rows. Different key names: `left_on=`, `right_on=`.\n\n**R version:** `left_join(a, b, by = \"student_id\")`, `inner_join()`, `full_join()`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw3",
+    "label": "df.set_index([a, b]) / .loc[(x, y)] / .xs() / .reset_index() · a two-level index",
+    "question": "Use it when: Index rows by two columns (student and quiz) and look up one or both levels.\n\nSearch words: multiindex, set_index, reset_index, xs, two level index, hierarchical index, loc tuple, sort_index",
+    "code": "s = pd.concat([q1.assign(quiz=\"q1\"), q2.assign(quiz=\"q2\")])\nix = s.set_index([\"student_id\", \"quiz\"]).sort_index()\nprint(ix.loc[(101, \"q2\"), \"score\"])\n#> 68\nix.xs(\"q2\", level=\"quiz\")[\"score\"].tolist()\n#> [68, 85, 86]",
+    "comment": "**Why / when:** `.loc[outer]` gives every inner row; `.loc[(outer, inner)]` (a tuple) gives one row; `.xs(value, level=\"name\")` selects on the **inner** level. `.reset_index()` turns the levels back into columns.\n\n**R version:** no direct equivalent; use `filter(student_id == 101, quiz == \"q2\")`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw4",
+    "label": "df.pivot(index=, columns=, values=) · long → wide",
+    "question": "Use it when: One row per student and one column per quiz, so you can subtract columns.\n\nSearch words: pivot, pivot_wider, spread, long to wide, reshape, wide format, one column per",
+    "code": "long = pd.DataFrame({\"student_id\": [101, 101, 104], \"quiz\": [\"q1\", \"q2\", \"q1\"],\n                     \"score\": [60, 68, 82]})\nprint(long.pivot(index=\"student_id\", columns=\"quiz\", values=\"score\"))\n#> quiz          q1    q2\n#> student_id\n#> 101         60.0  68.0\n#> 104         82.0   NaN",
+    "comment": "**Why / when:** `index` = row, `columns` = which column, `values` = cell content. Missing combinations become `NaN` (don't fill with 0). Each (index, columns) pair must be **unique**, or you get `ValueError: Index contains duplicate entries`; use `pivot_table` then.\n\n**R version:** `pivot_wider(names_from = quiz, values_from = score)`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw5",
+    "label": "df.pivot_table(..., aggfunc=\"max\") · long → wide when a cell has several rows",
+    "question": "Use it when: Reshape when there are repeats (retakes) and you need a rule to combine them.\n\nSearch words: pivot_table, aggfunc, retake, duplicates pivot, max per cell, aggregate pivot, values_fn",
+    "code": "tries = pd.DataFrame({\"student_id\": [101, 101, 101], \"quiz\": [\"q1\", \"q2\", \"q2\"],\n                      \"score\": [60, 68, 88]})\nprint(tries.pivot_table(index=\"student_id\", columns=\"quiz\",\n                        values=\"score\", aggfunc=\"max\"))\n#> quiz        q1  q2\n#> student_id\n#> 101         60  88",
+    "comment": "**Why / when:** `aggfunc` turns all rows in one cell into one number: `\"max\"`, `\"min\"`, `\"first\"`, `\"last\"`, `\"sum\"`. **The default is `\"mean\"`**, which would give (68 + 88) / 2 = 78, so always write it.\n\n**R version:** `pivot_wider(..., values_fn = max)`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw6",
+    "label": "df.melt(id_vars=, value_vars=, var_name=, value_name=) · wide → long",
+    "question": "Use it when: Turn quiz columns into rows (one row per student-quiz) for plotting or another system.\n\nSearch words: melt, pivot_longer, gather, wide to long, reshape, long format, unpivot",
+    "code": "wide = pd.DataFrame({\"student_id\": [101, 107], \"q1\": [60, 75], \"q2\": [68, None]})\nprint(wide.melt(id_vars=\"student_id\", value_vars=[\"q1\", \"q2\"],\n                var_name=\"quiz\", value_name=\"score\"))\n#>    student_id quiz  score\n#> 0         101   q1   60.0\n#> 1         107   q1   75.0\n#> 2         101   q2   68.0\n#> 3         107   q2    NaN",
+    "comment": "**Why / when:** Old column names go to `var_name`, cell values to `value_name`; `id_vars` is copied to every row and must be a **column** (`reset_index()` first if it's the index). Rows = students × value columns, including `NaN` cells.\n\n**R version:** `pivot_longer(cols = c(q1, q2), names_to = \"quiz\", values_to = \"score\")`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw7",
+    "label": ".unstack(\"level\") / .stack() · move an index level to the columns and back",
+    "question": "Use it when: The labels are already in a MultiIndex and you want them as columns (or back).\n\nSearch words: unstack, stack, multiindex to columns, reshape index, wide from index",
+    "code": "ix = pd.Series([60, 68, 82, 85],\n               index=pd.MultiIndex.from_product([[101, 104], [\"q1\", \"q2\"]],\n                                                names=[\"student_id\", \"quiz\"]))\nw = ix.unstack(\"quiz\")\nprint(w)\n#> quiz        q1  q2\n#> student_id\n#> 101         60  68\n#> 104         82  85\nw.stack().tolist()\n#> [60, 68, 82, 85]",
+    "comment": "**Why / when:** Same reshaping as `pivot` / `melt` but for labels in the **index**. Only rearranges values, no arithmetic.\n\n**R version:** `pivot_wider()` / `pivot_longer()`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw8",
+    "label": "a.combine_first(b) / .duplicated(keep=False) · fill gaps from a backup; see repeated keys",
+    "question": "Use it when: Keep the main value and fill only its missing values from a second source; list every row of a repeated key.\n\nSearch words: combine_first, coalesce, fill from another, backup, duplicated, keep=False, drop_duplicates, repeated rows",
+    "code": "primary = pd.Series({101: 68.0, 107: float(\"nan\")})\nbackup = pd.Series({101: 69, 107: 80})\nprimary.combine_first(backup).tolist()\n#> [68.0, 80.0]\nd = pd.DataFrame({\"id\": [101, 101, 104], \"quiz\": [\"q2\", \"q2\", \"q1\"]})\nd.duplicated([\"id\", \"quiz\"], keep=False).tolist()\n#> [True, True, False]",
+    "comment": "**Why / when:** `combine_first`: `a` wins, `b` only fills `a`'s `NaN` (so 101 keeps 68, not the higher 69). It returns the **union** of labels, so `.reindex()` to the roster afterwards. `duplicated(cols, keep=False)` marks **all** copies of a repeat; the default marks only the 2nd onward.\n\n**R version:** `coalesce(a, b)`; `duplicated()` / `janitor::get_dupes()`\n\n**From:** Rec 12",
     "key": false,
     "lang": "python"
    }
@@ -9334,6 +9406,279 @@ window.ENTRIES = {
     "question": "Make a column best with each student's higher quiz score (skip missing), and a column level that maps section AM to 'early' and PM to 'late'. Then count the students in each level whose best score is at least 80.",
     "code": "p = df.copy()\np[\"best\"] = p[[\"quiz_1\", \"quiz_2\"]].max(axis=\"columns\")\np[\"level\"] = p[\"section\"].map({\"AM\": \"early\", \"PM\": \"late\"})\nprint(p[[\"student\", \"best\", \"level\"]])\n#>            student  best  level\n#> student_id\n#> 101            Ari  68.0  early\n#> 104             Bo  85.0   late\n#> 107            Cam  75.0  early\n#> 110            Dev  94.0   late\n#> 113            Eli  64.0  early\n#> 116            Fay  91.0   late\n#> 119            Gia  78.0  early\n#> 122            Han  72.0   late\nprint(p.loc[p[\"best\"] >= 80, \"level\"].value_counts())\n#> level\n#> late    3\n#> Name: count, dtype: int64",
     "comment": "`max(axis=\"columns\")` gives one value per row and skips Cam's missing quiz. `.map(dict)` recodes; `.value_counts()` on the filtered column counts per level. Three PM students (Bo, Dev, Fay) reach 80; Han's best is 72, and no AM student gets there.",
+    "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "rec-12": {
+  "type": "rec",
+  "num": "12",
+  "title": "Joins and reshaping in pandas: concat, merge (audit with indicator / validate), pivot, pivot_table, melt and mean gain by section",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "concat",
+   "assign",
+   "ignore_index",
+   "duplicated",
+   "keep=False",
+   "multiindex",
+   "set_index",
+   "reset_index",
+   "xs",
+   "merge",
+   "join",
+   "left join",
+   "inner join",
+   "outer join",
+   "right join",
+   "indicator",
+   "_merge",
+   "validate",
+   "one_to_one",
+   "many_to_one",
+   "many-to-many",
+   "left_on",
+   "right_on",
+   "suffixes",
+   "pivot",
+   "pivot_table",
+   "aggfunc",
+   "melt",
+   "stack",
+   "unstack",
+   "groupby",
+   "agg",
+   "named aggregation",
+   "size",
+   "count",
+   "dropna",
+   "combine_first",
+   "reindex",
+   "long",
+   "wide",
+   "reshape",
+   "bind_rows",
+   "left_join",
+   "pivot_wider",
+   "pivot_longer"
+  ],
+  "pdfs": [
+   {
+    "name": "Recitation 12 - Intermediate Data Wrangling with pandas.html",
+    "size": 80057,
+    "type": "text/html"
+   }
+  ],
+  "notes": "**Recitation 12** (\"Intermediate Data Wrangling with pandas\"). One fictional class of 8 students, a roster and two quiz exports, used to **combine** files (`concat`), **join** them by student ID (`merge`, `join`), **reshape** long ↔ wide (`pivot`, `pivot_table`, `melt`, `stack`/`unstack`) and build a **mean gain by section** report. It picks up exactly where **Rec 10** stopped (same students, same \"pandas lines things up by label\" idea) and uses the same tools as **Lec 11** (`left_join`) and **Lec 12** (`pivot_wider` / `pivot_longer`) in R. Every output below came from running the code.\n\n**The one idea behind the whole recitation:** match scores by **student ID**, never by row position. Quiz 2 arrived in a different order, so row 0 minus row 0 gives Fay's 91 − Ari's 60 = 31: correct arithmetic on the wrong people.\n\n**Where the numbers come from (check yourself against these):**\n\n| Step | Count |\n|---|---|\n| stacked scores (`concat`) | 16 rows |\n| roster ⟷ Quiz 2 joins: inner / left / right / outer | 7 / 8 / 8 / 9 |\n| enrolled scores (inner join with roster) | 15 (ID 125 dropped) |\n| wide gradebook | 8 students × 2 quizzes, Cam's Quiz 2 = `NaN` |\n| melted back | 16 cells, 15 observed |\n| **Report:** AM mean gain (3 pairs) / PM mean gain (4 pairs) | **8.33 / 3.50** |\n| with Ari's retake, highest-score rule | AM 15.0 (averaging attempts would give 11.67) |\n| with the verified backup filling Cam | AM 7.5 (4 pairs) |\n\n**R ↔ pandas, from the handout:**\n\n| Operation | pandas | R |\n|---|---|---|\n| append batches with matching columns | `pd.concat([a, b], ignore_index=True)` | `dplyr::bind_rows(a, b)` |\n| keep every roster row | `roster.merge(quiz2, on=\"student_id\", how=\"left\")` | `left_join(roster, quiz2, by = \"student_id\")` |\n| quiz names → columns | `enrolled.pivot(index=\"student_id\", columns=\"quiz\", values=\"score\")` | `pivot_wider(enrolled, id_cols = student_id, names_from = quiz, values_from = score)` |\n| quiz columns → rows | `book.melt(id_vars=\"student_id\", value_vars=[\"quiz_1\", \"quiz_2\"], var_name=\"quiz\", value_name=\"score\")` | `pivot_longer(book, cols = c(quiz_1, quiz_2), names_to = \"quiz\", values_to = \"score\")` |\n| primary value, else backup | `a.combine_first(b)` | `coalesce(a, b)` |\n\n**Textbook:** McKinney, *Python for Data Analysis* (3rd ed.), [Chapter 8: Data Wrangling: Join, Combine, and Reshape](https://wesmckinney.com/book/data-wrangling). pandas guides: [MultiIndex](https://pandas.pydata.org/docs/user_guide/advanced.html), [merging and concatenating](https://pandas.pydata.org/docs/user_guide/merging.html), [reshaping and pivot tables](https://pandas.pydata.org/docs/user_guide/reshaping.html).",
+  "takeaways": [
+   "Match by ID, never by row position: two files can list the same students in a different order.",
+   "Label each batch with .assign(quiz=\"quiz_1\") BEFORE pd.concat, or you lose which file a row came from. ignore_index=True renumbers the rows.",
+   "df[\"id\"].duplicated() and df.duplicated([\"id\", \"quiz\"]) answer different questions. A repeated ID is fine (two quizzes); a repeated (ID, quiz) pair is not. Unique ≠ complete.",
+   "MultiIndex: .loc[101] → all of 101's rows; .loc[(101, \"quiz_2\"), \"score\"] → one value; .xs(\"quiz_2\", level=\"quiz\") → inner level; .reset_index() → back to columns.",
+   "merge how=: inner (both) / left (all left) / right (all right) / outer (either). Left and right can have the same row count with DIFFERENT people: check who, not just how many.",
+   "indicator=True adds _merge = both / left_only / right_only: left_only = enrolled, no submission; right_only = submission, not enrolled.",
+   "validate=\"one_to_one\" / \"many_to_one\" raises an error when a key repeats where it shouldn't, instead of silently multiplying rows.",
+   "A join on too small a key multiplies rows (2 scores × 2 reviews = 4) and changes means. Fix the key (on=[\"student_id\", \"quiz\"]), not with drop_duplicates().",
+   "pivot(index=row, columns=column, values=cell). Needs unique pairs, else ValueError: Index contains duplicate entries. Missing cells are NaN; never fill a missing score with 0.",
+   "pivot_table(..., aggfunc=\"max\") applies a rule to repeats. The DEFAULT aggfunc is \"mean\", so always write it.",
+   "melt(id_vars, value_vars, var_name, value_name): rows = students × value columns (16), including NaN cells; .count() gives the observed scores (15).",
+   "groupby(\"section\").agg(enrolled=(\"student\", \"size\"), complete_pairs=(\"gain\", \"count\"), mean_gain=(\"gain\", \"mean\")): size counts rows, count skips NaN, mean skips NaN.",
+   "Mean of gains (8.33) ≠ mean(Q2) − mean(Q1) on all available scores (5.0) when different students are in each average. Use the same students: dropna(subset=[...]).",
+   "pd.concat([s1, s2], axis=1) lines Series up by INDEX label (set_index(\"student_id\") first); result is the union of IDs.",
+   "a.combine_first(b): a wins, b only fills a's NaN. Then .reindex(roster ids) to drop labels only the backup had."
+  ],
+  "updatedAt": "2026-12-04T19:30:00Z",
+  "chunks": [
+   {
+    "id": "rec-12-setup",
+    "label": "1 · The roster and two quiz exports (and the row-order trap)",
+    "question": "",
+    "code": "import pandas as pd\nroster = pd.DataFrame({\n    \"student_id\": [101, 104, 107, 110, 113, 116, 119, 122],\n    \"student\": [\"Ari\", \"Bo\", \"Cam\", \"Dev\", \"Eli\", \"Fay\", \"Gia\", \"Han\"],\n    \"section\": [\"AM\", \"PM\", \"AM\", \"PM\", \"AM\", \"PM\", \"AM\", \"PM\"],\n})\nquiz1 = pd.DataFrame({\n    \"student_id\": [101, 104, 107, 110, 113, 116, 119, 122],\n    \"score\": [60, 82, 75, 90, 55, 88, 70, 68],\n})\nquiz2 = pd.DataFrame({\n    \"student_id\": [116, 101, 122, 104, 113, 119, 110, 125],\n    \"score\": [91, 68, 72, 85, 64, 78, 94, 86],\n})\nprint(roster.head(3).to_string(index=False))\n#>  student_id student section\n#>         101     Ari      AM\n#>         104      Bo      PM\n#>         107     Cam      AM\nprint(quiz2.head(3).to_string(index=False))\n#>  student_id  score\n#>         116     91\n#>         101     68\n#>         122     72\n# The trap: subtracting row by row pairs DIFFERENT people\nprint(quiz2[\"score\"].iloc[0] - quiz1[\"score\"].iloc[0])\n#> 31\n# Follow ID 101 in both files instead\nprint(quiz2.loc[quiz2[\"student_id\"].eq(101), \"score\"].item()\n      - quiz1.loc[quiz1[\"student_id\"].eq(101), \"score\"].item())\n#> 8",
+    "comment": "Three small tables share one column, **`student_id`**. That ID, not the row number, is what tells you whose score you're looking at.\n\n**The trap the whole recitation is built on:** Quiz 2 arrived in a different order. Row 0 of `quiz1` is Ari (101) but row 0 of `quiz2` is Fay (116). Subtracting row by row gives 91 − 60 = **31**, arithmetic that's correct on two real scores that belong to **different people**. Following ID 101 in both files gives Ari's true gain, 68 − 60 = **8**.\n\n**Also notice before you combine anything:**\n- Both quiz files have 8 rows, but the IDs differ. Cam (**107**) is only in Quiz 1; **125** is only in Quiz 2 and isn't on the roster.\n- `to_string(index=False)` only hides the 0, 1, 2 row numbers when printing.\n- `.eq(101)` is the same as `== 101`; `.item()` pulls the single number out of a one-value Series.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-concat",
+    "label": "2 · Stack the two quiz files with pd.concat() (label each batch first)",
+    "question": "",
+    "code": "scores = pd.concat(\n    [quiz1.assign(quiz=\"quiz_1\"), quiz2.assign(quiz=\"quiz_2\")],\n    ignore_index=True,\n)\nkey = [\"student_id\", \"quiz\"]\nprint(scores.loc[scores[\"student_id\"].eq(101)].to_string(index=False))\n#>  student_id  score   quiz\n#>         101     60 quiz_1\n#>         101     68 quiz_2\nprint(\"Score rows:\", len(scores))\n#> Score rows: 16\nprint(\"Repeated student IDs:\", scores[\"student_id\"].duplicated().any())\n#> Repeated student IDs: True\nprint(\"Repeated student–quiz pairs:\", scores.duplicated(key).any())\n#> Repeated student–quiz pairs: False",
+    "comment": "**Goal:** one table, one row per recorded score (8 + 8 = **16** rows).\n\n**Step by step:**\n1. `.assign(quiz=\"quiz_1\")` adds a column with the same label on every row. Do this **before** stacking: once the rows are mixed, the file name (the only thing saying which quiz a score came from) is gone.\n2. `pd.concat([a, b])` puts `b`'s rows **under** `a`'s and lines up columns **by name** (R: `bind_rows(a, b)`).\n3. `ignore_index=True` renumbers rows 0–15. Without it you'd get two row 0s, two row 1s, and so on.\n\n**Two duplicate checks, two different questions:**\n\n| Check | Asks | Here |\n|---|---|---|\n| `scores[\"student_id\"].duplicated().any()` | does any ID appear twice? | `True`, and that's **fine**: Ari took two quizzes |\n| `scores.duplicated(key).any()` | does any (ID, quiz) **pair** appear twice? | `False` |\n\nSo `[\"student_id\", \"quiz\"]` is a **key**: given a student and a quiz there's at most one score. Deleting rows just because the ID repeats would throw away real scores.\n\n**Watch out:** uniqueness only says nothing is recorded twice. It says nothing about what's **missing** (Cam has no Quiz 2 row and the check still passes).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-multiindex",
+    "label": "2 · A two-level index: set_index([id, quiz]), .loc[(101, \"quiz_2\")], .xs()",
+    "question": "",
+    "code": "indexed = scores.set_index(key).sort_index()\nprint(indexed.loc[101])\n#>         score\n#> quiz\n#> quiz_1     60\n#> quiz_2     68\nprint(indexed.loc[(101, \"quiz_2\"), \"score\"])\n#> 68\nprint(indexed.reset_index().columns.tolist())\n#> ['student_id', 'quiz', 'score']\nsecond_scores = indexed.xs(\"quiz_2\", level=\"quiz\")[\"score\"]\nprint(second_scores.sort_values(ascending=False).head(3))\n#> student_id\n#> 110    94\n#> 116    91\n#> 125    86\n#> Name: score, dtype: int64",
+    "comment": "`set_index([\"student_id\", \"quiz\"])` moves both columns into the **row labels**. A row index with more than one level is a **MultiIndex**. `.sort_index()` groups each student's rows together.\n\n| Code | What you give | What you get |\n|---|---|---|\n| `indexed.loc[101]` | the **outer** level only | all of Ari's rows, labeled by quiz |\n| `indexed.loc[(101, \"quiz_2\"), \"score\"]` | the full pair in **parentheses** (a tuple), then the column | one number, `68` |\n| `indexed.xs(\"quiz_2\", level=\"quiz\")` | a value of the **inner** level | every student's Quiz 2 row, indexed by ID |\n| `indexed.reset_index()` | nothing | the levels become ordinary columns again |\n\n**Read the last output carefully:** ID 125 is the third-highest Quiz 2 score (86). The score really is in the export, but sorting doesn't prove anyone is **enrolled**. That needs the roster, which is the next section.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-audit",
+    "label": "3 · Audit a join: how=\"outer\", indicator=True, validate=",
+    "question": "",
+    "code": "audit = roster.merge(\n    quiz2, on=\"student_id\", how=\"outer\",\n    validate=\"one_to_one\", indicator=True,\n)\nunmatched = audit.loc[audit[\"_merge\"].ne(\"both\"), [\"student_id\", \"_merge\"]]\nprint(unmatched.sort_values(\"student_id\").to_string(index=False))\n#>  student_id     _merge\n#>         107  left_only\n#>         125 right_only\nprint(\"Matched IDs:\", audit[\"_merge\"].eq(\"both\").sum())\n#> Matched IDs: 7",
+    "comment": "A **join** pairs rows from two tables that share a key value, **regardless of row order**. Here `roster` is the **left** table (before the dot), `quiz2` is the **right** table, and `on=\"student_id\"` is the key.\n\n**Why outer + indicator for an audit:** `how=\"outer\"` keeps every ID from either file, and `indicator=True` adds a `_merge` column saying where each ID came from:\n\n| `_merge` | Meaning here | What to do |\n|---|---|---|\n| `both` | on roster **and** submitted (7 IDs) | normal |\n| `left_only` | 107, Cam: enrolled, no Quiz 2 | send a reminder |\n| `right_only` | 125: submitted, not on roster | check enrollment before reporting the 86 |\n\nDon't assume 107 and 125 are the same person just because each file has one leftover. Nothing in the data links them.\n\n**`validate=` is a separate safety check.** `\"one_to_one\"` means each ID may appear **at most once on each side**; if not, pandas raises a `MergeError` instead of quietly multiplying rows. Being absent from one side is allowed. `.ne(\"both\")` means `!= \"both\"`; `.eq(\"both\").sum()` counts the `True`s.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-joins",
+    "label": "3 · The four join types: inner, left, right, outer (count rows AND who's in them)",
+    "question": "",
+    "code": "for how in [\"inner\", \"left\", \"right\", \"outer\"]:\n    j = roster.merge(quiz2, on=\"student_id\", how=how)\n    print(how, len(j), sorted(set(j[\"student_id\"]) ^ set(roster[\"student_id\"])))\n#> inner 7 [107]\n#> left 8 []\n#> right 8 [107, 125]\n#> outer 9 [125]\nquiz2_roster = roster.merge(quiz2, on=\"student_id\", how=\"left\", validate=\"one_to_one\")\nprint(\"Roster rows:\", len(quiz2_roster))\n#> Roster rows: 8\nprint(\"Recorded Quiz 2 scores:\", quiz2_roster[\"score\"].count())\n#> Recorded Quiz 2 scores: 7",
+    "comment": "The join type only decides **which IDs survive**:\n\n| `how=` | Keeps | Rows | R |\n|---|---|---|---|\n| `\"inner\"` | IDs in **both** | 7 | `inner_join()` |\n| `\"left\"` | every **left** (roster) ID | 8 (7 + Cam) | `left_join()` |\n| `\"right\"` | every **right** (quiz) ID | 8 (7 + 125) | `right_join()` |\n| `\"outer\"` | IDs in **either** | 9 | `full_join()` |\n\nThe list on each line shows the IDs that differ from the roster (`^` means \"in one set but not the other\"): `inner` drops Cam, `outer` adds 125, and `right` drops Cam **and** adds 125.\n\n**The trap:** `left` and `right` both have 8 rows, but **different people**. Comparing `len()` alone would miss that. Check *who*, not just *how many*.\n\nFor a class list, the **roster defines the population**, so use a **left join from the roster**: 8 rows, and `.count()` (non-missing values) shows 7 scores. Cam's score is `NaN`.\n\nThese counts assume one row per ID in each file. When a key repeats, joins can **multiply** rows (see \"many-to-many\" below).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-lefton",
+    "label": "3 · Different key names: left_on= / right_on=",
+    "question": "",
+    "code": "platform = quiz2.rename(columns={\"student_id\": \"learner_number\"})\nmatched = roster.merge(\n    platform, left_on=\"student_id\", right_on=\"learner_number\",\n    how=\"left\", validate=\"one_to_one\",\n)\nprint(matched[[\"student\", \"student_id\", \"learner_number\", \"score\"]]\n      .head(3).to_string(index=False))\n#> student  student_id  learner_number  score\n#>     Ari         101           101.0   68.0\n#>      Bo         104           104.0   85.0\n#>     Cam         107             NaN    NaN",
+    "comment": "When the same ID has a **different column name** in each file, name each side separately: `left_on=` for the left table, `right_on=` for the right one. (R: `by = c(\"student_id\" = \"learner_number\")`.)\n\nBoth ID columns stay in the result, which makes it easy to trace: Cam has a roster ID (107) but `learner_number` is `NaN`, meaning there was no match on the right.\n\n`learner_number` prints as `101.0` because a column with a `NaN` must be float. Same reason `score` shows `68.0`.\n\n**Alternative:** rename once when you read the file (`.rename(columns={...})`), then use `on=\"student_id\"` everywhere.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-manyone",
+    "label": "3 · Attach a section to every score: many_to_one + inner join (16 → 15 rows)",
+    "question": "",
+    "code": "enrolled = scores.merge(\n    roster, on=\"student_id\", how=\"inner\", validate=\"many_to_one\",\n)\nprint(\"Recorded scores:\", len(scores))\n#> Recorded scores: 16\nprint(\"Enrolled scores:\", len(enrolled))\n#> Enrolled scores: 15\nprint(enrolled.loc[enrolled[\"student_id\"].eq(101),\n                   [\"student\", \"section\", \"quiz\", \"score\"]].to_string(index=False))\n#> student section   quiz  score\n#>     Ari      AM quiz_1     60\n#>     Ari      AM quiz_2     68",
+    "comment": "Now `scores` (both quizzes stacked) is on the **left** and `roster` on the **right**.\n\n- **Left side:** Ari's ID appears twice (two quizzes). That's expected.\n- **Right side:** Ari appears once, so **both** of Ari's scores get the same section, `AM`.\n\nThat shape is **many-to-one**, and `validate=\"many_to_one\"` enforces it: if the roster ever listed the same ID twice, pandas would raise an error instead of silently duplicating scores.\n\n**Why inner:** a score needs a roster match to have a section. 16 → **15**. The one row lost is ID 125's 86 (not enrolled). Cam's Quiz 1 score **stays**: Cam is enrolled; Cam just can't have a gain yet.\n\n| `validate=` | Left may repeat? | Right may repeat? |\n|---|---|---|\n| `\"one_to_one\"` | no | no |\n| `\"one_to_many\"` | no | yes |\n| `\"many_to_one\"` | yes | no |\n| `\"many_to_many\"` | yes | yes (no check) |",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-manymany",
+    "label": "3 · A join that doubles the rows (many-to-many) and the fix: join on both keys",
+    "question": "",
+    "code": "ari = scores.loc[scores[\"student_id\"].eq(101)]\nreviews = pd.DataFrame({\n    \"student_id\": [101, 101],\n    \"quiz\": [\"quiz_1\", \"quiz_2\"],\n    \"reviewer\": [\"Lee\", \"Pat\"],\n})\nby_id = ari.merge(reviews, on=\"student_id\", suffixes=(\"_score\", \"_review\"))\nprint(by_id[[\"quiz_score\", \"quiz_review\", \"reviewer\"]].to_string(index=False))\n#> quiz_score quiz_review reviewer\n#>     quiz_1      quiz_1      Lee\n#>     quiz_1      quiz_2      Pat\n#>     quiz_2      quiz_1      Lee\n#>     quiz_2      quiz_2      Pat\nchecked = ari.merge(reviews, on=key, validate=\"one_to_one\")\nprint(checked[[\"quiz\", \"score\", \"reviewer\"]].to_string(index=False))\n#>   quiz  score reviewer\n#> quiz_1     60      Lee\n#> quiz_2     68      Pat",
+    "comment": "**What went wrong:** joining on `student_id` alone. Ari has 2 scores and 2 reviews, and **every** score matches **every** review with ID 101: 2 × 2 = **4 rows**. Row 2 pairs the Quiz 1 score with Pat's Quiz 2 review, a pairing neither file contains.\n\n`suffixes=(\"_score\", \"_review\")` renames the two clashing `quiz` columns so you can see the mismatch (default suffixes are `_x`, `_y`).\n\n**Why it matters:** extra rows change averages. Ari's 60 and 68 plus Bo's 82 average 70. Duplicate Ari's two scores and the mean becomes 338 / 5 = **67.6**: every number looks fine, but Ari now counts twice.\n\n**The fix is the key, not `drop_duplicates()`.** The 4 rows all differ somewhere, so dropping identical rows removes nothing. A review belongs to one **student and quiz**, so join on both: `on=[\"student_id\", \"quiz\"]` → back to 2 rows, and `validate=\"one_to_one\"` would catch it if not.\n\n**Rule:** the join key must identify what each row in the lookup table describes. Section belongs to a student (ID is enough); a review belongs to a student's quiz (ID + quiz).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-pivot",
+    "label": "4 · Long → wide with .pivot(index=, columns=, values=)",
+    "question": "",
+    "code": "wide = enrolled.pivot(index=\"student_id\", columns=\"quiz\", values=\"score\")\nprint(wide)\n#> quiz        quiz_1  quiz_2\n#> student_id\n#> 101           60.0    68.0\n#> 104           82.0    85.0\n#> 107           75.0     NaN\n#> 110           90.0    94.0\n#> 113           55.0    64.0\n#> 116           88.0    91.0\n#> 119           70.0    78.0\n#> 122           68.0    72.0\nprint(\"Shape:\", wide.shape)\n#> Shape: (8, 2)",
+    "comment": "**Long:** one row per score (15 rows). **Wide:** one row per student, one column per quiz, so `quiz_2 - quiz_1` works for everyone at once.\n\nRead the three arguments as the address of **one cell**:\n\n| Argument | Decides | Ari's 2nd score |\n|---|---|---|\n| `index=\"student_id\"` | which **row** | 101 |\n| `columns=\"quiz\"` | which **column** | `quiz_2` |\n| `values=\"score\"` | what goes **in** the cell | 68 |\n\n- Shape is `(8, 2)`: the IDs are the **index**, not a data column. The word `quiz` in the top-left corner just names the column axis.\n- Cam's `quiz_2` is **`NaN`**: the wide layout makes a slot for every student × quiz, and no score exists for that one. **Never fill it with 0**: that would invent a 75-point drop.\n- R: `pivot_wider(names_from = quiz, values_from = score)`.\n\n**Watch out:** `.pivot()` needs each (index, columns) pair to be **unique**. Two scores for Ari's Quiz 2 raise `ValueError: Index contains duplicate entries, cannot reshape`, even if the two scores are equal. That's where `pivot_table` comes in (Section 6).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-melt",
+    "label": "4 · Wide → long with .melt(): 16 cells, 15 observed scores",
+    "question": "",
+    "code": "long_again = wide.reset_index().melt(\n    id_vars=\"student_id\",\n    value_vars=[\"quiz_1\", \"quiz_2\"],\n    var_name=\"quiz\",\n    value_name=\"score\",\n)\nprint(long_again.loc[long_again[\"student_id\"].eq(107)].to_string(index=False))\n#>  student_id   quiz  score\n#>         107 quiz_1   75.0\n#>         107 quiz_2    NaN\nprint(\"Student–quiz cells:\", len(long_again))\n#> Student–quiz cells: 16\nprint(\"Observed scores:\", long_again[\"score\"].count())\n#> Observed scores: 15",
+    "comment": "`.melt()` undoes the pivot (R: `pivot_longer()`):\n\n| Argument | Role |\n|---|---|\n| `id_vars=\"student_id\"` | copied onto every new row (must be a **column**, hence `reset_index()` first) |\n| `value_vars=[...]` | the columns to gather |\n| `var_name=\"quiz\"` | new column holding the **old column names** |\n| `value_name=\"score\"` | new column holding the **cell values** |\n\n**Count check:** 8 students × 2 quiz columns = **16 rows**, one per cell. `.count()` skips Cam's `NaN`, giving **15**, the same information we started with. The extra row is a slot the wide table created, not a score.\n\n`dropna(subset=[\"score\"])` would get you back to 15 rows here. In real gradebooks a blank score can mean \"submitted, not graded yet\", so dropping it can erase evidence of a submission.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-gain",
+    "label": "5 · Worked example: roster.join(wide) and a gain column",
+    "question": "",
+    "code": "gradebook = roster.set_index(\"student_id\").join(wide, how=\"left\", validate=\"one_to_one\")\ngradebook[\"gain\"] = gradebook[\"quiz_2\"] - gradebook[\"quiz_1\"]\nprint(gradebook[[\"student\", \"section\", \"quiz_1\", \"quiz_2\", \"gain\"]])\n#>            student section  quiz_1  quiz_2  gain\n#> student_id\n#> 101            Ari      AM    60.0    68.0   8.0\n#> 104             Bo      PM    82.0    85.0   3.0\n#> 107            Cam      AM    75.0     NaN   NaN\n#> 110            Dev      PM    90.0    94.0   4.0\n#> 113            Eli      AM    55.0    64.0   9.0\n#> 116            Fay      PM    88.0    91.0   3.0\n#> 119            Gia      AM    70.0    78.0   8.0\n#> 122            Han      PM    68.0    72.0   4.0",
+    "comment": "**`.join()` vs `.merge()`:** `.join()` matches on the **index** of both tables. `wide` already has `student_id` as its index, so put it in the roster's index too with `set_index(\"student_id\")`. (`roster.merge(wide, left_on=\"student_id\", right_index=True)` would do the same thing.)\n\n**Roster on the left + `how=\"left\"`** keeps all 8 enrolled students, including Cam, so this one table gives you both the **enrollment count** and the **students with two scores**.\n\n`gain = quiz_2 − quiz_1`, row by row, in quiz points (positive = improved). Bo: 85 − 82 = 3. Cam: `NaN − 75 = NaN`. A missing value in, a missing value out, which is exactly what you want.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-report",
+    "label": "5 · Mean gain by section: groupby().agg(name=(col, func))",
+    "question": "",
+    "code": "report = gradebook.groupby(\"section\").agg(\n    enrolled=(\"student\", \"size\"),\n    complete_pairs=(\"gain\", \"count\"),\n    mean_gain=(\"gain\", \"mean\"),\n)\nprint(report.round(2))\n#>          enrolled  complete_pairs  mean_gain\n#> section\n#> AM              4               3       8.33\n#> PM              4               4       3.50",
+    "comment": "**Named aggregation**: inside `.agg()`, each `new_name=(\"source_column\", \"function\")` makes one column of the report (R: `summarise(enrolled = n(), ...)`).\n\n| Function | Counts / computes | AM |\n|---|---|---|\n| `\"size\"` | **every** row in the group | 4 |\n| `\"count\"` | **non-missing** values | 3 (Cam's gain is `NaN`) |\n| `\"mean\"` | average, **skipping** `NaN` | 25 / 3 = 8.33 |\n\nPM: four gains 3 + 4 + 3 + 4 = 14, so 14 / 4 = **3.50**.\n\n`mean` and `count` skip the same missing values, so `complete_pairs` is exactly the denominator of `mean_gain`. Report them together so a reader knows **how many students** each average is based on.\n\n`.round(2)` only changes the **display**; `gradebook[\"gain\"]` still holds the exact values.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-paired",
+    "label": "5 · Mean of gains ≠ difference of available means (unless same students)",
+    "question": "",
+    "code": "am = gradebook.loc[gradebook[\"section\"].eq(\"AM\")]\nprint(am[[\"quiz_1\", \"quiz_2\"]].agg([\"count\", \"mean\"]))\n#>        quiz_1  quiz_2\n#> count     4.0     3.0\n#> mean     65.0    70.0\nprint(\"Difference of available-score means:\", am[\"quiz_2\"].mean() - am[\"quiz_1\"].mean())\n#> Difference of available-score means: 5.0\npaired_am = am.dropna(subset=[\"quiz_1\", \"quiz_2\"])\nprint(paired_am[[\"quiz_1\", \"quiz_2\"]].mean().round(2))\n#> quiz_1    61.67\n#> quiz_2    70.00\n#> dtype: float64\nprint(\"Mean of paired gains:\", round(paired_am[\"gain\"].mean(), 2))\n#> Mean of paired gains: 8.33",
+    "comment": "Two calculations that sound the same out loud but aren't:\n\n| Calculation | Quiz 1 mean uses | Quiz 2 mean uses | AM result |\n|---|---|---|---|\n| mean(Q2) − mean(Q1), every available score | 4 students (incl. Cam's 75): 260/4 = 65 | 3 students: 210/3 = 70 | **5.0** |\n| mean of each student's gain | same 3 students | same 3 students | **8.33** |\n\nThe 5.0 compares **different groups**: Cam's 75 is a quarter of the Quiz 1 average but missing from the Quiz 2 average.\n\n**Fix:** keep only students with both scores, `dropna(subset=[\"quiz_1\", \"quiz_2\"])`. Then the Quiz 1 mean is 185/3 = 61.67, and 70 − 61.67 = 8.33, exactly the mean of the paired gains. With the **same** students in both averages, \"difference of means\" = \"mean of differences.\"",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-retake",
+    "label": "6 · Retakes: duplicated(keep=False) to see them, pivot_table(aggfunc=\"max\") to resolve them",
+    "question": "",
+    "code": "retake = pd.DataFrame({\"student_id\": [101], \"quiz\": [\"quiz_2\"], \"score\": [88]})\nattempts = pd.concat([enrolled[key + [\"score\"]], retake], ignore_index=True)\nrepeated = attempts.duplicated(key, keep=False)\nprint(attempts.loc[repeated].to_string(index=False))\n#>  student_id   quiz  score\n#>         101 quiz_2     68\n#>         101 quiz_2     88\nprint(len(attempts), \"attempts;\", len(attempts.drop_duplicates(key)), \"student–quiz pairs\")\n#> 16 attempts; 15 student–quiz pairs\nbest = attempts.pivot_table(\n    index=\"student_id\", columns=\"quiz\", values=\"score\", aggfunc=\"max\",\n)\ngains = best[\"quiz_2\"] - best[\"quiz_1\"]\nam_ids = roster.loc[roster[\"section\"].eq(\"AM\"), \"student_id\"]\nprint(gains.reindex(am_ids).rename(\"gain\"))\n#> student_id\n#> 101    28.0\n#> 107     NaN\n#> 113     9.0\n#> 119     8.0\n#> Name: gain, dtype: float64\nprint(\"AM complete pairs:\", gains.reindex(am_ids).count())\n#> AM complete pairs: 3\nprint(\"AM mean gain:\", gains.reindex(am_ids).mean())\n#> AM mean gain: 15.0",
+    "comment": "Ari retakes Quiz 2 and gets 88. The rule: **keep the higher score**. Now a row is an **attempt**, and Ari has two in the same cell.\n\n**See every member of a repeated key:** `duplicated(key, keep=False)` marks **all** copies (`keep=\"first\"`, the default, leaves the first one unmarked, so you'd only see the 88).\n\n**Why not the obvious fixes:**\n- `.pivot()` → error (two values for one cell).\n- `.drop_duplicates(key)` → keeps whichever row comes **first** in the file, here the 68. The grade depends on row order, not on the rule.\n\n**`pivot_table(..., aggfunc=\"max\")`** is the grading rule written in code: same index/columns/values as `pivot`, plus a function that turns all attempts in a cell into one number. One attempt → that score; Ari's cell → max(68, 88) = 88.\n\nAri's gain: 88 − 60 = **28**. AM gains 28 + 9 + 8 = 45, so 45 / 3 = **15.0**. PM is unchanged at 3.50.\n\n`gains.reindex(am_ids)` picks the AM students **in roster order** by label (Rec 10).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-aggfunc",
+    "label": "6 · Why you write aggfunc= yourself: the default is mean",
+    "question": "",
+    "code": "avg = attempts.pivot_table(index=\"student_id\", columns=\"quiz\", values=\"score\")\nprint(avg.loc[101])\n#> quiz\n#> quiz_1    60.0\n#> quiz_2    78.0\n#> Name: 101, dtype: float64\navg_gain = (avg[\"quiz_2\"] - avg[\"quiz_1\"]).reindex(am_ids)\nprint(\"AM mean gain if attempts are averaged:\", round(avg_gain.mean(), 2))\n#> AM mean gain if attempts are averaged: 11.67",
+    "comment": "`pivot_table` with **no** `aggfunc` **averages** the attempts: (68 + 88) / 2 = 78 for Ari, so the gain is 18 and the AM mean is 35 / 3 = **11.67**.\n\nSame 8 students, same 2 columns, same 3 complete pairs, and a different answer (11.67 vs 15). The only difference is how one pair of attempts was resolved. **Always pass `aggfunc=` to match the grading rule** (`\"max\"`, `\"min\"`, `\"first\"`, `\"last\"`, `\"mean\"`...).",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-stack",
+    "label": "7 · .unstack(\"quiz\") / .stack(): move a level between rows and columns",
+    "question": "",
+    "code": "two_students = indexed.loc[[101, 104], \"score\"]\ntwo_wide = two_students.unstack(\"quiz\")\nprint(two_wide)\n#> quiz        quiz_1  quiz_2\n#> student_id\n#> 101             60      68\n#> 104             82      85\nprint(two_wide.stack().rename(\"score\"))\n#> student_id  quiz\n#> 101         quiz_1    60\n#>             quiz_2    68\n#> 104         quiz_1    82\n#>             quiz_2    85\n#> Name: score, dtype: int64",
+    "comment": "When the labels are already in a **MultiIndex** (not columns), you don't need `pivot`:\n\n| Method | Moves | Result |\n|---|---|---|\n| `.unstack(\"quiz\")` | the `quiz` **row** level up into the **columns** | wide: one row per student |\n| `.stack()` | the column labels back down into the **row** index | long Series |\n\nNo arithmetic happens. It only rearranges the same four numbers (60, 68, 82, 85).\n\n**Reading the stacked output:** the blank under `101` is just pandas not reprinting the outer label. It still means 101, and both of Ari's scores are present. Don't confuse that blank with a missing value (`NaN`).\n\n**Rule of thumb:** labels in **columns** → `pivot` / `melt`. Labels in the **index** → `unstack` / `stack`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-concat1",
+    "label": "7 · Line up two score columns by ID: pd.concat([s1, s2], axis=1)",
+    "question": "",
+    "code": "first = quiz1.set_index(\"student_id\")[\"score\"].rename(\"quiz_1\")\nsecond = quiz2.set_index(\"student_id\")[\"score\"].rename(\"quiz_2\")\nside_by_side = pd.concat([first, second], axis=1)\nprint(side_by_side.loc[[101, 107, 125]])\n#>             quiz_1  quiz_2\n#> student_id\n#> 101           60.0    68.0\n#> 107           75.0     NaN\n#> 125            NaN    86.0\nprint(side_by_side.reindex(roster[\"student_id\"]).shape)\n#> (8, 2)",
+    "comment": "`pd.concat(..., axis=1)` puts Series **side by side** and lines them up **by index label**, the same label alignment as `s1 + s2` in Rec 10.\n\n**The important step is `set_index(\"student_id\")` first.** That makes the IDs the labels, so:\n- **101** is in both → 60 and 68 land on the same row, even though Ari is row 0 in one file and row 1 in the other.\n- **107** only in Quiz 1 → `quiz_2` is `NaN`.\n- **125** only in Quiz 2 → `quiz_1` is `NaN`.\n\nThe result is the **union** of IDs (like an outer join). `.reindex(roster[\"student_id\"])` keeps just the 8 enrolled students in roster order → shape `(8, 2)`.\n\n**Watch out:** do this on the **default** 0–7 row numbers and you're back to the opening trap: both files have a row 0, and they're different people.\n\n| `pd.concat` | Stacks | Lines up by |\n|---|---|---|\n| `axis=0` (default) | rows under rows | column names |\n| `axis=1` | columns beside columns | row labels |",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-combine",
+    "label": "7 · Fill gaps from a backup: primary.combine_first(backup)",
+    "question": "",
+    "code": "primary = wide[\"quiz_2\"]\nbackup = pd.Series({101: 69, 107: 80, 125: 86}, name=\"quiz_2\")\nfilled = primary.combine_first(backup).reindex(roster[\"student_id\"])\nsource_check = pd.concat(\n    [primary.rename(\"primary\"), backup.rename(\"backup\"), filled.rename(\"official\")],\n    axis=1,\n)\nprint(source_check.loc[[101, 107, 125]])\n#>      primary  backup  official\n#> 101     68.0    69.0      68.0\n#> 107      NaN    80.0      80.0\n#> 125      NaN    86.0       NaN\nrevised = roster.set_index(\"student_id\").join(wide[[\"quiz_1\"]])\nrevised[\"quiz_2\"] = filled\nrevised[\"gain\"] = revised[\"quiz_2\"] - revised[\"quiz_1\"]\nprint(revised.groupby(\"section\")[\"gain\"].agg([\"count\", \"mean\"]))\n#>          count  mean\n#> section\n#> AM           4   7.5\n#> PM           4   3.5",
+    "comment": "The office rule: **the primary grade wins; the backup only fills a missing primary grade.** That is exactly `a.combine_first(b)`: use `a`'s value, and take `b`'s only where `a` is `NaN` (R: `dplyr::coalesce(a, b)`).\n\n| ID | primary | backup | official | why |\n|---|---|---|---|---|\n| 101 | 68 | 69 | **68** | primary exists, so it wins (even though 69 is higher) |\n| 107 | NaN | 80 | **80** | primary missing, so backup fills it |\n| 125 | NaN | 86 | **NaN** | dropped by `.reindex(roster)`: not enrolled |\n\n**Don't use `max` here.** That's the **retake** rule; it would give Ari 69. This rule is about which **source** to trust.\n\n`combine_first` returns the **union** of labels, so it brings in 125 from the backup; `.reindex(roster[\"student_id\"])` removes it.\n\n**Result:** Cam now has a gain of 80 − 75 = 5. AM: (25 + 5) / 4 = **7.5**. The AM average went **down** even though Cam improved, because 5 is below the old average of 8.33.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-p1-prac",
+    "label": "Practice: a problem just like it (Section 3 · audit a join)",
+    "question": "A Quiz 3 export arrived: `quiz3 = pd.DataFrame({\"student_id\": [104, 101, 110, 128, 116, 122, 113], \"score\": [80, 74, 97, 90, 85, 77, 70]})`. (a) Which enrolled students have no Quiz 3 score, and which IDs submitted but aren't on the roster? (b) Report, by section, the number enrolled, the number of Quiz 3 scores, and the mean Quiz 3 score for enrolled students only.",
+    "code": "quiz3 = pd.DataFrame({\n    \"student_id\": [104, 101, 110, 128, 116, 122, 113],\n    \"score\": [80, 74, 97, 90, 85, 77, 70],\n})\ncheck = roster.merge(quiz3, on=\"student_id\", how=\"outer\",\n                     validate=\"one_to_one\", indicator=True)\nprint(check[\"_merge\"].value_counts())\n#> _merge\n#> both          6\n#> left_only     2\n#> right_only    1\n#> Name: count, dtype: int64\nprint(check.loc[check[\"_merge\"].ne(\"both\"), [\"student_id\", \"student\", \"_merge\"]]\n      .to_string(index=False))\n#>  student_id student     _merge\n#>         107     Cam  left_only\n#>         119     Gia  left_only\n#>         128     NaN right_only\nq3 = roster.merge(quiz3, on=\"student_id\", how=\"left\", validate=\"one_to_one\")\nprint(q3.groupby(\"section\")[\"score\"].agg([\"size\", \"count\", \"mean\"]))\n#>          size  count   mean\n#> section\n#> AM          4      2  72.00\n#> PM          4      4  84.75",
+    "comment": "**Steps:** outer join + `indicator=True` to **find** the problems, then a **left join from the roster** for the report (only enrolled students count).\n\n- `left_only`: Cam (107) and Gia (119) have no Quiz 3 → reminders.\n- `right_only`: 128 has a 90 but isn't enrolled → enrollment check, and it stays out of the report.\n\nIn the report, `size` = enrolled (4 each), `count` = scores used in the mean. AM uses only 2 of 4 students (74 and 70), so say so when you report the 72.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-p2-prac",
+    "label": "Practice: a problem just like it (Sections 4–6 · pivot_table with a rule, then gain by section)",
+    "question": "`tries = pd.DataFrame({\"student_id\": [101, 101, 104, 104, 107, 110, 110, 110], \"quiz\": [\"quiz_1\", \"quiz_2\", \"quiz_1\", \"quiz_2\", \"quiz_1\", \"quiz_1\", \"quiz_2\", \"quiz_2\"], \"score\": [60, 68, 82, 85, 75, 90, 94, 99]})` lists quiz attempts in the order they were taken. The rule is: **the latest attempt counts**. Show the repeated attempts, build a one-row-per-student table under that rule, and report the number of complete pairs and the mean gain (quiz_2 − quiz_1) by section.",
+    "code": "tries = pd.DataFrame({\n    \"student_id\": [101, 101, 104, 104, 107, 110, 110, 110],\n    \"quiz\": [\"quiz_1\", \"quiz_2\", \"quiz_1\", \"quiz_2\", \"quiz_1\", \"quiz_1\", \"quiz_2\", \"quiz_2\"],\n    \"score\": [60, 68, 82, 85, 75, 90, 94, 99],\n})\nprint(tries.loc[tries.duplicated([\"student_id\", \"quiz\"], keep=False)].to_string(index=False))\n#>  student_id   quiz  score\n#>         110 quiz_2     94\n#>         110 quiz_2     99\nlatest = tries.pivot_table(index=\"student_id\", columns=\"quiz\",\n                           values=\"score\", aggfunc=\"last\")\nprint(latest)\n#> quiz        quiz_1  quiz_2\n#> student_id\n#> 101           60.0    68.0\n#> 104           82.0    85.0\n#> 107           75.0     NaN\n#> 110           90.0    99.0\nbook = roster.set_index(\"student_id\").join(latest, how=\"inner\")\nbook[\"gain\"] = book[\"quiz_2\"] - book[\"quiz_1\"]\nprint(book.groupby(\"section\")[\"gain\"].agg([\"count\", \"mean\"]))\n#>          count  mean\n#> section\n#> AM           1   8.0\n#> PM           2   6.0",
+    "comment": "**Steps:**\n1. `duplicated(key, keep=False)` shows **both** of Dev's Quiz 2 attempts (94, 99).\n2. The rule is \"**latest** attempt counts\" (attempts are in time order), so `aggfunc=\"last\"` → Dev's Quiz 2 = 99. (`\"max\"` gives the same here only by coincidence; a later, *lower* score would differ.)\n3. `.join(..., how=\"inner\")` attaches sections for students who have attempts; Cam's `quiz_2` is `NaN`, so his gain is `NaN` and `count` skips it.\n\nAM: only Ari (8) → mean 8.0 from **1** pair. PM: Bo 3 and Dev 9 → 6.0 from 2 pairs.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "rec-12-p3-prac",
+    "label": "Practice: a problem just like it (Section 3 · fix a join that multiplies rows)",
+    "question": "A `comments` table has one comment per student per quiz for Ari and Bo. Join it to their four scores in `scores`. Show what goes wrong when you join on `student_id` only (row count and mean), then fix it.",
+    "code": "comments = pd.DataFrame({\n    \"student_id\": [101, 101, 104, 104],\n    \"quiz\": [\"quiz_1\", \"quiz_2\", \"quiz_1\", \"quiz_2\"],\n    \"comment\": [\"late\", \"ok\", \"ok\", \"great\"],\n})\ntwo = scores.loc[scores[\"student_id\"].isin([101, 104])]\nbad = two.merge(comments, on=\"student_id\")\nprint(len(two), \"scores ->\", len(bad), \"rows; mean\", bad[\"score\"].mean())\n#> 4 scores -> 8 rows; mean 73.75\ngood = two.merge(comments, on=[\"student_id\", \"quiz\"], validate=\"one_to_one\")\nprint(len(good), \"rows; mean\", good[\"score\"].mean())\n#> 4 rows; mean 73.75\nprint(good[[\"student_id\", \"quiz\", \"score\", \"comment\"]].to_string(index=False))\n#>  student_id   quiz  score comment\n#>         101 quiz_1     60    late\n#>         104 quiz_1     82      ok\n#>         101 quiz_2     68      ok\n#>         104 quiz_2     85   great",
+    "comment": "Joining on `student_id` alone: each student has 2 scores × 2 comments = 4 rows, so 4 scores become **8** rows. Here the mean happens to stay the same (both students are doubled equally), which is exactly why a wrong join can go unnoticed. Check `len()` before and after.\n\nJoin on the key that describes a comment: **student + quiz** → 4 rows, each comment on the right quiz. `validate=\"one_to_one\"` would raise an error if any pair still repeated.",
     "key": false,
     "lang": "python"
    }

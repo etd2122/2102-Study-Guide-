@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-04T20:30:00Z";
+window.ENTRIES_SAVED = "2026-12-07T17:30:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -6751,7 +6751,7 @@ window.ENTRIES = {
   "pdfs": [],
   "notes": "Every Python function and operator from the Python lectures so far, one card each: **what it does, when to use it, the R function you already know**, a tiny example run in Python with its output, and the usual mistake.\n\n**Find one by what you want to do:** search \"remove duplicates\", \"first element of a list\", \"convert text to number\" or \"lowercase\". **Python comes first in every search**, since the rest of the course is Python. To get the R version instead, say so: \"mean by group **in R**\", \"add a column in **tidyverse**\", or type an R function like `tapply(`. New cards get added with each Python lecture.",
   "takeaways": [],
-  "updatedAt": "2026-12-04T19:30:00Z",
+  "updatedAt": "2026-12-07T17:30:00Z",
   "chunks": [
    {
     "id": "kit-04-p00",
@@ -7235,7 +7235,7 @@ window.ENTRIES = {
     "label": ".groupby(\"g\")[\"col\"].mean() · a summary by group",
     "question": "Use it when: You want an average (or count, sum) for each group: by day, by section.\n\nSearch words: group by, groupby, by group, tapply, aggregate, per group, mean by, average by, summarise",
     "code": "tips.groupby(\"time\")[\"tip\"].mean()\n#> time\n#> Dinner    3.102670\n#> Lunch     2.728088\n#> Name: tip, dtype: float64",
-    "comment": "**Why / when:** R's `tapply(x, g, mean)` / `group_by() |> summarise()`. Beyond the slides, but the natural next step.\n\n**Watch out:** with a categorical group, add `observed=True`.\n\n**From:** Py 18 (beyond the slides)",
+    "comment": "**Why / when:** R's `tapply(x, g, mean)` / `group_by() |> summarise()`. Beyond the slides, but the natural next step.\n\n**Watch out:** with a categorical group, add `observed=True`.\n\n**From:** Py 18 (beyond the slides), Py 21 (split-apply-combine)",
     "key": false,
     "lang": "python"
    },
@@ -7298,7 +7298,7 @@ window.ENTRIES = {
     "label": "a.merge(b, on=, how=, validate=, indicator=) · join two tables by a key",
     "question": "Use it when: Attach columns from another table by an ID (left/inner/right/outer join), and check what matched.\n\nSearch words: merge, join, left_join, inner_join, full_join, right_join, lookup, match rows, key, indicator, validate, left_on, right_on",
     "code": "m = roster.merge(q2, on=\"student_id\", how=\"outer\",\n                 validate=\"one_to_one\", indicator=True)\nprint(m)\n#>    student_id section  score      _merge\n#> 0         101      AM   68.0        both\n#> 1         104      PM   85.0        both\n#> 2         107      AM    NaN   left_only\n#> 3         125     NaN   86.0  right_only",
-    "comment": "**Why / when:** `how=` decides who survives: `inner` (both), `left` (all of `a`), `right`, `outer` (either). `indicator=True` adds `_merge` = both / left_only / right_only. `validate=\"one_to_one\"` / `\"many_to_one\"` raises an error instead of silently multiplying rows. Different key names: `left_on=`, `right_on=`.\n\n**R version:** `left_join(a, b, by = \"student_id\")`, `inner_join()`, `full_join()`\n\n**From:** Rec 12",
+    "comment": "**Why / when:** `how=` decides who survives: `inner` (both), `left` (all of `a`), `right`, `outer` (either). `indicator=True` adds `_merge` = both / left_only / right_only. `validate=\"one_to_one\"` / `\"many_to_one\"` raises an error instead of silently multiplying rows. Different key names: `left_on=`, `right_on=`.\n\n**R version:** `left_join(a, b, by = \"student_id\")`, `inner_join()`, `full_join()`\n\n**From:** Rec 12, Py 21",
     "key": false,
     "lang": "python"
    },
@@ -7316,7 +7316,7 @@ window.ENTRIES = {
     "label": "df.pivot(index=, columns=, values=) · long → wide",
     "question": "Use it when: One row per student and one column per quiz, so you can subtract columns.\n\nSearch words: pivot, pivot_wider, spread, long to wide, reshape, wide format, one column per",
     "code": "long = pd.DataFrame({\"student_id\": [101, 101, 104], \"quiz\": [\"q1\", \"q2\", \"q1\"],\n                     \"score\": [60, 68, 82]})\nprint(long.pivot(index=\"student_id\", columns=\"quiz\", values=\"score\"))\n#> quiz          q1    q2\n#> student_id\n#> 101         60.0  68.0\n#> 104         82.0   NaN",
-    "comment": "**Why / when:** `index` = row, `columns` = which column, `values` = cell content. Missing combinations become `NaN` (don't fill with 0). Each (index, columns) pair must be **unique**, or you get `ValueError: Index contains duplicate entries`; use `pivot_table` then.\n\n**R version:** `pivot_wider(names_from = quiz, values_from = score)`\n\n**From:** Rec 12",
+    "comment": "**Why / when:** `index` = row, `columns` = which column, `values` = cell content. Missing combinations become `NaN` (don't fill with 0). Each (index, columns) pair must be **unique**, or you get `ValueError: Index contains duplicate entries`; use `pivot_table` then.\n\n**R version:** `pivot_wider(names_from = quiz, values_from = score)`\n\n**From:** Rec 12, Py 21",
     "key": false,
     "lang": "python"
    },
@@ -7325,7 +7325,7 @@ window.ENTRIES = {
     "label": "df.pivot_table(..., aggfunc=\"max\") · long → wide when a cell has several rows",
     "question": "Use it when: Reshape when there are repeats (retakes) and you need a rule to combine them.\n\nSearch words: pivot_table, aggfunc, retake, duplicates pivot, max per cell, aggregate pivot, values_fn",
     "code": "tries = pd.DataFrame({\"student_id\": [101, 101, 101], \"quiz\": [\"q1\", \"q2\", \"q2\"],\n                      \"score\": [60, 68, 88]})\nprint(tries.pivot_table(index=\"student_id\", columns=\"quiz\",\n                        values=\"score\", aggfunc=\"max\"))\n#> quiz        q1  q2\n#> student_id\n#> 101         60  88",
-    "comment": "**Why / when:** `aggfunc` turns all rows in one cell into one number: `\"max\"`, `\"min\"`, `\"first\"`, `\"last\"`, `\"sum\"`. **The default is `\"mean\"`**, which would give (68 + 88) / 2 = 78, so always write it.\n\n**R version:** `pivot_wider(..., values_fn = max)`\n\n**From:** Rec 12",
+    "comment": "**Why / when:** `aggfunc` turns all rows in one cell into one number: `\"max\"`, `\"min\"`, `\"first\"`, `\"last\"`, `\"sum\"`. **The default is `\"mean\"`**, which would give (68 + 88) / 2 = 78, so always write it.\n\n**R version:** `pivot_wider(..., values_fn = max)`\n\n**From:** Rec 12, Py 21",
     "key": false,
     "lang": "python"
    },
@@ -7334,7 +7334,7 @@ window.ENTRIES = {
     "label": "df.melt(id_vars=, value_vars=, var_name=, value_name=) · wide → long",
     "question": "Use it when: Turn quiz columns into rows (one row per student-quiz) for plotting or another system.\n\nSearch words: melt, pivot_longer, gather, wide to long, reshape, long format, unpivot",
     "code": "wide = pd.DataFrame({\"student_id\": [101, 107], \"q1\": [60, 75], \"q2\": [68, None]})\nprint(wide.melt(id_vars=\"student_id\", value_vars=[\"q1\", \"q2\"],\n                var_name=\"quiz\", value_name=\"score\"))\n#>    student_id quiz  score\n#> 0         101   q1   60.0\n#> 1         107   q1   75.0\n#> 2         101   q2   68.0\n#> 3         107   q2    NaN",
-    "comment": "**Why / when:** Old column names go to `var_name`, cell values to `value_name`; `id_vars` is copied to every row and must be a **column** (`reset_index()` first if it's the index). Rows = students × value columns, including `NaN` cells.\n\n**R version:** `pivot_longer(cols = c(q1, q2), names_to = \"quiz\", values_to = \"score\")`\n\n**From:** Rec 12",
+    "comment": "**Why / when:** Old column names go to `var_name`, cell values to `value_name`; `id_vars` is copied to every row and must be a **column** (`reset_index()` first if it's the index). Rows = students × value columns, including `NaN` cells.\n\n**R version:** `pivot_longer(cols = c(q1, q2), names_to = \"quiz\", values_to = \"score\")`\n\n**From:** Rec 12, Py 21",
     "key": false,
     "lang": "python"
    },
@@ -7343,7 +7343,7 @@ window.ENTRIES = {
     "label": ".unstack(\"level\") / .stack() · move an index level to the columns and back",
     "question": "Use it when: The labels are already in a MultiIndex and you want them as columns (or back).\n\nSearch words: unstack, stack, multiindex to columns, reshape index, wide from index",
     "code": "ix = pd.Series([60, 68, 82, 85],\n               index=pd.MultiIndex.from_product([[101, 104], [\"q1\", \"q2\"]],\n                                                names=[\"student_id\", \"quiz\"]))\nw = ix.unstack(\"quiz\")\nprint(w)\n#> quiz        q1  q2\n#> student_id\n#> 101         60  68\n#> 104         82  85\nw.stack().tolist()\n#> [60, 68, 82, 85]",
-    "comment": "**Why / when:** Same reshaping as `pivot` / `melt` but for labels in the **index**. Only rearranges values, no arithmetic.\n\n**R version:** `pivot_wider()` / `pivot_longer()`\n\n**From:** Rec 12",
+    "comment": "**Why / when:** Same reshaping as `pivot` / `melt` but for labels in the **index**. Only rearranges values, no arithmetic.\n\n**R version:** `pivot_wider()` / `pivot_longer()`\n\n**From:** Rec 12, Py 21",
     "key": false,
     "lang": "python"
    },
@@ -7353,6 +7353,42 @@ window.ENTRIES = {
     "question": "Use it when: Keep the main value and fill only its missing values from a second source; list every row of a repeated key.\n\nSearch words: combine_first, coalesce, fill from another, backup, duplicated, keep=False, drop_duplicates, repeated rows",
     "code": "primary = pd.Series({101: 68.0, 107: float(\"nan\")})\nbackup = pd.Series({101: 69, 107: 80})\nprimary.combine_first(backup).tolist()\n#> [68.0, 80.0]\nd = pd.DataFrame({\"id\": [101, 101, 104], \"quiz\": [\"q2\", \"q2\", \"q1\"]})\nd.duplicated([\"id\", \"quiz\"], keep=False).tolist()\n#> [True, True, False]",
     "comment": "**Why / when:** `combine_first`: `a` wins, `b` only fills `a`'s `NaN` (so 101 keeps 68, not the higher 69). It returns the **union** of labels, so `.reindex()` to the roster afterwards. `duplicated(cols, keep=False)` marks **all** copies of a repeat; the default marks only the 2nd onward.\n\n**R version:** `coalesce(a, b)`; `duplicated()` / `janitor::get_dupes()`\n\n**From:** Rec 12",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw9",
+    "label": "pd.read_table(f, sep=\"::\", header=None, names=[...], engine=\"python\") · read a file with an odd separator",
+    "question": "Use it when: The file isn't a plain CSV: fields split by '::', '|', tabs or spaces, and/or no header line.\n\nSearch words: read_table, read.table, read_delim, separator, delimiter, sep, ::, no header, header=None, column names, names=, .dat file, tab separated",
+    "code": "import io\nraw = \"1::F::25\\n2::M::56\\n\"\npd.read_table(io.StringIO(raw), sep=\"::\", header=None,\n              names=[\"user_id\", \"gender\", \"age\"], engine=\"python\")\n#>    user_id gender  age\n#> 0        1      F   25\n#> 1        2      M   56",
+    "comment": "**Why / when:** `sep=` is the separator (`read_csv` is the same function with `sep=\",\"`). A separator longer than one character needs `engine=\"python\"`. `header=None` means the first line is data; `names=` gives the columns. Leave out `header=None` and your first row becomes the column names. (`io.StringIO` just lets the example read from a string; in practice you pass a file path or URL.)\n\n**R version:** `readr::read_delim(f, delim = \"::\", col_names = c(...))`\n\n**From:** Py 21 (MovieLens)",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw10",
+    "label": "df.groupby(\"g\").apply(f) / .groupby(\"g\").head(n) · run your own function on each group (top n per group)",
+    "question": "Use it when: The per-group step isn't a single number: the top 5 rows of each group, the biggest bill per day, any function that takes a DataFrame.\n\nSearch words: groupby apply, apply function to each group, top n per group, slice_max, group_modify, biggest per group, first rows of each group, nlargest by group",
+    "code": "t = pd.DataFrame({\"g\": [\"a\", \"a\", \"a\", \"b\", \"b\"], \"x\": [3, 9, 5, 7, 1]})\ndef top(df, n=2, column=\"x\"):\n    return df.sort_values(column, ascending=False)[:n]\nt.groupby(\"g\").apply(top)\n#>      x\n#> g\n#> a 1  9\n#>   2  5\n#> b 3  7\n#>   4  1\nt.groupby(\"g\").apply(top, n=1)\n#>      x\n#> g\n#> a 1  9\n#> b 3  7\nt.sort_values(\"x\", ascending=False).groupby(\"g\").head(1)\n#>    g  x\n#> 1  a  9\n#> 3  b  7",
+    "comment": "**Why / when:** `apply` splits the rows by group, calls your function on each piece (a DataFrame), and stacks the results with the group as the outer index. Arguments after the function go to it for every group. For plain \"top n\", sorting once and then `.groupby().head(n)` gives the same rows and keeps the group column.\n\n**Watch out:** in pandas 3 the grouping column is dropped from what `apply` returns; it's only in the index (`.reset_index(level=0)` to get it back).\n\n**R version:** `group_by(g) |> slice_max(x, n = 2)`; `group_modify()`\n\n**From:** Py 21",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw11",
+    "label": "pd.crosstab(a, b) / pivot_table(margins=True) · counts of two categories, with totals",
+    "question": "Use it when: How many rows in each combination of two categories, or a pivot table with an All row and column.\n\nSearch words: crosstab, cross tab, two-way table, table(a, b), contingency table, counts by two, margins, totals, addmargins, All row",
+    "code": "t = pd.DataFrame({\"day\": [\"Sat\", \"Sat\", \"Sun\", \"Sun\", \"Sun\"],\n                  \"smoker\": [\"No\", \"Yes\", \"No\", \"No\", \"Yes\"],\n                  \"bill\": [10, 20, 30, 40, 50]})\npd.crosstab(t.day, t.smoker, margins=True)\n#> smoker  No  Yes  All\n#> day\n#> Sat      1    1    2\n#> Sun      2    1    3\n#> All      3    2    5\nt.pivot_table(index=\"day\", columns=\"smoker\", values=\"bill\",\n              aggfunc=\"sum\", margins=True)\n#> smoker  No  Yes  All\n#> day\n#> Sat     10   20   30\n#> Sun     70   50  120\n#> All     80   70  150",
+    "comment": "**Why / when:** `crosstab` counts rows per combination (rows = first argument). `margins=True` adds **All** totals; in a pivot table with a mean, the All cell is the mean of all the rows, not the average of the cells. `fill_value=0` fills empty cells (right for counts, wrong for means).\n\n**R version:** `table(t$day, t$smoker)` + `addmargins()`\n\n**From:** Py 21",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw12",
+    "label": "a + \"_\" + b / .str.split(\"_\").str[0] / .str.rsplit(\"_\", n=1) · paste text columns, split them apart",
+    "question": "Use it when: Build a label from two columns (height + cm → height_cm) or split one column into two.\n\nSearch words: paste, paste0, unite, concatenate strings, combine text columns, split, separate, strsplit, str.split, rsplit, before underscore, after underscore",
+    "code": "d = pd.DataFrame({\"variable\": [\"height\", \"blood_pressure\"], \"units\": [\"cm\", \"mmHg\"]})\nlab = d.variable + \"_\" + d.units\nlab\n#> 0              height_cm\n#> 1    blood_pressure_mmHg\n#> dtype: str\nlab.str.split(\"_\").str[0]\n#> 0    height\n#> 1     blood\n#> dtype: object\nlab.str.rsplit(\"_\", n=1).str[0]\n#> 0            height\n#> 1    blood_pressure\n#> dtype: object\nlab.str.rsplit(\"_\", n=1).str[1]\n#> 0      cm\n#> 1    mmHg\n#> dtype: object",
+    "comment": "**Why / when:** `+` on text columns pastes them row by row. `.str.split(\"_\")` gives a list per row and `.str[0]` takes the first piece. It splits at **every** `_`, so `blood_pressure_mmHg` → `blood`; `.str.rsplit(\"_\", n=1)` splits once from the right. Slide 9 does the same with `.apply(lambda x: x.split('_')[0])`.\n\n**R version:** `paste(a, b, sep = \"_\")`; `separate(x, into = c(\"variable\", \"units\"), sep = \"_\")`\n\n**From:** Py 21",
     "key": false,
     "lang": "python"
    }
@@ -9171,6 +9207,283 @@ window.ENTRIES = {
     "question": "`raw = ['3.5', '2', 'n/a', '4', 'seven']` came from a survey. Convert what you can to numbers, keep a list of the entries that failed, and report the mean of the good ones.",
     "code": "raw = ['3.5', '2', 'n/a', '4', 'seven']\ngood, bad = [], []\nfor r in raw:\n    try:\n        good.append(float(r))\n    except ValueError:\n        bad.append(r)\ngood\n#> [3.5, 2.0, 4.0]\nbad\n#> ['n/a', 'seven']\nsum(good) / len(good)\n#> 3.1666666666666665",
     "comment": "`float('n/a')` raises a **ValueError** (right type, string, but a bad value), so this is the error to catch, not `TypeError`. Catching only `ValueError` means a real bug, like a typo in a variable name, would still stop the code.\n\npandas does this in one line: `pd.to_numeric(pd.Series(raw), errors=\"coerce\")` turns the bad ones into `NaN`. R: `as.numeric(raw)` gives `NA` plus a warning.",
+    "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "py-21": {
+  "type": "py",
+  "num": "21",
+  "title": "Joins, pivoting and grouped operations in Python: pivot, melt, split-apply-combine, pivot_table, groupby().apply() and MovieLens merges",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "long data",
+   "wide data",
+   "pivot",
+   "pivot_wider",
+   "reset_index",
+   "melt",
+   "pivot_longer",
+   "id_vars",
+   "value_vars",
+   "list comprehension",
+   "apply axis=1",
+   "lambda",
+   "str.split",
+   "rsplit",
+   "duplicated",
+   "split-apply-combine",
+   "groupby",
+   "dropna=False",
+   "unstack",
+   "Int64",
+   "pivot_table",
+   "aggfunc",
+   "margins",
+   "fill_value",
+   "crosstab",
+   "count",
+   "size",
+   "groupby apply",
+   "top n per group",
+   "slice_max",
+   "read_table",
+   "sep",
+   "header=None",
+   "engine='python'",
+   "merge",
+   "inner join",
+   "MovieLens",
+   "tips"
+  ],
+  "pdfs": [
+   {
+    "name": "Lecture21 slides - Joins, Pivoting, and Grouped Operations in Python.html",
+    "size": 3649694,
+    "type": "text/html"
+   }
+  ],
+  "notes": "Professor Goodrich's slides **Lecture21.html** (\"Joins, Pivoting, and Grouped Operations in Python\"). Three tools, one idea: data is usually **stored** in one shape and **analyzed** in another, and wrangling is the translation. Every output below came from running the code (Python 3.13, pandas 3.0). His `tinyurl` links need internet; the same tips data is in this site's `files/tips.csv`.\n\n**This lecture overlaps Rec 12** (joins, pivot, melt, pivot_table). Rec 12 has the full join material (the four join types, auditing with `indicator=` / `validate=`); this lecture adds **grouped operations**: split-apply-combine, `pivot_table` across two groupings, and running your own function on every group.\n\n**R → Python, everything in this lecture:**\n\n| Task | R (tidyverse) | Python (pandas) |\n|---|---|---|\n| long → wide | `pivot_wider(names_from = , values_from = )` | `df.pivot(index=, columns=, values=)` |\n| wide → long | `pivot_longer(cols = , names_to = , values_to = )` | `df.melt(id_vars=, value_vars=, var_name=, value_name=)` |\n| paste two columns | `paste(a, b, sep = \"_\")` | `df.a + \"_\" + df.b` |\n| split a column | `separate(x, into = , sep = \"_\")` | `df.x.str.split(\"_\").str[0]` |\n| summary by group | `group_by(g) \\|> summarise(mean(x))` | `df.groupby(\"g\")[\"x\"].mean()` |\n| groups in rows AND columns | `group_by()` + `summarise()` + `pivot_wider()` | `df.pivot_table(index=, columns=, values=, aggfunc=)` |\n| count two categories | `table(a, b)` | `pd.crosstab(df.a, df.b)` |\n| rows per group | `count(df, g)` | `df.groupby(\"g\").size()` |\n| top n per group | `group_by(g) \\|> slice_max(x, n = 5)` | `df.groupby(\"g\").apply(top)` or `.head(5)` after sorting |\n| join on a key | `inner_join(a, b, by = \"id\")` | `a.merge(b, on=\"id\")` |\n| odd separator | `read_delim(f, delim = \"::\")` | `pd.read_table(f, sep=\"::\", engine=\"python\")` |\n\n**Five things in the slides to watch** (each explained in its card):\n1. **Slide 11 (`tip_pct`):** he computes `tip / (total_bill - tip)`; the textbook uses `tip / total_bill`. Different numbers (Fri-No: 0.180 vs 0.152). Use whatever formula a question gives.\n2. **Slide 13 (`groupby().apply(top)`):** in pandas 3 the `smoker` column is no longer in the output (only in the index). Older pandas kept it with a warning.\n3. **Slide 12:** the data comes from `np.random.standard_normal` with no seed, so your numbers won't match his. Set `np.random.seed(...)` first.\n4. **Slide 9 (melt):** the melted column is called `var_w_units` only because `pivot` left that name on the columns. Write `var_name=` to be sure. The round trip also adds a `NaN` row (6 rows, not 5).\n5. **Slide 7:** `pivot` raises a ValueError on duplicate cells, but `pivot_table` silently **averages** them. Look at duplicates before choosing.\n\n**Textbook:** *Python for Data Analysis*, [Chapter 8.3, Reshaping and Pivoting](https://wesmckinney.com/book/data-wrangling.html) (pivot, melt), [Chapter 10, Data Aggregation and Group Operations](https://wesmckinney.com/book/data-aggregation.html) (split-apply-combine and `apply`; section 10.5 has **Table 10.2**, the pivot_table options), and [Chapter 13.2, MovieLens 1M](https://wesmckinney.com/book/data-analysis-examples.html) (the last slide and what comes after it).",
+  "takeaways": [
+   "Long data = one measurement per row (good for storing). Wide data = one row per subject, one column per measurement (good for analysis). Pivoting translates between them.",
+   "df.pivot(index=, columns=, values=): index = what one row is, columns = whose values become column names, values = what goes in the cells. Missing combinations become NaN.",
+   "pivot raises ValueError: Index contains duplicate entries when two rows land in the same cell. Find them with df.duplicated([keys], keep=False) and decide what to keep.",
+   "pivot_table never raises that error: it AVERAGES duplicates (default aggfunc='mean'). Always write aggfunc= when it should be anything else.",
+   ".reset_index() moves the row labels (e.g. patient_id) back into an ordinary column. Do it after pivot or groupby if you'll merge, filter or plot by that column.",
+   "df.melt(id_vars=, value_vars=, var_name=, value_name=): id_vars are copied to every row, each value column becomes rows. Rows = subjects × value columns, NaN cells included (add .dropna()).",
+   "df.apply(f, axis=1) runs f once per ROW (x['col'] is one value). On a Series, .apply(f) runs f on each value. Vectorized versions (a + '_' + b, .str.split('_').str[0]) do the same faster.",
+   "x.split('_') cuts at every underscore; .str.rsplit('_', n=1) cuts once at the last one.",
+   "Split-apply-combine: groupby splits the rows by key, applies a function to each piece, and combines the results with the key as the index.",
+   "groupby drops rows whose key is missing (NaN / <NA>). Use dropna=False to keep them as a group.",
+   "Two group keys give a two-level index; .unstack() moves the inner level to the columns. pivot_table(index=, columns=) = groupby + unstack in one step.",
+   "pivot_table needs values= in pandas 3 when the table has text columns, or it tries to average them (TypeError).",
+   "margins=True adds an All row/column: for a mean, it's the mean of all the rows, not the average of the cells. pd.crosstab(a, b) counts two categories.",
+   ".count() = non-missing values in every column per group; .size() = number of rows per group.",
+   "groupby('g').apply(f) runs your function on each group's rows; extra arguments go after it: .apply(top, n=1, column='total_bill'). In pandas 3 the group column only appears in the index.",
+   "pd.read_table(url, sep='::', header=None, names=[...], engine='python'): a two-character separator needs engine='python'; header=None when the first line is data.",
+   "a.merge(b, on='key') is an inner join by default. Check the row count before and after; validate='many_to_one' catches duplicate keys."
+  ],
+  "updatedAt": "2026-12-07T17:30:00Z",
+  "chunks": [
+   {
+    "id": "py-21-long",
+    "label": "Long data: one measurement per row (building it from a list of dicts)",
+    "question": "",
+    "code": "long_df = pd.DataFrame([\n  {'patient_id': 1, 'variable': 'height', 'value': 178, 'units': 'cm'},\n  {'patient_id': 2, 'variable': 'height', 'value': 166, 'units': 'cm'},\n  {'patient_id': 1, 'variable': 'weight', 'value': 80, 'units': 'kg'},\n  {'patient_id': 1, 'variable': 'age', 'value': 40, 'units': 'year'},\n  {'patient_id': 2, 'variable': 'age', 'value': 30, 'units': 'year'},\n])\nlong_df\n#>    patient_id variable  value units\n#> 0           1   height    178    cm\n#> 1           2   height    166    cm\n#> 2           1   weight     80    kg\n#> 3           1      age     40  year\n#> 4           2      age     30  year",
+    "comment": "**The idea first.** The same facts can be stored two ways:\n\n- **Long:** one row per *measurement*. Patient 1's height is a row, patient 1's weight is another row. Good for **storing**: like a log, you write each number down the moment you have it, and a new kind of measurement is just a new row.\n- **Wide:** one row per *patient*, one column per kind of measurement. Good for **analysis**: you can subtract or correlate two columns, or fit a regression.\n\nWrangling is mostly translating between the two. Turning long into wide or wide into long is called **pivoting**.\n\n**How this table is built:** `pd.DataFrame([...])` with a **list of dicts**. Each dict is one row and its keys become the column names. Patient 2 has no weight row: in long data a missing value is just a row that isn't there.\n\n**R version:** `tibble(patient_id = c(1, 2, 1, 1, 2), variable = c(\"height\", ...), ...)`; long vs. wide is the same idea as `pivot_wider()` / `pivot_longer()` from Lec 12.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-label",
+    "label": "Make a column name for each measurement: row-wise .apply(lambda x: ..., axis=1)",
+    "question": "",
+    "code": "long_df['var_w_units'] = long_df.apply(lambda x: x['variable'] +\n                                         '_' + x['units'], axis=1)\nlong_df\n#>    patient_id variable  value units var_w_units\n#> 0           1   height    178    cm   height_cm\n#> 1           2   height    166    cm   height_cm\n#> 2           1   weight     80    kg   weight_kg\n#> 3           1      age     40  year    age_year\n#> 4           2      age     30  year    age_year\n# same result without apply: + on two text columns works element by element\nlong_df['variable'] + '_' + long_df['units']\n#> 0    height_cm\n#> 1    height_cm\n#> 2    weight_kg\n#> 3     age_year\n#> 4     age_year\n#> dtype: str",
+    "comment": "**Why:** after pivoting, each `variable` becomes a column. Gluing the units on (`height_cm`) keeps them in the column name, and if the same variable were ever recorded in two units (`height_cm` and `height_in`) they'd become **two different columns** instead of being mixed together. That's the \"detect issues with different units\" point on the slide.\n\n**Reading the line:**\n- `long_df.apply(f, axis=1)` runs `f` **once per row**; `x` is that row (a Series), so `x['variable']` is one string.\n- `lambda x: ...` is a one-line function with no name (Py 18). `+` on two strings pastes them: `'height' + '_' + 'cm'` → `'height_cm'`.\n- `axis=1` means \"go across, one row at a time\". Without it, `apply` hands you one **column** at a time and `x['variable']` fails with a KeyError.\n\n**The faster way (second line):** `+` on two text columns pastes them row by row in one step, no loop. Same output; use either one.\n\n**R version:** `mutate(var_w_units = paste(variable, units, sep = \"_\"))`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-pivot",
+    "label": "Long → wide: pd.pivot(df, index=, columns=, values=) and .reset_index()",
+    "question": "",
+    "code": "wide_df = pd.pivot(long_df, index='patient_id',\n  columns='var_w_units', values='value').reset_index()\nprint(wide_df)\n#> var_w_units  patient_id  age_year  height_cm  weight_kg\n#> 0                     1      40.0      178.0       80.0\n#> 1                     2      30.0      166.0        NaN\n# without .reset_index(): patient_id is the row labels, not a column\npd.pivot(long_df, index='patient_id', columns='var_w_units', values='value')\n#> var_w_units  age_year  height_cm  weight_kg\n#> patient_id\n#> 1                40.0      178.0       80.0\n#> 2                30.0      166.0        NaN\nwide_df.dtypes\n#> var_w_units\n#> patient_id      int64\n#> age_year      float64\n#> height_cm     float64\n#> weight_kg     float64\n#> dtype: object",
+    "comment": "**The three arguments answer three questions:**\n\n| argument | question | here |\n|---|---|---|\n| `index=` | what is **one row** of the result? | one patient |\n| `columns=` | which column's **values become new column names**? | each `var_w_units` |\n| `values=` | what goes **in the cells**? | the measurement |\n\n**Things in the output that look odd but are correct:**\n- **Patient 2's weight is `NaN`**: there was no row for it. Leave it missing; don't fill it with 0.\n- **The numbers became floats** (`40.0`): a column with a `NaN` in it can't stay `int64`, and pandas makes all the measurement columns float.\n- **`var_w_units` printed above `patient_id`** is the *name of the column labels*, left over from `columns=`. It isn't a row or a column of data.\n- **`.reset_index()`** moves `patient_id` out of the row labels and back into an ordinary column (compare the second output). Do it whenever you want to merge, filter or plot by that column afterwards.\n\n`pd.pivot(long_df, ...)` and `long_df.pivot(...)` are the same function written two ways.\n\n**R version:** `pivot_wider(long_df, id_cols = patient_id, names_from = var_w_units, values_from = value)`. **In Rec 12:** *4 · Long → wide with .pivot()*.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-dup",
+    "label": "pivot()'s ValueError: two rows for the same cell (find them, then decide)",
+    "question": "",
+    "code": "# a second height for patient 1 sneaks in (a re-measurement)\ndup = pd.concat([long_df, long_df.iloc[[0]].assign(value=180)])\npd.pivot(dup, index='patient_id', columns='var_w_units', values='value')\n#> ValueError: Index contains duplicate entries, cannot reshape\n# see every copy of the repeated (row, column) pair\ndup[dup.duplicated(['patient_id', 'var_w_units'], keep=False)]\n#>    patient_id variable  value units var_w_units\n#> 0           1   height    178    cm   height_cm\n#> 0           1   height    180    cm   height_cm",
+    "comment": "**Slide 7:** *\"If the same row/column has multiple values associated with it, a ValueError will be raised.\"* Here patient 1 has two heights (178 and 180), so `pivot` doesn't know which one goes in the cell and stops with `Index contains duplicate entries, cannot reshape`.\n\n**What to do (his \"domain + data creation process\" point):** first **look** at the duplicates with `.duplicated([...], keep=False)` (`keep=False` marks *every* copy, not just the second). Then decide with what you know about the data: keep the latest measurement, keep the first, or average them. Code can't make that call for you.\n\n**Trap:** `pivot_table` does **not** raise this error. It quietly averages, so patient 1's height would come out as 179, a number nobody measured. Use `pivot_table` only after you've decided that averaging (or `aggfunc=\"max\"`, `\"first\"`…) is the right rule.\n\n**In Rec 12:** *6 · Retakes: duplicated(keep=False)…* is the same problem with quiz retakes.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-melt",
+    "label": "Wide → long: pd.melt(df, id_vars=, value_vars=)",
+    "question": "",
+    "code": "id_vars = ['patient_id']\nnon_id_cols = [col for col in wide_df.columns if col not in id_vars]\nnon_id_cols\n#> ['age_year', 'height_cm', 'weight_kg']\nlong_df2 = pd.melt(wide_df, id_vars=id_vars, value_vars=non_id_cols)\nlong_df2\n#>    patient_id var_w_units  value\n#> 0           1    age_year   40.0\n#> 1           2    age_year   30.0\n#> 2           1   height_cm  178.0\n#> 3           2   height_cm  166.0\n#> 4           1   weight_kg   80.0\n#> 5           2   weight_kg    NaN",
+    "comment": "**Why go back to long?** Some tools want one measurement per row (\"tidy data\": plotnine, seaborn with `hue=`), and to get a *different* wide layout it's often easiest to melt first and pivot again.\n\n**Melting:** every value column is \"melted\" into **two** columns: one with the old **column name**, one with the **value**.\n\n- `id_vars=` stay as they are and are **copied onto every row**: what identifies the record (the patient).\n- `value_vars=` are the columns that get melted.\n- `non_id_cols = [col for col in ... if col not in id_vars]` is a **list comprehension** (a for loop written inside `[ ]`): \"every column name except the id ones\" → `['age_year', 'height_cm', 'weight_kg']`.\n\n**Rows:** 2 patients × 3 melted columns = **6 rows**, including patient 2's missing weight as a `NaN` row. The original long data had only 5. Add `.dropna()` if you want the 5 real measurements back.\n\n**Why is the column called `var_w_units`?** `melt` names it after the **name of the column labels**, which `pivot` left behind. On a wide table you made yourself it would be called `variable`. Don't rely on that: write `var_name=\"var_w_units\", value_name=\"value\"` and you'll know exactly what you get.\n\n**R version:** `pivot_longer(wide_df, cols = -patient_id, names_to = \"var_w_units\", values_to = \"value\")`. **In Rec 12:** *4 · Wide → long with .melt()*.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-split",
+    "label": "Split the label back apart: .apply(lambda x: x.split('_')[0]) and .str.split",
+    "question": "",
+    "code": "long_df2['variable'] = long_df2.var_w_units.apply(lambda x: x.split('_')[0])\nlong_df2['units'] = long_df2.var_w_units.apply(lambda x: x.split('_')[1])\nlong_df2.drop(columns='var_w_units', inplace=True)\nlong_df2\n#>    patient_id  value variable units\n#> 0           1   40.0      age  year\n#> 1           2   30.0      age  year\n#> 2           1  178.0   height    cm\n#> 3           2  166.0   height    cm\n#> 4           1   80.0   weight    kg\n#> 5           2    NaN   weight    kg\nlong_df2.dropna()                  # the 5 real measurements\n#>    patient_id  value variable units\n#> 0           1   40.0      age  year\n#> 1           2   30.0      age  year\n#> 2           1  178.0   height    cm\n#> 3           2  166.0   height    cm\n#> 4           1   80.0   weight    kg\n# the vectorized way, and why to split from the RIGHT\ns = pd.Series(['height_cm', 'blood_pressure_mmHg'])\ns.str.split('_').str[0]\n#> 0    height\n#> 1     blood\n#> dtype: object\ns.str.rsplit('_', n=1).str[0]\n#> 0            height\n#> 1    blood_pressure\n#> dtype: object",
+    "comment": "**Reading the first line:** `long_df2.var_w_units` is the column; `.apply(f)` on a **Series** runs `f` on each value (no `axis` needed). `'height_cm'.split('_')` → `['height', 'cm']`, so `[0]` is the variable and `[1]` the units.\n\n**`drop(columns=..., inplace=True)`** changes `long_df2` itself and returns `None`. The more common style is `long_df2 = long_df2.drop(columns='var_w_units')`. Don't mix them: `long_df2 = long_df2.drop(..., inplace=True)` sets `long_df2` to `None`.\n\n**The `.str` way:** `s.str.split('_').str[0]` does the same split for the whole column at once.\n\n**Trap:** `split('_')` cuts at **every** underscore. A name like `blood_pressure_mmHg` gives `'blood'`. `.str.rsplit('_', n=1)` cuts once, at the **last** underscore, so the units come off cleanly. When you pick the separator, pick one that can't appear in the names.\n\n**R version:** `separate(var_w_units, into = c(\"variable\", \"units\"), sep = \"_\")`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-sac",
+    "label": "Split-apply-combine: what .groupby() actually does",
+    "question": "",
+    "code": "key = ['A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C']\ndata = [0, 5, 10, 5, 10, 15, 10, 15, 20]\nd = pd.DataFrame({'key': key, 'data': data})\nd.groupby('key')['data'].sum()\n#> key\n#> A    15\n#> B    30\n#> C    45\n#> Name: data, dtype: int64\n# the three steps written out by hand\n{k: sum(v for kk, v in zip(key, data) if kk == k) for k in ['A', 'B', 'C']}\n#> {'A': 15, 'B': 30, 'C': 45}",
+    "comment": "[![Split-apply-combine (slide 10)](files/plots/lec21-sac.png)](files/plots/lec21-sac.png)\n\nSlide 10's picture, as code:\n\n1. **Split** the rows into one pile per key: A gets 0, 5, 10; B gets 5, 10, 15; C gets 10, 15, 20.\n2. **Apply** a function to each pile separately: here `sum`.\n3. **Combine** the results into one table with the key as the row label: A 15, B 30, C 45.\n\nEvery grouped operation in this lecture is this picture with a different \"apply\" step: `.mean()`, `.count()`, your own function `top`, or `pivot_table`. The dict at the bottom does the three steps by hand so you can see nothing magic happens.\n\n**R version:** `tapply(data, key, sum)` or `d |> group_by(key) |> summarise(total = sum(data))`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-pt1",
+    "label": "pivot_table(index=[...], values=[...]): a mean for every group (Table 10.2)",
+    "question": "",
+    "code": "tips = pd.read_csv(\"https://tinyurl.com/5206tips\")\ntips['tip_pct'] = tips.tip / (tips.total_bill - tips.tip)\ntips.pivot_table(index=[\"day\", \"smoker\"],\n                 values=[\"size\", \"tip\", \"tip_pct\", \"total_bill\"])\n#>                  size       tip   tip_pct  total_bill\n#> day  smoker\n#> Fri  No      2.250000  2.812500  0.179740   18.420000\n#>      Yes     2.066667  2.714000  0.216293   16.813333\n#> Sat  No      2.555556  3.102889  0.190412   19.661778\n#>      Yes     2.476190  2.875476  0.179833   21.276667\n#> Sun  No      2.929825  3.167895  0.193617   20.506667\n#>      Yes     2.578947  3.516842  0.322021   24.120000\n#> Thur No      2.488889  2.673778  0.193424   17.113111\n#>      Yes     2.352941  3.030000  0.198508   19.190588\n# the same table with groupby\ntips.groupby([\"day\", \"smoker\"])[[\"size\", \"tip\", \"tip_pct\", \"total_bill\"]].mean()\n#>                  size       tip   tip_pct  total_bill\n#> day  smoker\n#> Fri  No      2.250000  2.812500  0.179740   18.420000\n#>      Yes     2.066667  2.714000  0.216293   16.813333\n#> Sat  No      2.555556  3.102889  0.190412   19.661778\n#>      Yes     2.476190  2.875476  0.179833   21.276667\n#> Sun  No      2.929825  3.167895  0.193617   20.506667\n#>      Yes     2.578947  3.516842  0.322021   24.120000\n#> Thur No      2.488889  2.673778  0.193424   17.113111\n#>      Yes     2.352941  3.030000  0.198508   19.190588",
+    "comment": "**`pivot_table` = grouping + reshaping in one call.** With only `index=`, it's exactly a `groupby(...).mean()` (second output, same numbers).\n\n- `index=[\"day\", \"smoker\"]` → one row per **combination** (Fri-No, Fri-Yes, …): a two-level row index.\n- `values=[...]` → which columns to summarize.\n- **No `aggfunc=`, so it takes the mean.** That's the default; write `aggfunc=\"sum\"`, `\"count\"`, `\"max\"`… for anything else.\n\n**Write `values=`.** In pandas 3, if you leave it out, pandas tries to average the text columns too and stops with `TypeError: dtype 'str' does not support operation 'mean'`.\n\n**His `tip_pct` is not the textbook's.** He divides by `total_bill - tip`; *Python for Data Analysis* uses `tip / total_bill`. They answer different questions: his is the tip as a share of the bill minus the tip, the book's is the tip as a share of the whole bill. With the book's formula Fri-No is 0.1517, not 0.1797. On a homework or exam, **use the formula the question gives**; if it just says \"tip percentage,\" say which one you used.\n\n**R version:** `tips |> group_by(day, smoker) |> summarise(across(c(size, tip, tip_pct, total_bill), mean))`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-pt2",
+    "label": "pivot_table(columns=...): one group in the rows, another across the top",
+    "question": "",
+    "code": "tips.pivot_table(index=[\"time\", \"day\"], columns=\"smoker\",\n                 values=[\"tip_pct\", \"size\"])\n#>                  size             tip_pct\n#> smoker             No       Yes        No       Yes\n#> time   day\n#> Dinner Fri   2.000000  2.222222  0.162612  0.202545\n#>        Sat   2.555556  2.476190  0.190412  0.179833\n#>        Sun   2.929825  2.578947  0.193617  0.322021\n#>        Thur  2.000000       NaN  0.190114       NaN\n#> Lunch  Fri   3.000000  1.833333  0.231125  0.236915\n#>        Thur  2.500000  2.352941  0.193499  0.198508\n# why Dinner-Thur-Yes is NaN: there are no such rows\npd.crosstab([tips.time, tips.day], tips.smoker)\n#> smoker       No  Yes\n#> time   day\n#> Dinner Fri    3    9\n#>        Sat   45   42\n#>        Sun   57   19\n#>        Thur   1    0\n#> Lunch  Fri    1    6\n#>        Thur  44   17",
+    "comment": "**Adding `columns=\"smoker\"`** moves smoker from the rows to the top: each value column (`size`, `tip_pct`) splits into a `No` and a `Yes` column. The column labels now have two levels (value, smoker), so if you save the table as `pt`, pull one column out with `pt[(\"tip_pct\", \"Yes\")]`.\n\n**The `NaN`s are real:** there was exactly one Thursday dinner and its party didn't smoke, so there's nothing to average for Dinner-Thur-Yes. And there are **no** Saturday or Sunday lunches at all, so those rows don't appear. `pd.crosstab(rows, cols)` counts the rows in each combination; check it whenever a pivot table has holes.\n\n**Read it carefully:** Sunday smokers' `tip_pct` (0.32) is pulled up by **one** table that tipped $5.15 on a $7.25 bill (see *groupby().apply(top)* below). A mean of 19 rows can move a lot because of one row.\n\n**R version:** `group_by(time, day, smoker) |> summarise(...) |> pivot_wider(names_from = smoker, values_from = c(tip_pct, size))`; counts: `table()`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-pt3",
+    "label": "Beyond the slides · pivot_table options from Table 10.2: aggfunc, margins, fill_value",
+    "question": "",
+    "code": "# counts instead of means, with row and column totals\ntips.pivot_table(index=[\"time\", \"smoker\"], columns=\"day\",\n                 values=\"tip_pct\", aggfunc=\"count\", margins=True)\n#> day             Fri   Sat   Sun  Thur  All\n#> time   smoker\n#> Dinner No       3.0  45.0  57.0   1.0  106\n#>        Yes      9.0  42.0  19.0   NaN   70\n#> Lunch  No       1.0   NaN   NaN  44.0   45\n#>        Yes      6.0   NaN   NaN  17.0   23\n#> All            19.0  87.0  76.0  62.0  244\n# mean with an \"All\" row and column\ntips.pivot_table(index=\"day\", columns=\"smoker\", values=\"tip_pct\",\n                 margins=True).round(3)\n#> smoker     No    Yes    All\n#> day\n#> Fri     0.180  0.216  0.209\n#> Sat     0.190  0.180  0.185\n#> Sun     0.194  0.322  0.226\n#> Thur    0.193  0.199  0.195\n#> All     0.192  0.218  0.202\n# crosstab: the quick way to count two categories\npd.crosstab(tips.day, tips.smoker, margins=True)\n#> smoker   No  Yes  All\n#> day\n#> Fri       4   15   19\n#> Sat      45   42   87\n#> Sun      57   19   76\n#> Thur     45   17   62\n#> All     151   93  244",
+    "comment": "The slide title points to **Table 10.2** in the textbook: the full list of `pivot_table` options. The ones you'll actually use:\n\n| option | what it does |\n|---|---|\n| `values` | column(s) to summarize |\n| `index` | group(s) for the rows |\n| `columns` | group(s) across the top |\n| `aggfunc` | the summary; **default `\"mean\"`**. `\"count\"`, `\"sum\"`, `\"max\"`, `len`, or a list `[\"mean\", \"count\"]` |\n| `fill_value` | what to put in empty cells (`0` makes sense for counts, **not** for means) |\n| `margins=True` | adds an **All** row and column |\n| `dropna` | drops columns whose entries are all NaN (default True) |\n| `observed` | with categorical groups, show only combinations that occur |\n\n**`margins=True` with a mean:** the `All` cell is the mean of **all the rows** in that row or column, not the average of the group means. Fri's `All` (0.209) is the mean of Fri's 19 tables. The average of the two cells would be (0.180 + 0.216) / 2 = 0.198; the `All` is higher because 15 of the 19 Friday tables are smokers.\n\n**`aggfunc=\"count\"`** counts non-missing values; empty cells show `NaN` (no Saturday lunches), and `fill_value=0` would make them 0.\n\n**R version:** `table(tips$day, tips$smoker)` + `addmargins()`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-group",
+    "label": "Grouping a column by other columns: df.data1.groupby(df.key1), NaN keys, .unstack()",
+    "question": "",
+    "code": "np.random.seed(2102)     # his slide has no seed, so your numbers will differ from his\ndf = pd.DataFrame({\"key1\"  : [\"a\", \"a\", None, \"b\", \"b\", \"a\", None],\n                   \"key2\"  : pd.Series([1, 2, 1, 2, 1, None, 1],\n                                        dtype=\"Int64\"),\n                   \"data1\" : np.random.standard_normal(7),\n                   \"data2\" : np.random.standard_normal(7)})\ndf\n#>   key1  key2     data1     data2\n#> 0    a     1  1.219248 -0.530005\n#> 1    a     2 -1.427709  0.102853\n#> 2  NaN     1  1.518825  0.201060\n#> 3    b     2  0.857764 -0.598522\n#> 4    b     1  0.508093  0.002868\n#> 5    a  <NA>  0.321680 -0.952692\n#> 6  NaN     1  0.969575  0.227541\ndf.data1.groupby(df.key1).mean()\n#> key1\n#> a    0.037740\n#> b    0.682929\n#> Name: data1, dtype: float64\ndf.data1.groupby([df.key1, df.key2]).mean()\n#> key1  key2\n#> a     1       1.219248\n#>       2      -1.427709\n#> b     1       0.508093\n#>       2       0.857764\n#> Name: data1, dtype: float64\ndf.data1.groupby([df.key1, df.key2]).mean().unstack()\n#> key2         1         2\n#> key1\n#> a     1.219248 -1.427709\n#> b     0.508093  0.857764\ndf.groupby(\"key1\", dropna=False)[\"data1\"].mean()     # keep the missing-key group\n#> key1\n#> a      0.037740\n#> b      0.682929\n#> NaN    1.244200\n#> Name: data1, dtype: float64",
+    "comment": "**Reading `df.data1.groupby(df.key1).mean()`:** take the column `data1`, split it by the values of `key1`, take the mean of each piece. The more common spelling is `df.groupby(\"key1\")[\"data1\"].mean()` (same result).\n\n**Missing keys are dropped.** Rows 2 and 6 have no `key1` (`None` → NaN), so they're in **no group**: the output has only `a` and `b`. With two keys, row 5 is dropped too, because its `key2` is `<NA>`. To keep them as their own group: `dropna=False` (last output).\n\n**Two keys → two-level index**, one row per (key1, key2) pair that exists. **`.unstack()`** moves the inner level (`key2`) up to the columns, so it reads as a 2 × 2 table. That's the same table `df.pivot_table(index=\"key1\", columns=\"key2\", values=\"data1\")` would give: `pivot_table` is groupby + unstack.\n\n**`dtype=\"Int64\"`** (capital I) is pandas' integer type that can hold a missing value, shown as `<NA>`. Plain `int64` can't, so `[1, 2, None]` would turn into floats.\n\n**R version:** `tapply(df$data1, list(df$key1, df$key2), mean)` gives the unstacked table directly. R's `group_by` keeps NA as a group by default; pandas drops it.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-count",
+    "label": "tips.groupby('smoker'): a grouped object, .count() vs .size()",
+    "question": "",
+    "code": "tips_grp = tips.groupby('smoker')\ntips_grp\n#> <pandas.api.typing.DataFrameGroupBy object at 0x7f1b2cf72780>\ntips_grp.count()\n#>         total_bill  tip  day  time  size  tip_pct\n#> smoker\n#> No             151  151  151   151   151      151\n#> Yes             93   93   93    93    93       93\ntips_grp.size()\n#> smoker\n#> No     151\n#> Yes     93\n#> dtype: int64",
+    "comment": "**`tips.groupby('smoker')` alone computes nothing.** It's a recipe (\"split by smoker\") waiting for the apply step, which is why printing it just shows `<pandas...DataFrameGroupBy object at 0x...>`. You can store it and reuse it.\n\n**`.count()`** gives the number of **non-missing** values in **every** column, per group: 151 non-smoker tables, 93 smoker tables. Every column says the same because tips has no missing values.\n\n**`.size()`** gives the number of **rows** per group, once. It's what you usually want for \"how many in each group.\" They only differ when a column has `NaN`s.\n\n**R version:** `table(tips$smoker)` or `count(tips, smoker)`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-apply",
+    "label": "Your own function on every group: groupby('smoker').apply(top)",
+    "question": "",
+    "code": "def top(df, n=5, column=\"tip_pct\"):\n  return df.sort_values(column, ascending=False)[:n]\ntop(tips, n=3)                       # on the whole table: the 3 highest tip_pct\n#>      total_bill   tip smoker  day    time  size   tip_pct\n#> 172        7.25  5.15    Yes  Sun  Dinner     2  2.452381\n#> 178        9.60  4.00    Yes  Sun  Dinner     2  0.714286\n#> 67         3.07  1.00    Yes  Sat  Dinner     1  0.483092\ntips.groupby(\"smoker\").apply(top)    # the top 5 within EACH smoker group\n#>             total_bill   tip   day    time  size   tip_pct\n#> smoker\n#> No     232       11.61  3.39   Sat  Dinner     2  0.412409\n#>        149        7.51  2.00  Thur   Lunch     2  0.362976\n#>        51        10.29  2.60   Sun  Dinner     2  0.338101\n#>        185       20.69  5.00   Sun  Dinner     5  0.318674\n#>        88        24.71  5.85  Thur   Lunch     2  0.310180\n#> Yes    172        7.25  5.15   Sun  Dinner     2  2.452381\n#>        178        9.60  4.00   Sun  Dinner     2  0.714286\n#>        67         3.07  1.00   Sat  Dinner     1  0.483092\n#>        183       23.17  6.50   Sun  Dinner     4  0.389922\n#>        109       14.31  4.00   Sat  Dinner     2  0.387973",
+    "comment": "**`top` is an ordinary function** (Py 20): sort the rows by `column`, biggest first, keep the first `n`. `[:n]` on a DataFrame slices **rows**. `n=5` and `column=\"tip_pct\"` are **defaults**, used when you don't pass them.\n\n**`.groupby(\"smoker\").apply(top)` is split-apply-combine with your own function:**\n1. split `tips` into the 151 non-smoker rows and the 93 smoker rows,\n2. run `top` on each piece (its own top 5),\n3. stack the two results, labeled by group.\n\nThe result has a **two-level row index**: the group (`No`/`Yes`) and the original row number.\n\n**pandas 3 difference:** the `smoker` **column** is gone from the output; it only appears in the index. Older pandas kept it and printed a DeprecationWarning, so your output may not match a screenshot made with older pandas. If you need it as a column: `.reset_index(level=0)`.\n\n**Look at row 172:** a $5.15 tip on a $7.25 bill, `tip_pct` 2.45. That one table is why Sunday smokers' average `tip_pct` in the pivot table is so high.\n\n**R version:** `tips |> group_by(smoker) |> slice_max(tip_pct, n = 5)`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-apply2",
+    "label": "Passing arguments through .apply(top, n=1, column=...)",
+    "question": "",
+    "code": "# the single biggest bill for each smoker × day\ntips.groupby([\"smoker\", \"day\"]).apply(top, n=1, column=\"total_bill\")\n#>                  total_bill    tip    time  size   tip_pct\n#> smoker day\n#> No     Fri  94        22.75   3.25  Dinner     2  0.166667\n#>        Sat  212       48.33   9.00  Dinner     4  0.228833\n#>        Sun  156       48.17   5.00  Dinner     6  0.115821\n#>        Thur 142       41.19   5.00   Lunch     5  0.138160\n#> Yes    Fri  95        40.17   4.73  Dinner     4  0.133465\n#>        Sat  170       50.81  10.00  Dinner     3  0.245038\n#>        Sun  182       45.35   3.50  Dinner     3  0.083632\n#>        Thur 197       43.11   5.00   Lunch     4  0.131199\n# same rows without apply: sort once, then keep the first row of each group\ntips.sort_values(\"total_bill\", ascending=False).groupby([\"smoker\", \"day\"]).head(1).sort_values([\"smoker\", \"day\"])\n#>      total_bill    tip smoker   day    time  size   tip_pct\n#> 94        22.75   3.25     No   Fri  Dinner     2  0.166667\n#> 212       48.33   9.00     No   Sat  Dinner     4  0.228833\n#> 156       48.17   5.00     No   Sun  Dinner     6  0.115821\n#> 142       41.19   5.00     No  Thur   Lunch     5  0.138160\n#> 95        40.17   4.73    Yes   Fri  Dinner     4  0.133465\n#> 170       50.81  10.00    Yes   Sat  Dinner     3  0.245038\n#> 182       45.35   3.50    Yes   Sun  Dinner     3  0.083632\n#> 197       43.11   5.00    Yes  Thur   Lunch     4  0.131199",
+    "comment": "**Extra arguments after the function** in `.apply(top, n=1, column=\"total_bill\")` are handed to `top` for **every** group. That's how you change `n` or the sort column without writing a new function.\n\n**The `.head(n)` alternative:** sort the whole table once, then `.groupby(...).head(n)` keeps the first `n` rows **of each group** in that order. Same rows, and it keeps the `smoker` and `day` columns. Use whichever is clearer; `apply` is the general tool when the per-group step is more than sorting.\n\n**Not the same thing:** `tips.groupby(\"day\")[\"total_bill\"].max()` gives only the biggest **number** per day; `top` returns the whole **row** (the tip, the time, the size…).\n\n**R version:** `group_by(smoker, day) |> slice_max(total_bill, n = 1)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-ml-read",
+    "label": "MovieLens: pd.read_table(url, sep='::', header=None, names=..., engine='python')",
+    "question": "",
+    "code": "unames = [\"user_id\", \"gender\", \"age\", \"occupation\", \"zip\"]\nusers = pd.read_table(\"https://tinyurl.com/5206users\", sep=\"::\",\n                      header=None, names=unames, engine=\"python\")\nrnames = [\"user_id\", \"movie_id\", \"rating\", \"timestamp\"]\nratings = pd.read_table(\"https://tinyurl.com/5206ratings\", sep=\"::\",\n                        header=None, names=rnames, engine=\"python\")\nmnames = [\"movie_id\", \"title\", \"genres\"]\nmovies = pd.read_table(\"https://tinyurl.com/5206movies\", sep=\"::\",\n                       header=None, names=mnames, engine=\"python\")\nusers.shape, ratings.shape, movies.shape\n#> ((6040, 5), (1000209, 4), (3883, 3))\nusers.head(3)\n#>    user_id gender  age  occupation    zip\n#> 0        1      F    1          10  48067\n#> 1        2      M   56          16  70072\n#> 2        3      M   25          15  55117\nratings.head(3)\n#>    user_id  movie_id  rating  timestamp\n#> 0        1      1193       5  978300760\n#> 1        1       661       3  978302109\n#> 2        1       914       3  978301968\nmovies.head(3)\n#>    movie_id                    title                        genres\n#> 0         1         Toy Story (1995)   Animation|Children's|Comedy\n#> 1         2           Jumanji (1995)  Adventure|Children's|Fantasy\n#> 2         3  Grumpier Old Men (1995)                Comedy|Romance",
+    "comment": "**MovieLens 1M:** about a million ratings (1 to 5 stars) of 3,883 movies by 6,040 users, stored as **three tables** linked by ID numbers. That's how real data usually arrives (the \"storage format\").\n\n**Each argument of `read_table`:**\n- `sep=\"::\"`: the files separate fields with **two colons**, e.g. `1::F::1::10::48067`.\n- `engine=\"python\"`: the fast default reader only handles a one-character separator; a two-character one needs the slower Python engine (without it pandas switches anyway and warns you).\n- `header=None`: the first line is **data**, not column names. Leave it out and the first user becomes the column names and you lose a row.\n- `names=`: supply the column names yourself.\n\n`pd.read_table` is `pd.read_csv` with a tab as the default separator; with `sep=` given they're the same function.\n\n**Codes, not words:** `age` is an age **group** (1 = under 18, 18 = 18–24, 25 = 25–34, …, 56 = 56+) and `occupation` is a number code, both defined in the dataset's README.\n\n**R version:** `read.table(url, sep = ...)` only takes one-character separators; `readr::read_delim(url, delim = \"::\", col_names = unames)` handles this.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-ml-merge",
+    "label": "Join the three tables: ratings.merge(movies, on=...).merge(users, on=...)",
+    "question": "",
+    "code": "data = ratings.merge(movies, on='movie_id').merge(users, on='user_id')\ndata.shape\n#> (1000209, 10)\ndata.columns.tolist()\n#> ['user_id', 'movie_id', 'rating', 'timestamp', 'title', 'genres', 'gender', 'age', 'occupation', 'zip']\ndata.iloc[0]\n#> user_id                                            1\n#> movie_id                                        1193\n#> rating                                             5\n#> timestamp                                  978300760\n#> title         One Flew Over the Cuckoo's Nest (1975)\n#> genres                                         Drama\n#> gender                                             F\n#> age                                                1\n#> occupation                                        10\n#> zip                                            48067\n#> Name: 0, dtype: object\n# audit the join (Rec 12): every rating found its movie, one movie per rating\nchk = ratings.merge(movies, on='movie_id', how='left',\n                    validate='many_to_one', indicator=True)\nchk['_merge'].value_counts()\n#> _merge\n#> both          1000209\n#> left_only           0\n#> right_only          0\n#> Name: count, dtype: int64\nlen(movies), ratings.movie_id.nunique()\n#> (3883, 3706)",
+    "comment": "**This is the \"joins\" in the lecture title.** `merge` matches rows on a shared key column:\n\n1. `ratings.merge(movies, on='movie_id')`: each rating gets its movie's title and genres.\n2. `.merge(users, on='user_id')`: then each rating gets the rater's gender, age, occupation and zip.\n\n**Result:** still **1,000,209 rows**, one per rating, now with **10 columns**. Row 0: user 1 (a woman, age group \"under 18\") gave *One Flew Over the Cuckoo's Nest* 5 stars. Now one table answers questions that need all three, like \"do women and men rate *Dirty Dancing* differently?\" (next card).\n\n**The default is an inner join** (`how='inner'`): rows with no match on the other side are dropped. Check that nothing was lost: the row count stayed 1,000,209, and the audit shows every rating is `both`. `validate='many_to_one'` stops with an error if a `movie_id` appeared twice in `movies`, which would duplicate ratings. 3,883 movies but only 3,706 were rated: the inner join drops the 177 never-rated movies, which is fine here because each row is a rating.\n\n**R version:** `ratings |> inner_join(movies, by = \"movie_id\") |> inner_join(users, by = \"user_id\")`. **In Rec 12:** *3 · Audit a join* and *3 · The four join types*.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-ml-gender",
+    "label": "Beyond the slides · MovieLens: mean rating by gender, movies with 250+ ratings",
+    "question": "",
+    "code": "mean_ratings = data.pivot_table(index=\"title\", columns=\"gender\",\n                                values=\"rating\", aggfunc=\"mean\")\nratings_by_title = data.groupby(\"title\").size()\nactive_titles = ratings_by_title.index[ratings_by_title >= 250]\nlen(active_titles)\n#> 1216\nmean_ratings = mean_ratings.loc[active_titles]\nmean_ratings.sort_values(\"F\", ascending=False).head(5)\n#> gender                                                     F         M\n#> title\n#> Close Shave, A (1995)                               4.644444  4.473795\n#> Wrong Trousers, The (1993)                          4.588235  4.478261\n#> Sunset Blvd. (a.k.a. Sunset Boulevard) (1950)       4.572650  4.464589\n#> Wallace & Gromit: The Best of Aardman Animation...  4.563107  4.385075\n#> Schindler's List (1993)                             4.562602  4.491415\nmean_ratings[\"diff\"] = mean_ratings[\"M\"] - mean_ratings[\"F\"]\nmean_ratings.sort_values(\"diff\").head(5)            # women liked more\n#> gender                            F         M      diff\n#> title\n#> Dirty Dancing (1987)       3.790378  2.959596 -0.830782\n#> Jumpin' Jack Flash (1986)  3.254717  2.578358 -0.676359\n#> Grease (1978)              3.975265  3.367041 -0.608224\n#> Little Women (1994)        3.870588  3.321739 -0.548849\n#> Steel Magnolias (1989)     3.901734  3.365957 -0.535777\nmean_ratings.sort_values(\"diff\", ascending=False).head(5)   # men liked more\n#> gender                                         F         M      diff\n#> title\n#> Good, The Bad and The Ugly, The (1966)  3.494949  4.221300  0.726351\n#> Kentucky Fried Movie, The (1977)        2.878788  3.555147  0.676359\n#> Dumb & Dumber (1994)                    2.697987  3.336595  0.638608\n#> Longest Day, The (1962)                 3.411765  4.031447  0.619682\n#> Cable Guy, The (1996)                   2.250000  2.863787  0.613787",
+    "comment": "His slide stops after the merge. This is what the textbook (Chapter 13.2) does next, and it uses **every tool in the lecture**:\n\n1. **`pivot_table`**: one row per title, an `F` column and an `M` column, each cell the mean rating.\n2. **`groupby(\"title\").size()`**: number of ratings per movie.\n3. **Keep movies with at least 250 ratings** (1,216 of them): a movie rated 5 by two people shouldn't top the list. `ratings_by_title >= 250` is a True/False Series; indexing `.index` with it keeps the titles where it's True.\n4. **`.loc[active_titles]`**: keep only those rows of the pivot table.\n5. **`diff = M − F`** and sort: negative = women rated it higher (*Dirty Dancing*, 3.79 vs 2.96), positive = men did (*The Good, the Bad and the Ugly*).\n\n**R version:** `data |> group_by(title, gender) |> summarise(m = mean(rating)) |> pivot_wider(names_from = gender, values_from = m)`, then `filter()` with the counts.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-prac1",
+    "label": "Practice 1 · long → wide → long (weather readings)",
+    "question": "`readings` has one row per station, day and measure. (a) Make a wide table with one row per station-day and one column per measure, with `station` and `day` as ordinary columns. (b) Melt it back to long and keep only the rows that have a value. How many rows does each step have?",
+    "code": "readings = pd.DataFrame({\n    \"station\": [\"N\", \"N\", \"S\", \"S\", \"S\", \"N\"],\n    \"day\":     [1, 1, 1, 1, 2, 2],\n    \"measure\": [\"temp\", \"rain\", \"temp\", \"rain\", \"temp\", \"temp\"],\n    \"value\":   [61, 0.2, 70, 0.0, 72, 59]})\nwide = readings.pivot(index=[\"station\", \"day\"], columns=\"measure\",\n                      values=\"value\").reset_index()\nwide\n#> measure station  day  rain  temp\n#> 0             N    1   0.2  61.0\n#> 1             N    2   NaN  59.0\n#> 2             S    1   0.0  70.0\n#> 3             S    2   NaN  72.0\nback = wide.melt(id_vars=[\"station\", \"day\"], value_vars=[\"rain\", \"temp\"],\n                 var_name=\"measure\", value_name=\"value\").dropna()\nback\n#>   station  day measure  value\n#> 0       N    1    rain    0.2\n#> 2       S    1    rain    0.0\n#> 4       N    1    temp   61.0\n#> 5       N    2    temp   59.0\n#> 6       S    1    temp   70.0\n#> 7       S    2    temp   72.0\nlen(readings), len(wide), len(back)\n#> (6, 4, 6)",
+    "comment": "**(a)** One row = a station-day, so `index=` gets **both** columns as a list. `columns=\"measure\"` turns `rain` and `temp` into columns. Day 2 has no rain readings, so those cells are `NaN`. `.reset_index()` brings `station` and `day` back as columns: **4 rows**.\n\n**(b)** `id_vars` are the two identifying columns; `var_name` / `value_name` name the new columns so you don't rely on what pandas picks. Melting gives 4 × 2 = 8 rows, **2 of them `NaN`**; `.dropna()` leaves the **6** real readings, the same as `readings` (in a different order).\n\nR: `pivot_wider(readings, names_from = measure, values_from = value)` and `pivot_longer(cols = c(rain, temp), values_drop_na = TRUE)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-prac2",
+    "label": "Practice 2 · pivot_table on tips: count and mean, time × day, with totals",
+    "question": "Using `tips` (with his `tip_pct`): (a) how many tables were served at each time × day, with totals? (b) the mean `total_bill` for each time (rows) × smoker (columns), rounded to 2 decimals, with an All row and column. Which group has the highest mean bill?",
+    "code": "tips = pd.read_csv(\"https://tinyurl.com/5206tips\")\ntips[\"tip_pct\"] = tips.tip / (tips.total_bill - tips.tip)\ntips.pivot_table(index=\"time\", columns=\"day\", values=\"total_bill\",\n                 aggfunc=\"count\", fill_value=0, margins=True)\n#> day     Fri  Sat  Sun  Thur  All\n#> time\n#> Dinner   12   87   76     1  176\n#> Lunch     7    0    0    61   68\n#> All      19   87   76    62  244\ntips.pivot_table(index=\"time\", columns=\"smoker\", values=\"total_bill\",\n                 aggfunc=\"mean\", margins=True).round(2)\n#> smoker     No    Yes    All\n#> time\n#> Dinner  20.10  21.86  20.80\n#> Lunch   17.05  17.40  17.17\n#> All     19.19  20.76  19.79",
+    "comment": "**(a)** For a count, `values=` just needs a column with no missing values; `aggfunc=\"count\"` counts its rows in each cell. `fill_value=0` is right **here** because \"no Saturday lunches\" really is a count of 0. Weekend tables are all dinners and almost all Thursday tables are lunches. `pd.crosstab(tips.time, tips.day, margins=True)` gives the same table.\n\n**(b)** `aggfunc=\"mean\"` is the default, but writing it makes the code say what it does. **Dinner smokers** have the highest mean bill ($21.86). The `All` cells are means over all the rows in that row or column, not averages of the cells.\n\nR: `table(tips$time, tips$day)` + `addmargins()`; `tips |> group_by(time, smoker) |> summarise(mean(total_bill))`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-prac3",
+    "label": "Practice 3 · top n per group with your own function",
+    "question": "Write a function `biggest(df, n=2, column=\"total_bill\")` that returns the `n` rows with the largest `column`. Use it with `groupby(\"day\")` to get the 2 biggest bills each day, then get the single largest **tip** per time of day by passing arguments through `.apply`.",
+    "code": "tips = pd.read_csv(\"https://tinyurl.com/5206tips\")\ndef biggest(df, n=2, column=\"total_bill\"):\n    return df.sort_values(column, ascending=False).head(n)\ntips.groupby(\"day\").apply(biggest)\n#>           total_bill    tip smoker    time  size\n#> day\n#> Fri  95        40.17   4.73    Yes  Dinner     4\n#>      90        28.97   3.00    Yes  Dinner     2\n#> Sat  170       50.81  10.00    Yes  Dinner     3\n#>      212       48.33   9.00     No  Dinner     4\n#> Sun  156       48.17   5.00     No  Dinner     6\n#>      182       45.35   3.50    Yes  Dinner     3\n#> Thur 197       43.11   5.00    Yes   Lunch     4\n#>      142       41.19   5.00     No   Lunch     5\ntips.groupby(\"time\").apply(biggest, n=1, column=\"tip\")\n#>             total_bill   tip smoker   day  size\n#> time\n#> Dinner 170       50.81  10.0    Yes   Sat     3\n#> Lunch  141       34.30   6.7     No  Thur     6",
+    "comment": "Same pattern as his `top`: `sort_values(..., ascending=False)` then the first `n` rows (`.head(n)` and `[:n]` are the same thing). `.apply(biggest)` runs it on each day's rows and stacks the answers with the day as the outer index. Extra arguments after the function name go to `biggest` for every group.\n\nThe largest dinner tip is the $10 on Saturday's $50.81 bill (row 170); the largest lunch tip is $6.70 on Thursday.\n\nIn pandas 3 the grouping column (`day`, `time`) only appears in the index, not as a column.\n\nR: `tips |> group_by(day) |> slice_max(total_bill, n = 2)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-prac4",
+    "label": "Practice 4 · MovieLens: the best-rated popular movies, and ratings by age group",
+    "question": "With the merged `data` table: (a) which 3 movies with at least 1,000 ratings have the highest mean rating? (b) Make a table of the number of ratings for each age group (rows) by gender (columns). Which age group rates the most?",
+    "code": "unames = [\"user_id\", \"gender\", \"age\", \"occupation\", \"zip\"]\nusers = pd.read_table(\"https://tinyurl.com/5206users\", sep=\"::\",\n                      header=None, names=unames, engine=\"python\")\nrnames = [\"user_id\", \"movie_id\", \"rating\", \"timestamp\"]\nratings = pd.read_table(\"https://tinyurl.com/5206ratings\", sep=\"::\",\n                        header=None, names=rnames, engine=\"python\")\nmnames = [\"movie_id\", \"title\", \"genres\"]\nmovies = pd.read_table(\"https://tinyurl.com/5206movies\", sep=\"::\",\n                       header=None, names=mnames, engine=\"python\")\ndata = ratings.merge(movies, on='movie_id').merge(users, on='user_id')\nby_movie = data.groupby(\"title\")[\"rating\"].agg([\"mean\", \"size\"])\nby_movie[by_movie[\"size\"] >= 1000].sort_values(\"mean\", ascending=False).head(3)\n#>                                       mean  size\n#> title\n#> Shawshank Redemption, The (1994)  4.554558  2227\n#> Godfather, The (1972)             4.524966  2223\n#> Usual Suspects, The (1995)        4.517106  1783\ndata.pivot_table(index=\"age\", columns=\"gender\", values=\"rating\",\n                 aggfunc=\"count\", margins=True)\n#> gender       F       M      All\n#> age\n#> 1         8827   18384    27211\n#> 18       45427  138109   183536\n#> 25       91340  304216   395556\n#> 35       49473  149530   199003\n#> 45       24110   59523    83633\n#> 50       18064   54426    72490\n#> 56        9199   29581    38780\n#> All     246440  753769  1000209",
+    "comment": "**(a)** `.agg([\"mean\", \"size\"])` gives both numbers per title in one table. Filter rows with a condition on `size`, then sort by `mean`. The top 3 are *The Shawshank Redemption*, *The Godfather* and *The Usual Suspects* (all about 4.5).\n\n**(b)** `pivot_table` with `aggfunc=\"count\"`. The **25–34** group (`age` code 25) gave the most ratings, 395,556 of the million; men gave about three times as many ratings as women in every age group.\n\nR: `data |> group_by(title) |> summarise(m = mean(rating), n = n()) |> filter(n >= 1000) |> slice_max(m, n = 3)`; `table(data$age, data$gender)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-21-prac5",
+    "label": "Practice 5 · predict the output (pivot vs. pivot_table, melt row counts, NaN keys)",
+    "question": "Without running it: (a) what does the `pivot` line do? (b) what does the `pivot_table` line give for student 1, quiz q1? (c) how many rows does `m` have? (d) which groups appear in `g`?",
+    "code": "sc = pd.DataFrame({\"student\": [1, 1, 1, 2],\n                   \"quiz\":    [\"q1\", \"q1\", \"q2\", \"q1\"],\n                   \"score\":   [70, 90, 80, 60]})\ntry:\n    sc.pivot(index=\"student\", columns=\"quiz\", values=\"score\")\nexcept ValueError as e:\n    print(\"ValueError:\", e)\n#> ValueError: Index contains duplicate entries, cannot reshape\npt = sc.pivot_table(index=\"student\", columns=\"quiz\", values=\"score\")\npt\n#> quiz       q1    q2\n#> student\n#> 1        80.0  80.0\n#> 2        60.0   NaN\nm = pt.reset_index().melt(id_vars=\"student\")\nlen(m)\n#> 4\ng = pd.DataFrame({\"k\": [\"x\", None, \"x\", \"y\"], \"v\": [1, 2, 3, 4]}).groupby(\"k\")[\"v\"].sum()\ng\n#> k\n#> x    4\n#> y    4\n#> Name: v, dtype: int64",
+    "comment": "**(a)** Student 1 has **two** q1 rows, so `pivot` raises `ValueError: Index contains duplicate entries, cannot reshape`.\n\n**(b)** `pivot_table` doesn't complain: it **averages** them, (70 + 90) / 2 = **80**. Student 2 has no q2, so that cell is `NaN`.\n\n**(c)** 2 students × 2 quiz columns = **4** rows, `NaN` included (melt keeps missing cells).\n\n**(d)** Only **x** (1 + 3 = 4) and **y** (4). The row with a missing key is dropped unless you write `dropna=False`.",
     "key": false,
     "lang": "python"
    }

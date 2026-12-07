@@ -959,7 +959,10 @@ const CS_SYN_RAW={
   join:['merge','join'], 'left_join':['merge','left'], 'inner_join':['merge','inner'], 'full_join':['merge','outer'], 'right_join':['merge','right'],
   'bind_rows':['concat'], rbind:['concat'], cbind:['concat','axis'], 'pivot_wider':['pivot','pivot_table','unstack'], spread:['pivot','unstack'],
   'pivot_longer':['melt','stack'], gather:['melt','stack'], reshape:['pivot','melt','stack','unstack'], wide:['pivot','unstack'], long:['melt','stack'],
-  coalesce:['combine_first'], duplicate:['duplicated','drop_duplicates'], retake:['pivot_table','aggfunc'], multiindex:['set_index','xs','reset_index']
+  coalesce:['combine_first'], duplicate:['duplicated','drop_duplicates'], retake:['pivot_table','aggfunc'], multiindex:['set_index','xs','reset_index'],
+  'read.table':['read_table','sep'], 'read_delim':['read_table','sep'], separator:['sep','read_table'], delimiter:['sep','read_table'], header:['header','names'],
+  crosstab:['crosstab'], xtabs:['crosstab'], addmargins:['margins'], margin:['margins','crosstab'], 'slice_max':['apply','head','sort_values'], 'group_modify':['apply'],
+  separate:['split','rsplit'], strsplit:['split'], split:['split','rsplit'], unstack:['unstack','pivot_table']
 };
 const CS_SYN={}; for(const [k,v] of Object.entries(CS_SYN_RAW)) CS_SYN[csNorm(k)]=v;
 // Common plain-English tasks → the chunks that answer them (matched by chunk title), shown first.
@@ -979,6 +982,10 @@ const CS_INTENTS=[
   [/\b(average|mean|sum|total)\b.*\b(by|per|each|for each)\b.*\b(group|category|day|type)?|\bgroup ?by\b/, ['.groupby("g")','average by group with .groupby']],
   [/\b(join|joins|joining|merge|merging)\b|\bleft.?join\b|\blook ?up\b.*\b(table|id|key)s?\b|\bmatch(ing)? .*\b(ids?|rows|keys?)\b/, ['a.merge(b','3 · audit a join','3 · the four join types']],
   [/\bpivot\b|\breshape\b|\bmelt\b|\blong to wide\b|\bwide to long\b|\bone column (per|for each)\b/, ['long → wide','wide → long','retakes: duplicated']],
+  [/\b(top|first|biggest|largest|highest|best)\b.*\b(per|each|by|within)\b|\bslice_max\b|\bgroup_modify\b|\bapply\b.*\b(each|every|per) group\b/, ['run your own function on each group','Your own function on every group','Passing arguments through .apply']],
+  [/\bcross ?tab|\btwo.way table\b|\bcontingency\b|\bxtabs\b|\b(margins?|totals?)\b.*\b(table|pivot)\b/, ['pd.crosstab(a, b)','options from Table 10.2']],
+  [/\bseparator\b|\bdelimiter\b|\bsep ?=|::|\bno header\b|\bread\.table\b|\bread_delim\b|\.dat\b/, ['read a file with an odd separator','MovieLens: pd.read_table']],
+  [/\bsplit\b.*\b(col(umn)?|text|string|name|label)s?\b|\bseparate\b|\bstrsplit\b|\bpaste\b.*\bcol(umn)?s\b/, ['paste text columns, split them apart','Split the label back apart']],
   [/\bstack\b.*\brows\b|\bappend\b.*\b(rows|files|tables)\b|\bbind_?rows\b|\bconcat\b/, ['pd.concat([a, b])','2 · stack the two quiz files']],
   [/\bfor ?loops?\b|\bloop\b|\biterate\b/, ['for loop ·','for loop that'], true],   // the Python lectures have no loops yet: show the R ones
 ];

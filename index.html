@@ -685,8 +685,8 @@ function fileHTML(f){
     <span class="file-size">${f.size?fmtSize(f.size):''}</span>
     <a class="btn sm" href="${url}" target="_blank" rel="noopener">Open slides</a>
   </div></div>`;
-  if(/\.(csv|rmd|r|qmd|py)$/i.test(f.name)||f.type==='text/csv') return `<div class="file"><div class="file-row">
-    <span class="file-ic">${/\.csv$/i.test(f.name)?'CSV':/\.r$/i.test(f.name)?'R':/\.py$/i.test(f.name)?'PY':'RMD'}</span>
+  if(/\.(csv|rmd|r|qmd|py|json)$/i.test(f.name)||f.type==='text/csv') return `<div class="file"><div class="file-row">
+    <span class="file-ic">${/\.csv$/i.test(f.name)?'CSV':/\.r$/i.test(f.name)?'R':/\.py$/i.test(f.name)?'PY':/\.json$/i.test(f.name)?'JSON':'RMD'}</span>
     <span class="file-name" title="${esc(f.name)}">${esc(f.name)}</span>
     <span class="file-size">${f.size?fmtSize(f.size):''}</span>
     <a class="btn sm" href="${url}" download="${esc(f.name)}">Download</a>
@@ -962,7 +962,10 @@ const CS_SYN_RAW={
   coalesce:['combine_first'], duplicate:['duplicated','drop_duplicates'], retake:['pivot_table','aggfunc'], multiindex:['set_index','xs','reset_index'],
   'read.table':['read_table','sep'], 'read_delim':['read_table','sep'], separator:['sep','read_table'], delimiter:['sep','read_table'], header:['header','names'],
   crosstab:['crosstab'], xtabs:['crosstab'], addmargins:['margins'], margin:['margins','crosstab'], 'slice_max':['apply','head','sort_values'], 'group_modify':['apply'],
-  separate:['split','rsplit'], strsplit:['split'], split:['split','rsplit'], unstack:['unstack','pivot_table']
+  separate:['split','rsplit'], strsplit:['split'], split:['split','rsplit'], unstack:['unstack','pivot_table'],
+  fromjson:['json','json_normalize'], 'read_json':['json','load'], jsonlite:['json','load'], 'unnest_longer':['json_normalize','extend','explode'], 'unnest_wider':['json_normalize'],
+  unnest:['json_normalize','explode','extend'], flatten:['json_normalize','extend'], nested:['json','json_normalize'], hierarchical:['json','json_normalize'],
+  'str_sub':['str','slice'], substr:['str','slice'], substring:['str','slice'], 'str_extract':['extract'], 'str_remove_all':['replace','strip']
 };
 const CS_SYN={}; for(const [k,v] of Object.entries(CS_SYN_RAW)) CS_SYN[csNorm(k)]=v;
 // Common plain-English tasks → the chunks that answer them (matched by chunk title), shown first.
@@ -986,6 +989,8 @@ const CS_INTENTS=[
   [/\bcross ?tab|\btwo.way table\b|\bcontingency\b|\bxtabs\b|\b(margins?|totals?)\b.*\b(table|pivot)\b/, ['pd.crosstab(a, b)','options from Table 10.2']],
   [/\bseparator\b|\bdelimiter\b|\bsep ?=|::|\bno header\b|\bread\.table\b|\bread_delim\b|\.dat\b/, ['read a file with an odd separator','MovieLens: pd.read_table']],
   [/\bsplit\b.*\b(col(umn)?|text|string|name|label)s?\b|\bseparate\b|\bstrsplit\b|\bpaste\b.*\bcol(umn)?s\b/, ['paste text columns, split them apart','Split the label back apart']],
+  [/\bjson\b|\bnested\b|\bhierarch|\bone row per (author|item|person)\b|\bflatten\b|\bunnest/, ['open a JSON file','nested records to one row per item','flatten nested JSON in one line','Build the rows for ONE article']],
+  [/\b(year|number|digits?)\b.*\b(from|out of|in)\b.*\b(title|text|string|name)\b|\blast \d+ char|\bsubstring\b|\bstr_sub\b|\bparenthes/, ['pull part of a text column','Pull the year out of the title']],
   [/\bstack\b.*\brows\b|\bappend\b.*\b(rows|files|tables)\b|\bbind_?rows\b|\bconcat\b/, ['pd.concat([a, b])','2 · stack the two quiz files']],
   [/\bfor ?loops?\b|\bloop\b|\biterate\b/, ['for loop ·','for loop that'], true],   // the Python lectures have no loops yet: show the R ones
 ];

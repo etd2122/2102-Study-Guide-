@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-09T04:00:00Z";
+window.ENTRIES_SAVED = "2026-12-09T17:00:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -6751,7 +6751,7 @@ window.ENTRIES = {
   "pdfs": [],
   "notes": "Every Python function and operator from the Python lectures so far, one card each: **what it does, when to use it, the R function you already know**, a tiny example run in Python with its output, and the usual mistake.\n\n**Find one by what you want to do:** search \"remove duplicates\", \"first element of a list\", \"convert text to number\" or \"lowercase\". **Python comes first in every search**, since the rest of the course is Python. To get the R version instead, say so: \"mean by group **in R**\", \"add a column in **tidyverse**\", or type an R function like `tapply(`. New cards get added with each Python lecture.",
   "takeaways": [],
-  "updatedAt": "2026-12-07T17:30:00Z",
+  "updatedAt": "2026-12-09T17:00:00Z",
   "chunks": [
    {
     "id": "kit-04-p00",
@@ -7389,6 +7389,42 @@ window.ENTRIES = {
     "question": "Use it when: Build a label from two columns (height + cm → height_cm) or split one column into two.\n\nSearch words: paste, paste0, unite, concatenate strings, combine text columns, split, separate, strsplit, str.split, rsplit, before underscore, after underscore",
     "code": "d = pd.DataFrame({\"variable\": [\"height\", \"blood_pressure\"], \"units\": [\"cm\", \"mmHg\"]})\nlab = d.variable + \"_\" + d.units\nlab\n#> 0              height_cm\n#> 1    blood_pressure_mmHg\n#> dtype: str\nlab.str.split(\"_\").str[0]\n#> 0    height\n#> 1     blood\n#> dtype: object\nlab.str.rsplit(\"_\", n=1).str[0]\n#> 0            height\n#> 1    blood_pressure\n#> dtype: object\nlab.str.rsplit(\"_\", n=1).str[1]\n#> 0      cm\n#> 1    mmHg\n#> dtype: object",
     "comment": "**Why / when:** `+` on text columns pastes them row by row. `.str.split(\"_\")` gives a list per row and `.str[0]` takes the first piece. It splits at **every** `_`, so `blood_pressure_mmHg` → `blood`; `.str.rsplit(\"_\", n=1)` splits once from the right. Slide 9 does the same with `.apply(lambda x: x.split('_')[0])`.\n\n**R version:** `paste(a, b, sep = \"_\")`; `separate(x, into = c(\"variable\", \"units\"), sep = \"_\")`\n\n**From:** Py 21",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw13",
+    "label": "json.load(f) / json.loads(s) / .keys() · open a JSON file and look inside",
+    "question": "Use it when: Data comes as .json (an API, Canvas file, nested records) and you need to see its structure before making a table.\n\nSearch words: json, json.load, json.loads, read json, fromJSON, read_json, jsonlite, keys, nested, hierarchical, open file, with open",
+    "code": "import json\ntext = '[{\"id\": 1, \"tags\": [\"a\", \"b\"], \"info\": {\"city\": \"NYC\"}}, {\"id\": 2, \"tags\": [], \"info\": {\"city\": null}}]'\nmeta = json.loads(text)          # from a file: with open(f, encoding='utf-8') as fh: meta = json.load(fh)\ntype(meta), len(meta)\n#> (<class 'list'>, 2)\nmeta[0].keys()\n#> dict_keys(['id', 'tags', 'info'])\nmeta[0]['info']['city'], meta[1]['tags']\n#> ('NYC', [])",
+    "comment": "**Why / when:** `json.load(file)` / `json.loads(string)` turn JSON into Python: `[ ]` → list, `{ }` → dict, `null` → `None`. Look at `type()`, `len()` and `.keys()` first, then dig in with one bracket per level (`meta[0]['info']['city']`). Lists inside are \"any number of things\" (authors, tags): those decide what one row of your table will be.\n\n**R version:** `jsonlite::read_json(f)` (lists) or `fromJSON(f)` (simplified)\n\n**From:** Py 22",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw14",
+    "label": "for + record.copy() + list.extend() → pd.DataFrame(records) · nested records to one row per item",
+    "question": "Use it when: Each record holds a list (authors per article, instructors per course) and you want one row per record/item combination.\n\nSearch words: flatten, unnest, unnest_longer, one row per author, list of dicts, records, extend, append, copy, dict copy, step_two, hierarchical to tabular, nested json to dataframe",
+    "code": "arts = [{\"url\": \"u1\", \"people\": [\"Ann\", \"Raj\"]},\n        {\"url\": \"u2\", \"people\": [\"Tom\"]},\n        {\"url\": \"u3\", \"people\": []}]\ndef rows_for(a):\n  record = {\"url\": a[\"url\"]}\n  out = []\n  for name in a[\"people\"]:\n    r = record.copy()            # a new dict for each person\n    r[\"name\"] = name\n    out.append(r)\n  return out\nrecords = []\nfor a in arts:\n  records.extend(rows_for(a))     # extend, not append\npd.DataFrame(records)\n#>   url name\n#> 0  u1  Ann\n#> 1  u1  Raj\n#> 2  u2  Tom",
+    "comment": "**Why / when:** build **one dict per row**, collect them in a list, then `pd.DataFrame(list_of_dicts)`. `.copy()` stops every row from being the same dict (all showing the last name); `extend` adds the dicts one by one (`append` would add whole lists). Records with an empty list (u3) produce **no rows**: compare counts before and after.\n\n**R version:** `tidyr::unnest_longer(df, people)` or `map(arts, rows_for) |> list_flatten() |> bind_rows()`\n\n**From:** Py 22",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw15",
+    "label": "pd.json_normalize(data, record_path=[...], meta=[...]) · flatten nested JSON in one line",
+    "question": "Use it when: You want nested dicts spread into columns, or one row per item of a list inside each record, without writing the loop.\n\nSearch words: json_normalize, normalize, flatten json, nested columns, record_path, meta, unnest_wider, unnest_longer, flatten = TRUE",
+    "code": "arts = [{\"url\": \"u1\", \"head\": {\"main\": \"A\"}, \"people\": [{\"first\": \"Ann\"}, {\"first\": \"Raj\"}]},\n        {\"url\": \"u2\", \"head\": {\"main\": \"B\"}, \"people\": [{\"first\": \"Tom\"}]}]\npd.json_normalize(arts)[[\"url\", \"head.main\"]]\n#>   url head.main\n#> 0  u1         A\n#> 1  u2         B\npd.json_normalize(arts, record_path=\"people\", meta=[\"url\", [\"head\", \"main\"]])\n#>   first url head.main\n#> 0   Ann  u1         A\n#> 1   Raj  u1         A\n#> 2   Tom  u2         B",
+    "comment": "**Why / when:** without `record_path`, one row per record and nested dicts become dotted columns (`head.main`). With `record_path`, one row per item of that list; `meta` copies record-level fields on (a nested one as a list of keys: `[\"head\", \"main\"]`). Missing values become `NaN`; records with an empty list are dropped. Not in the lectures: a quick way to check your loop.\n\n**R version:** `tidyr::unnest_wider()` / `unnest_longer()`, `jsonlite::fromJSON(f, flatten = TRUE)`\n\n**From:** Py 22",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "kit-04-dw16",
+    "label": "x[-6:] / .str[-5:-1] / .str.strip(\"()\") / .str.extract(r\"\\((\\d{4})\\)$\") · pull part of a text column",
+    "question": "Use it when: A number is stuck inside text (the year in \"Toy Story (1995)\", a code at the end of an ID) and you need it as a number.\n\nSearch words: substring, slice string, last characters, str_sub, substr, extract year, str_extract, regex, strip, remove parentheses, str.replace, gsub, str_remove_all, astype int",
+    "code": "t = pd.Series([\"Toy Story (1995)\", \"Heat (1995)\", \"Psycho (1960)\"])\nt.str[-6:]\n#> 0    (1995)\n#> 1    (1995)\n#> 2    (1960)\n#> dtype: str\nt.str[-5:-1].astype(int)\n#> 0    1995\n#> 1    1995\n#> 2    1960\n#> dtype: int64\nt.str[-6:].str.strip(\"()\").astype(int)\n#> 0    1995\n#> 1    1995\n#> 2    1960\n#> dtype: int64\nt.str.extract(r\"\\((\\d{4})\\)$\")[0].astype(int)\n#> 0    1995\n#> 1    1995\n#> 2    1960\n#> Name: 0, dtype: int64",
+    "comment": "**Why / when:** `.str[a:b]` slices every value like a string (`-6:` = last 6 characters; the stop position is not included). `.str.strip(\"()\")` removes those characters from both ends. `.str.extract(pattern)` keeps only what's inside `( )` in the regex, and only if it matches: safest when some values might not end in a year. Finish with `.astype(int)` to do math. `.str.replace({\"(\": \"\", \")\": \"\"})` (Py 22's slide) needs **pandas 3**; in pandas 2 chain two `.str.replace` calls.\n\n**R version:** `str_sub(x, -5, -2)`, `str_remove_all(x, \"[()]\")`, `str_extract(x, \"\\\\d{4}\")`, then `as.integer()`\n\n**From:** Py 22",
     "key": false,
     "lang": "python"
    }
@@ -9484,6 +9520,239 @@ window.ENTRIES = {
     "question": "Without running it: (a) what does the `pivot` line do? (b) what does the `pivot_table` line give for student 1, quiz q1? (c) how many rows does `m` have? (d) which groups appear in `g`?",
     "code": "sc = pd.DataFrame({\"student\": [1, 1, 1, 2],\n                   \"quiz\":    [\"q1\", \"q1\", \"q2\", \"q1\"],\n                   \"score\":   [70, 90, 80, 60]})\ntry:\n    sc.pivot(index=\"student\", columns=\"quiz\", values=\"score\")\nexcept ValueError as e:\n    print(\"ValueError:\", e)\n#> ValueError: Index contains duplicate entries, cannot reshape\npt = sc.pivot_table(index=\"student\", columns=\"quiz\", values=\"score\")\npt\n#> quiz       q1    q2\n#> student\n#> 1        80.0  80.0\n#> 2        60.0   NaN\nm = pt.reset_index().melt(id_vars=\"student\")\nlen(m)\n#> 4\ng = pd.DataFrame({\"k\": [\"x\", None, \"x\", \"y\"], \"v\": [1, 2, 3, 4]}).groupby(\"k\")[\"v\"].sum()\ng\n#> k\n#> x    4\n#> y    4\n#> Name: v, dtype: int64",
     "comment": "**(a)** Student 1 has **two** q1 rows, so `pivot` raises `ValueError: Index contains duplicate entries, cannot reshape`.\n\n**(b)** `pivot_table` doesn't complain: it **averages** them, (70 + 90) / 2 = **80**. Student 2 has no q2, so that cell is `NaN`.\n\n**(c)** 2 students × 2 quiz columns = **4** rows, `NaN` included (melt keeps missing cells).\n\n**(d)** Only **x** (1 + 3 = 4) and **y** (4). The row with a missing key is dropped unless you write `dropna=False`.",
+    "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "py-22": {
+  "type": "py",
+  "num": "22",
+  "title": "JSON data: are movies getting worse? (string slicing), and nested NYT JSON to one row per author/article",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "json",
+   "json.load",
+   "json.loads",
+   "with open",
+   "encoding",
+   "hierarchical data",
+   "nested data",
+   "dict",
+   "list",
+   "keys",
+   "dict comprehension",
+   "update",
+   "copy",
+   "extend",
+   "append",
+   "list of dicts",
+   "pd.DataFrame",
+   "json_normalize",
+   "record_path",
+   "unnest_longer",
+   "fromJSON",
+   "data loss",
+   "string slicing",
+   "str slice",
+   "str.replace",
+   "str.strip",
+   "str.extract",
+   "astype int",
+   "str_sub",
+   "MovieLens",
+   "merge",
+   "groupby",
+   "reset_index",
+   "plot.scatter",
+   "selection bias",
+   "nytimes",
+   "final exam"
+  ],
+  "pdfs": [
+   {
+    "name": "Lecture22 slides - JSON Data.html",
+    "size": 3538187,
+    "type": "text/html"
+   },
+   {
+    "name": "nytimes_metadata_example.json",
+    "size": 5542,
+    "type": "application/json"
+   }
+  ],
+  "notes": "Professor Goodrich's slides **Lecture22.html** (\"JSON Data\"). Two parts: one more MovieLens question (are movies getting worse?) and turning **hierarchical JSON** into a table. Every output below came from running the code (Python 3.13, pandas 3.0).\n\n**⚠ Final exam (slide 2):** **Monday, December 21, 8:30 AM, in Uris 326, NOT Chandler.** Check that you can reach an outlet at the tables without blocking anyone; Uris room photos: https://registrar.columbia.edu/content/uris-classroom-information-and-photos\n\n**Data:** the MovieLens `tinyurl` links need internet (same files as Py 21). His `nytimes_metadata_example.json` is **on Canvas**; the JSON cards here run on a made-up stand-in with the same structure, [files/nytimes_metadata_example.json](files/nytimes_metadata_example.json), so the outputs show the method, not the real articles.\n\n**R → Python, everything in this lecture:**\n\n| Task | R | Python |\n|---|---|---|\n| last 6 characters | `str_sub(x, -6, -1)` | `x[-6:]`, `s.str[-6:]` |\n| remove characters | `str_remove_all(x, \"[()]\")` | `s.str.replace({'(': '', ')': ''})` (pandas 3) or `.str.strip('()')` |\n| text → number | `as.integer(x)` | `.astype(int)` |\n| mean by group, then plot | `group_by() \\|> summarise()` + `geom_point()` | `.groupby().mean().reset_index().plot.scatter()` |\n| read JSON | `jsonlite::read_json(f)` | `with open(f) as fh: json.load(fh)` |\n| dig into nested fields | `x$headline$main` | `x['headline']['main']` |\n| one row per list item | `unnest_longer()` | loop + `.copy()` + `.extend()`, or `pd.json_normalize(record_path=)` |\n| list of rows → table | `bind_rows(list)` | `pd.DataFrame(list_of_dicts)` |\n\n**Four things in the slides to watch** (each explained in its card):\n1. **Slide 3 (`.str.replace({...})`):** a dict of replacements only works in **pandas 3.0+**. In pandas 2.x it's a `TypeError`. Check `pd.__version__`; the card has versions that work everywhere.\n2. **Slide 3's plot** doesn't show movies getting worse: old movies that still get rated are the classics (selection bias), and early years rest on a few dozen ratings.\n3. **Slide 8 (`record.copy() # Important`):** without `.copy()` every author row is the same dict, so all rows show the last author. No error.\n4. **Slide 9 (`extend`, not `append`)** and **data loss:** an article whose `person` list is empty produces no rows at all.\n\n**Textbook:** *Python for Data Analysis*, [Chapter 6.1, JSON Data](https://wesmckinney.com/book/accessing-data.html) (`json.loads`, building a DataFrame from a list of dicts), [Chapter 13.2, MovieLens 1M](https://wesmckinney.com/book/data-analysis-examples.html), and [Chapter 7.4, String Manipulation](https://wesmckinney.com/book/data-cleaning.html) (`.str` methods). Also on JSON with lists inside: **HW 6** (USDA foods).",
+  "takeaways": [
+   "Final exam: Monday Dec 21, 8:30 AM, Uris 326 (not Chandler). Bring a charged laptop; check the outlets.",
+   "Combine MovieLens: ratings.merge(movies, on='movie_id').merge(users, on='user_id'). Start from the table that has both keys; check the row count stays 1,000,209.",
+   "x[-6:] = the last 6 characters of a string ('Toy Story (1995)' → '(1995)'). Slices stop BEFORE the end index: x[-5:-1] → '1995'. On a Series: s.str[-6:].",
+   ".str.replace({'(': '', ')': ''}) needs pandas 3. Works everywhere: .str.replace('(', '').str.replace(')', ''), .str.strip('()'), .str.extract(r'\\((\\d{4})\\)$')[0]. Then .astype(int).",
+   "data.rating.groupby(data.year).mean() = data.groupby('year').rating.mean(). .reset_index() turns the group labels into a column so plot.scatter(x=, y=) can use it.",
+   "Old movies have higher mean ratings because only the classics still get watched and rated (selection/survivorship bias), and early years rest on very few ratings. It does not show movies got worse.",
+   "JSON is hierarchical: lists and dicts inside each other. json.load(f) gives lists → list, { } → dict, null → None. Look with type(), len(), .keys() before coding.",
+   "Decide what ONE row is first. For articles with several authors: one row per author/article, repeating the article info. Keep extra columns (section) for follow-up questions.",
+   "Nested fields: one bracket per level: article['headline']['main'], article['byline']['person'] (a list of dicts).",
+   "Build one record: {k: article[k] for k in keys} (dict comprehension), .update() to add keys, then one .copy() per author. Without .copy(), every row is the same dict (all the last author).",
+   "value if value else '' replaces None/'' with '' (one-line if/else), so missing middle names stay text instead of NaN.",
+   "Collect rows with records.extend(step_two(article)), not append (append adds a whole list as one item). Then pd.DataFrame(records): a list of dicts → one row per dict.",
+   "Data loss: an article with an empty person list produces zero rows, silently. Compare data_set.web_url.nunique() with len(meta).",
+   "Beyond the slides: pd.json_normalize(meta, record_path=['byline', 'person'], meta=[...]) makes the same table in one line (NaN instead of '')."
+  ],
+  "updatedAt": "2026-12-09T17:00:00Z",
+  "chunks": [
+   {
+    "id": "py-22-ml-merge",
+    "label": "MovieLens again: three tables → one with two .merge() calls",
+    "question": "",
+    "code": "import pandas as pd\nunames = [\"user_id\", \"gender\", \"age\", \"occupation\", \"zip\"]\nusers = pd.read_table(\"https://tinyurl.com/5206users\", sep=\"::\",\n                      header=None, names=unames, engine=\"python\")\nrnames = [\"user_id\", \"movie_id\", \"rating\", \"timestamp\"]\nratings = pd.read_table(\"https://tinyurl.com/5206ratings\", sep=\"::\",\n                        header=None, names=rnames, engine=\"python\")\nmnames = [\"movie_id\", \"title\", \"genres\"]\nmovies = pd.read_table(\"https://tinyurl.com/5206movies\", sep=\"::\",\n                       header=None, names=mnames, engine=\"python\")\nusers.shape, ratings.shape, movies.shape\n#> ((6040, 5), (1000209, 4), (3883, 3))\ndata = ratings.merge(movies, on='movie_id').merge(users, on='user_id')\ndata.shape\n#> (1000209, 10)\ndata.columns.tolist()\n#> ['user_id', 'movie_id', 'rating', 'timestamp', 'title', 'genres', 'gender', 'age', 'occupation', 'zip']",
+    "comment": "**Slide 2 asks: \"How do we combine these three dataframes into one?\"** The answer is the last line of Py 21: chain two merges.\n\n1. `ratings.merge(movies, on='movie_id')`: each rating gets its movie's `title` and `genres`.\n2. `.merge(users, on='user_id')`: then each rating gets the rater's `gender`, `age`, `occupation`, `zip`.\n\n**Why it works:** each table shares one ID column with the next. `ratings` is the \"middle\" table: it has both `movie_id` and `user_id`, so it's the one you start from.\n\n**Check the result:** still 1,000,209 rows (one per rating, nothing lost, nothing duplicated) and 4 + 2 + 4 = 10 columns. The default is an **inner join**; Py 21 → *Join the three tables* shows how to audit it with `indicator=True` and `validate='many_to_one'`.\n\n**The reading arguments** (`sep=\"::\"`, `engine=\"python\"`, `header=None`, `names=`) are explained card by card in Py 21 → *MovieLens: pd.read_table*.\n\n**R version:** `ratings |> inner_join(movies, by = \"movie_id\") |> inner_join(users, by = \"user_id\")`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-year",
+    "label": "Pull the year out of the title: .apply(lambda x: x[-6:])  (\"What does this do?\")",
+    "question": "",
+    "code": "data['year'] = data.title.apply(lambda x: x[-6:]) # What does this do?\ndata[['title', 'year']].head(3)\n#>                                     title    year\n#> 0  One Flew Over the Cuckoo's Nest (1975)  (1975)\n#> 1        James and the Giant Peach (1996)  (1996)\n#> 2                     My Fair Lady (1964)  (1964)\n'One Flew Over the Cuckoo\\'s Nest (1975)'[-6:]\n#> '(1975)'\ndata.year.dtype\n#> <StringDtype(storage='python', na_value=nan)>",
+    "comment": "**The slide's question, answered.** Every MovieLens title ends with the release year in parentheses: `Toy Story (1995)`. `x[-6:]` is **string slicing** with a negative start:\n\n- `-6` means \"6 characters from the end\". The last 6 characters are `(`, `1`, `9`, `7`, `5`, `)`.\n- `[-6:]` = from there to the end. So `'... Nest (1975)'[-6:]` → `'(1975)'`.\n- `.apply(lambda x: ...)` runs that on **every title**, one string at a time (Py 21 → *Make a column name for each measurement*).\n\n**The result is still text** (a string dtype), parentheses included: you can't average or plot it as a number yet. That's the next line.\n\n**Is it safe?** Only because every title in this file ends in `(dddd)`. I checked all 3,883: they do. A title with a trailing space or no year would give garbage, silently. `.str.extract(r'\\((\\d{4})\\)$')` (next card) only matches a real year.\n\n**R version:** `str_sub(title, -6, -1)` (stringr) or `substr(title, nchar(title) - 5, nchar(title))`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-replace",
+    "label": "Remove the parentheses and make it a number: .str.replace({...}).astype(int) (needs pandas 3)",
+    "question": "",
+    "code": "data['year'] = data.year.str.replace({'(': '', ')': ''}).astype(int)\ndata.year.head(3)\n#> 0    1975\n#> 1    1996\n#> 2    1964\n#> Name: year, dtype: int64\ndata.year.min(), data.year.max()\n#> (np.int64(1919), np.int64(2000))\n# the same thing in ways that also work in pandas 2.x\ns = pd.Series(['(1975)', '(1996)'])\ns.str.replace('(', '').str.replace(')', '')\n#> 0    1975\n#> 1    1996\n#> dtype: str\ns.str.strip('()').astype(int)\n#> 0    1975\n#> 1    1996\n#> dtype: int64\ns.str[1:5].astype(int)\n#> 0    1975\n#> 1    1996\n#> dtype: int64\nmovies.title.str.extract(r'\\((\\d{4})\\)$')[0].astype(int).head(3)\n#> 0    1995\n#> 1    1995\n#> 2    1995\n#> Name: 0, dtype: int64",
+    "comment": "**Two steps in one line:**\n1. `.str.replace({'(': '', ')': ''})`: a **dict** of *find → replace with*. Every `(` becomes nothing and every `)` becomes nothing: `'(1975)'` → `'1975'`.\n2. `.astype(int)`: text `'1975'` → the number `1975` (`int64`). Now you can group, average and plot by it. Years run **1919 to 2000**.\n\n**⚠ Version trap:** passing a dict to `.str.replace` is **new in pandas 3.0**. In pandas 2.x the slide's line fails with `TypeError: StringMethods.replace() missing 1 required positional argument: 'repl'` (I ran it in 2.2.3 to check). Run `pd.__version__` in your RStudio Python. If it starts with `2.`, use any of the other lines, which work in both:\n\n| line | what it does |\n|---|---|\n| `.str.replace('(', '').str.replace(')', '')` | one replace per character |\n| `.str.strip('()')` | removes `(` and `)` **from both ends** only |\n| `.str[1:5]` | characters 1, 2, 3, 4: the digits |\n| `.str.extract(r'\\((\\d{4})\\)$')[0]` | the 4 digits inside `( )` at the very end; straight from the title, no `[-6:]` step |\n\n`.str.extract` returns a DataFrame (one column per `( )` group in the pattern), so `[0]` takes its first column.\n\n**R version:** `as.integer(str_remove_all(year, \"[()]\"))` or `as.integer(str_extract(title, \"(?<=\\\\()\\\\d{4}(?=\\\\)$)\"))`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-worse",
+    "label": "Are movies getting worse? Mean rating by release year, then .plot.scatter",
+    "question": "",
+    "code": "by_year = data.rating.groupby(data.year).mean().reset_index()\nby_year.head(3)\n#>    year    rating\n#> 0  1919  3.466667\n#> 1  1920  3.666667\n#> 2  1921  3.790323\nby_year.shape\n#> (81, 2)\nby_year.plot.scatter(x='year', y='rating')\n# how many ratings is each point based on?\ndata.groupby('year').agg(mean=('rating', 'mean'), n=('rating', 'size'),\n                         movies=('movie_id', 'nunique')).loc[[1920, 1940, 1960, 1980, 1990, 2000]]\n#>           mean      n  movies\n#> year\n#> 1920  3.666667     24       1\n#> 1940  3.988490   4431      17\n#> 1960  3.926595   3542      14\n#> 1980  3.730895  16239      41\n#> 1990  3.439753  30317      75\n#> 2000  3.373341  41000     152",
+    "comment": "**Reading the slide's one-liner left to right:**\n1. `data.rating.groupby(data.year)`: split the `rating` column into one pile per year (split-apply-combine, Py 21).\n2. `.mean()`: average each pile → a Series with `year` as the index.\n3. `.reset_index()`: turn `year` back into a column, because `plot.scatter` needs **two columns** to name.\n4. `.plot.scatter(x='year', y='rating')`: one dot per year, 81 dots.\n\n`data.rating.groupby(data.year)` and `data.groupby('year').rating` are the same thing.\n\n[![Mean MovieLens rating by release year, 1919 to 2000](files/plots/lec22-year-rating.png)](files/plots/lec22-year-rating.png)\n\n**What the plot shows:** mean ratings hover around 3.8–4.1 for 1930s–1960s movies and fall to about 3.4–3.5 by the 1990s.\n\n**Why that does NOT mean movies got worse (the answer he's after):**\n- **Who rates old movies?** These ratings were collected around 2000. Nobody stumbles onto a 1940 film by accident: the old movies people watch and rate are the **classics** that survived. The bad 1940 movies were forgotten and never rated. New releases get rated whether they're good or not. That's **selection (survivorship) bias**.\n- **Unequal sample sizes:** 1920 is **24 ratings of 1 movie**; 1999 is 86,833 ratings of 271 movies. The early dots jump around because they're based on almost nothing.\n\nSo the data answers \"do people in 2000 rate the old movies they chose to watch higher than new ones?\" (yes), not \"are movies worse?\".\n\n**R version:** `data |> group_by(year) |> summarise(rating = mean(rating)) |> ggplot(aes(year, rating)) + geom_point()`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-hier",
+    "label": "Hierarchical (JSON) vs. tabular data: what one row should be",
+    "question": "",
+    "code": "import json\nwith open('nytimes_metadata_example.json', 'r', encoding='utf-8') as f:\n  meta = json.load(f)\nmeta[1]['headline']['main']\n#> 'Hospitals in NYC Are Making an Example'\nlen(meta[1]['byline']['person'])\n#> 3\n[p['lastname'] for p in meta[1]['byline']['person']]\n#> ['Smith', 'Lopez', 'Chen']\nlen(meta[0]['byline']['person'])\n#> 1",
+    "comment": "**The data file:** his `nytimes_metadata_example.json` is on **Canvas**, not online. The site can't get it, so every card here runs on a **made-up stand-in with the same structure** (same 20 keys, same `headline` and `byline` layout, fake headlines and authors): [files/nytimes_metadata_example.json](files/nytimes_metadata_example.json). Put the real Canvas file in your project folder for class; the code is identical.\n\n**The problem (slides 4–6).** JSON stores things **inside** other things: an article has a `byline`, the byline has a **list** of people, each person has a first, middle and last name. The number of authors changes from article to article (here 3 and 1).\n\n**Why not one column per author?** `author1`, `author2`, `author3` would be empty for most articles, and \"how many articles did Smith write?\" would mean searching three columns. **All authors in one cell** (`\"Smith, Lopez, Chen\"`) is worse: you can't group or count by it. Storage format ≠ analysis format, again (Py 21).\n\n**His spec:** one row per **author/article combination**. An article with 3 authors becomes 3 rows; the article's information (headline, url, section, time) is **repeated** on each:\n\n| first_name | middle_name | last_name | headline | url | section | published_time |\n|---|---|---|---|---|---|---|\n| Bob | M | Doe | breaking news: … | https://www.nytimes.com/… | OpEd | 2018-05-15T05:23:11 |\n| Mary | Jane | | Hospitals in NYC are… | https://www.nytimes.com/… | New York | 2018-05-15T06:13:20 |\n\n**Keep extra columns on purpose:** \"how many articles has each author written?\" sounds simple, but the next request is usually \"…not counting Op-Eds\". Keeping `section` now saves redoing the wrangling later.\n\n**Data loss:** flattening throws away whatever you don't copy (keywords, multimedia…). Decide on purpose.\n\n**Same idea as HW 6:** the USDA foods also have lists inside cells (portions, nutrients).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-load",
+    "label": "Open a JSON file: json.load(f) → a list of dicts; .keys() shows the fields",
+    "question": "",
+    "code": "import json\n# download the data from Canvas to your project directory\nwith open('nytimes_metadata_example.json', 'r', encoding='utf-8') as f:\n  meta = json.load(f)\ntype(meta)\n#> <class 'list'>\nlen(meta)\n#> 4\nexample_i = 0\narticle = meta[example_i]\ntype(article)\n#> <class 'dict'>\nprint(article.keys())\n#> dict_keys(['abstract', 'web_url', 'snippet', 'lead_paragraph', 'print_section', 'print_page', 'source', 'multimedia', 'headline', 'keywords', 'pub_date', 'document_type', 'news_desk', 'section_name', 'subsection_name', 'byline', 'type_of_material', '_id', 'word_count', 'uri'])",
+    "comment": "**Line by line:**\n- `import json`: Python's built-in JSON reader (no install).\n- `with open(file, 'r', encoding='utf-8') as f:` opens the file for **r**eading and closes it automatically when the indented block ends. `encoding='utf-8'` makes accented names (José) read correctly on Windows too.\n- `json.load(f)` turns the JSON text into Python objects: JSON `[ ]` → **list**, `{ }` → **dict**, `null` → `None`, `true` → `True`.\n- `type(meta)` → `list`: the file is a list of articles (4 in the stand-in; more in his).\n- `meta[0]` is the first article, a **dict**; `.keys()` lists its 20 fields.\n\n**`json.load` vs `json.loads`:** `load(f)` reads a **file**; `loads(s)` reads a **s**tring.\n\n**Why not `pd.read_json`?** It would make a DataFrame with **one row per article**, and the `byline` column would hold whole dicts: the authors stay buried. That's why he loads with `json` and builds the rows himself.\n\n**R version:** `meta <- jsonlite::read_json(\"nytimes_metadata_example.json\")` (a list of lists), or `fromJSON()` to simplify into a data frame.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-look",
+    "label": "Investigating the data: headline is a dict, byline['person'] is a list",
+    "question": "",
+    "code": "article['headline']\n#> {'main': 'Breaking News: An Example Op-Ed', 'kicker': None, 'content_kicker': None, 'print_headline': 'An Example Op-Ed', 'name': None, 'seo': None, 'sub': None}\narticle['byline']\n#> {'original': 'By Bob', 'person': [{'firstname': 'Bob', 'middlename': 'M', 'lastname': 'Doe', 'qualifier': None, 'title': None, 'role': 'reported', 'organization': '', 'rank': 1}], 'organization': None}\ntype(article['byline']['person'])\n#> <class 'list'>\nmeta[1]['byline']['person'][1]\n#> {'firstname': 'Ana', 'middlename': None, 'lastname': 'Lopez', 'qualifier': None, 'title': None, 'role': 'reported', 'organization': '', 'rank': 2}\narticle['pub_date'], article['section_name']\n#> ('2018-05-15T05:23:11+0000', 'Opinion')",
+    "comment": "**Slide 7: look at the odd fields before writing any code.** Most keys hold one value (`web_url`, `section_name`, `pub_date`). Two don't:\n\n- **`headline` is a dict**, not a string: `main`, `print_headline`, `kicker`, … The print and web editions can have **different headlines**, so you must pick one. He keeps `main`. Get it with **two brackets**: `article['headline']['main']`.\n- **`byline['person']` is a list**, one dict per author. A list is how JSON stores \"any number of things\"; the second article (3 authors) confirms it.\n- **`None`** shows up where a value is missing (Ana Lopez has no middle name: `'middlename': None`).\n\n**This is where you'd ask the data's designer** why it's built this way. On an exam, describe the structure in words: \"a list of articles; each article is a dict; `byline['person']` is a list of author dicts\".\n\n**R version:** `meta[[1]]$headline$main`, `meta[[2]]$byline$person[[2]]`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-step2",
+    "label": "Build the rows for ONE article: step_two(article) returns a list of dicts",
+    "question": "",
+    "code": "def step_two(article):\n  easy_keys = ['web_url', 'section_name', 'pub_date']\n  record = {k: article[k] for k in easy_keys}\n  record.update({\n    'main_headline': article['headline']['main']\n  })\n  name_vars = ['firstname', 'middlename', 'lastname']\n  record_per_author = []\n  for person in article['byline']['person']:\n    record_copy = record.copy() # Important\n    record_copy.update({key: person[key] if person[key] else ''\n                        for key in name_vars})\n    record_per_author.append(record_copy)\n  return record_per_author\nrows = step_two(meta[1])\nlen(rows)\n#> 3\nfor r in rows: print(r['firstname'], repr(r['middlename']), r['lastname'], '|', r['section_name'])\n#> Mary 'Jane' Smith | New York\n#> Ana '' Lopez | New York\n#> Wei '' Chen | New York",
+    "comment": "**The plan: get one article right first, then loop over all of them.**\n\n**1. The article-level part (the same for every author):**\n- `{k: article[k] for k in easy_keys}` is a **dict comprehension**: a dict with the three easy keys and their values. Same as `{'web_url': article['web_url'], 'section_name': ..., 'pub_date': ...}`.\n- `record.update({...})` **adds** a key to an existing dict: `main_headline`, dug out with two brackets.\n\n**2. One copy per author:**\n- `for person in article['byline']['person']:` loops over the list of author dicts.\n- `record.copy()` makes a **new** dict with the article info (why it's \"Important\" is the next card).\n- The second dict comprehension adds the three name fields. `person[key] if person[key] else ''` is a one-line if/else (Py 20): if the value is `None` or empty, use `''` instead. So Ana Lopez gets `middlename = ''` rather than `None`, which pandas would turn into `NaN`.\n- `.append(record_copy)` adds that author's dict to the list.\n\n**3. Return the list:** one dict per author. Article 1 has 3 authors → **3 dicts**, each repeating the url, section, date and headline.\n\n**R version:** `map(article$byline$person, \\(p) c(article[c(\"web_url\", \"section_name\", \"pub_date\")], main_headline = article$headline$main, p[c(\"firstname\", \"middlename\", \"lastname\")]))`, or `tidyr::unnest_longer()` / `hoist()` on the data frame.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-copy",
+    "label": "Why record.copy() is \"Important\": without it every row is the last author",
+    "question": "",
+    "code": "def no_copy(article):\n  record = {'web_url': article['web_url'][-24:]}\n  out = []\n  for person in article['byline']['person']:\n    record.update({'lastname': person['lastname']})   # changes THE SAME dict\n    out.append(record)\n  return out\nno_copy(meta[1])\n#> [{'web_url': 'n/example-hospitals.html', 'lastname': 'Chen'}, {'web_url': 'n/example-hospitals.html', 'lastname': 'Chen'}, {'web_url': 'n/example-hospitals.html', 'lastname': 'Chen'}]\na = {'x': 1}\nb = a          # b is another name for the same dict\nc = a.copy()   # c is a new dict\na['x'] = 99\nb, c\n#> ({'x': 99}, {'x': 1})",
+    "comment": "**Python doesn't copy when you assign or append.** `b = a` and `out.append(record)` store a **reference** to the same dict, not a snapshot of it.\n\n**What goes wrong without `.copy()`:** the loop appends the **same** `record` three times and keeps changing its `lastname`. All three list entries are that one dict, so they all show the last value: Chen, Chen, Chen. No error, just wrong data.\n\n**With `record.copy()`** each author gets their own dict, so changing one doesn't touch the others.\n\nThe small example at the bottom shows the rule: after `a['x'] = 99`, `b` changed too (same dict) but `c` didn't (a copy).\n\n**`.copy()` is shallow:** it copies the top level only. Here every value is a string, so that's enough. If a value were itself a list or dict you'd need `copy.deepcopy()`.\n\n**R doesn't have this trap:** R copies on modify, so `b <- a; a$x <- 99` leaves `b` alone. Same idea as Py 17's `.copy()` on a DataFrame slice.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-scale",
+    "label": "Scale it up: loop over all articles, records.extend(...), then pd.DataFrame(records)",
+    "question": "",
+    "code": "records = []\nfor article in meta:\n  records.extend(step_two(article))\ndata_set = pd.DataFrame(records)\ndata_set.shape\n#> (5, 7)\ndata_set[['firstname', 'middlename', 'lastname', 'section_name']]\n#>   firstname middlename lastname section_name\n#> 0       Bob          M      Doe      Opinion\n#> 1      Mary       Jane    Smith     New York\n#> 2       Ana               Lopez     New York\n#> 3       Wei                Chen     New York\n#> 4      Mary       Jane    Smith       Sports\n# append instead of extend: a list of LISTS\nwrong = []\nfor article in meta:\n  wrong.append(step_two(article))\nlen(wrong), len(records)\n#> (4, 5)",
+    "comment": "**Slide 9:** call `step_two` on every article and collect all the dicts in one list.\n\n**`extend` vs. `append`:**\n- `records.extend(list_of_dicts)` adds **each dict** separately. 1 + 3 + 1 + 0 authors → `records` has **5** dicts.\n- `records.append(list_of_dicts)` adds the **whole list as one item** → 4 items (one per article), each a list. `pd.DataFrame` of that gives the wrong shape, with dicts in the cells.\n\n**`pd.DataFrame(records)`**: a **list of dicts** becomes a DataFrame, one dict per row, keys become the columns (the same constructor as Py 21's long data). That's the point of slide 9's last sentence: the moment you decided what **one record** (one dict) looks like, you decided what the final table looks like.\n\n**Result:** 5 rows × 7 columns, one per author/article. Mary Jane Smith appears twice (two articles), the hospital story three times (three authors).\n\n**Build it iteratively:** one article → check → a few → all. Don't write the whole loop first and debug a 10,000-row table.\n\n**R version:** `records <- map(meta, step_two) |> list_flatten()` then `bind_rows(records)`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-lost",
+    "label": "Data loss: an article with no person in its byline disappears (and how to keep it)",
+    "question": "",
+    "code": "meta[3]['byline']\n#> {'original': 'By The Associated Press', 'person': [], 'organization': 'The Associated Press'}\nstep_two(meta[3])\n#> []\ndata_set.web_url.nunique(), len(meta)\n#> (3, 4)\ndef step_two_keep(article):\n  rows = step_two(article)\n  if not rows:                        # no named authors\n    record = {k: article[k] for k in ['web_url', 'section_name', 'pub_date']}\n    record['main_headline'] = article['headline']['main']\n    rows = [record]\n  return rows\nkept = []\nfor article in meta:\n  kept.extend(step_two_keep(article))\npd.DataFrame(kept)[['section_name', 'firstname', 'lastname']]\n#>   section_name firstname lastname\n#> 0      Opinion       Bob      Doe\n#> 1     New York      Mary    Smith\n#> 2     New York       Ana    Lopez\n#> 3     New York       Wei     Chen\n#> 4       Sports      Mary    Smith\n#> 5         U.S.       NaN      NaN",
+    "comment": "**Beyond the slides, but it's his \"data loss\" warning made concrete.** A wire story (e.g. \"By The Associated Press\") has an organization but an **empty `person` list**. The `for` loop then runs **zero times**, `step_two` returns `[]`, and the article is **gone** from `data_set`, with no error. 4 articles went in, only 3 distinct urls came out.\n\n**Is that a bug?** Depends on the question. For \"articles per author\", dropping it is right (there's no author). For \"articles per section\", you just undercounted U.S. news. Always compare counts before and after: `data_set.web_url.nunique()` vs `len(meta)`.\n\n**The fix keeps one row with blank names** (`NaN`): `if not rows:` is true for an empty list.\n\n**Other missing-data traps in real JSON:** a key that isn't there at all gives `KeyError`. `person.get('middlename') or ''` returns `''` whether the key is missing or `None`.\n\n**R version:** `unnest_longer(person, keep_empty = TRUE)` keeps the article.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-answer",
+    "label": "Use it: articles per author, then the same without Op-Eds",
+    "question": "",
+    "code": "data_set.groupby(['firstname', 'lastname']).size()\n#> firstname  lastname\n#> Ana        Lopez       1\n#> Bob        Doe         1\n#> Mary       Smith       2\n#> Wei        Chen        1\n#> dtype: int64\ndata_set[data_set.section_name != 'Opinion'].groupby(['firstname', 'lastname']).size()\n#> firstname  lastname\n#> Ana        Lopez       1\n#> Mary       Smith       2\n#> Wei        Chen        1\n#> dtype: int64",
+    "comment": "**The motivating question from slide 5**, now one line each: group the author/article table by name and count rows (`.size()`, Py 21).\n\n**\"…but leave out Op-Eds\":** filter first with a mask, then the same groupby. Bob Doe only wrote the Op-Ed, so he disappears. This only works because `section_name` was kept when building the rows; that's why he says to include more than just author and headline.\n\nIn the stand-in the Op-Ed is in the `Opinion` section; his slide labels it `OpEd`. Check how the real file marks Op-Eds (`section_name`, `news_desk` or `type_of_material`) before you filter.\n\n**Group by first AND last name:** two different people can share a last name.\n\n**R version:** `data_set |> filter(section_name != \"Opinion\") |> count(firstname, lastname)`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-normalize",
+    "label": "Beyond the slides · pd.json_normalize: the same table in one line",
+    "question": "",
+    "code": "flat = pd.json_normalize(meta)\nflat.shape\n#> (4, 28)\nflat[['headline.main', 'headline.print_headline']]\n#>                             headline.main    headline.print_headline\n#> 0         Breaking News: An Example Op-Ed           An Example Op-Ed\n#> 1  Hospitals in NYC Are Making an Example  Hospitals Make an Example\n#> 2    An Example Team Wins an Example Game          Example Team Wins\n#> 3                   An Example Wire Story                        NaN\nauthors = pd.json_normalize(meta, record_path=['byline', 'person'],\n                            meta=['web_url', 'section_name', 'pub_date'])\nauthors[['firstname', 'middlename', 'lastname', 'section_name']]\n#>   firstname middlename lastname section_name\n#> 0       Bob          M      Doe      Opinion\n#> 1      Mary       Jane    Smith     New York\n#> 2       Ana        NaN    Lopez     New York\n#> 3       Wei        NaN     Chen     New York\n#> 4      Mary       Jane    Smith       Sports",
+    "comment": "**Not in the slides; use the loop on his exam questions unless told otherwise.** It's good for checking your loop's answer.\n\n- `pd.json_normalize(meta)`: one row per article, nested dicts **spread into columns** with dotted names (`headline.main`, `headline.print_headline`, `byline.person`). 28 columns. Lists (`byline.person`) stay as lists in a cell.\n- `record_path=['byline', 'person']`: one row per item **of that list** (one per author), the same as the loop. `meta=[...]` copies article-level fields onto each row.\n\n**Differences from `step_two`:** missing middle names are `NaN`, not `''`; all person fields come along (`rank`, `role`, …); the author-less article is dropped, same as the loop. Nested `meta` fields like `['headline', 'main']` fail with `KeyError` here because `record_path` goes through `byline`; take the headline from the first call and merge on `web_url` if you need it.\n\n**R version:** `tidyr::unnest_wider()` / `unnest_longer()`, or `jsonlite::fromJSON(flatten = TRUE)`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-prac1",
+    "label": "Practice 1 · predict the output (string slicing and .str on titles)",
+    "question": "Without running it, what does each line print?",
+    "code": "t = \"Toy Story (1995)\"\nt[-6:]\n#> '(1995)'\nt[-5:-1]\n#> '1995'\nt[:-7]\n#> 'Toy Story'\ns = pd.Series([\"Heat (1995)\", \"Fargo (1996)\", \"Psycho (1960)\"])\ns.str[-5:-1].astype(int) + 1\n#> 0    1996\n#> 1    1997\n#> 2    1961\n#> dtype: int64",
+    "comment": "- `t[-6:]` → `'(1995)'`: the last 6 characters.\n- `t[-5:-1]` → `'1995'`: start 5 from the end, **stop before** the last one (the `)`). The stop position is never included.\n- `t[:-7]` → `'Toy Story'`: everything **except** the last 7 characters (the space + `(1995)`).\n- `.str[-5:-1]` does the same slice on every value of a Series; after `.astype(int)` you can do arithmetic, so `+ 1` gives 1996, 1997, 1961.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-prac2",
+    "label": "Practice 2 · flatten nested records: one row per course/instructor",
+    "question": "`courses` is a list of dicts like the NYT data. (a) Write a function that turns one course into a list of dicts, one per instructor, with columns course, building, first, last, then build a DataFrame for all courses. How many rows? (b) What happens to C303?",
+    "code": "courses = [\n  {\"course\": \"A101\", \"room\": {\"building\": \"Uris\", \"number\": 326},\n   \"instructors\": [{\"first\": \"Ann\", \"last\": \"Lee\"}, {\"first\": \"Raj\", \"last\": \"Rao\"}]},\n  {\"course\": \"B202\", \"room\": {\"building\": \"Pupin\", \"number\": 428},\n   \"instructors\": [{\"first\": \"Tom\", \"last\": \"Kim\"}]},\n  {\"course\": \"C303\", \"room\": {\"building\": \"Hamilton\", \"number\": 702},\n   \"instructors\": []},\n]\ndef one_course(c):\n  record = {\"course\": c[\"course\"], \"building\": c[\"room\"][\"building\"]}\n  rows = []\n  for p in c[\"instructors\"]:\n    r = record.copy()\n    r.update({\"first\": p[\"first\"], \"last\": p[\"last\"]})\n    rows.append(r)\n  return rows\nrecords = []\nfor c in courses:\n  records.extend(one_course(c))\npd.DataFrame(records)\n#>   course building first last\n#> 0   A101     Uris   Ann  Lee\n#> 1   A101     Uris   Raj  Rao\n#> 2   B202    Pupin   Tom  Kim",
+    "comment": "Same three steps as `step_two`: the course-level dict (with `c[\"room\"][\"building\"]` dug out of a nested dict), one `.copy()` per instructor, and `extend` over all courses.\n\n**(a)** 3 rows: A101 twice (two instructors), B202 once. **(b)** C303 has no instructors, so the loop never runs and it's **dropped**. To keep it, use the `if not rows:` fix from the *Data loss* card.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-prac3",
+    "label": "Practice 3 · predict the output (.copy(), append vs. extend)",
+    "question": "(a) What is the list of names at the end? (b) What are len(out1) and len(out2), and what's inside each?",
+    "code": "base = {\"id\": 1}\nrows = []\nfor name in [\"a\", \"b\", \"c\"]:\n  base[\"name\"] = name\n  rows.append(base)\n[r[\"name\"] for r in rows]\n#> ['c', 'c', 'c']\nout1, out2 = [], []\nfor piece in [[1, 2], [3], []]:\n  out1.append(piece)\n  out2.extend(piece)\nlen(out1), len(out2)\n#> (3, 3)",
+    "comment": "**(a)** `['c', 'c', 'c']`: no `.copy()`, so the list holds the same dict three times and it ends with `name = \"c\"`. Fix: `rows.append({**base, \"name\": name})` or `base.copy()` inside the loop.\n\n**(b)** `append` adds each piece as **one** item, even the empty list → 3. `extend` adds the **elements** → 1, 2, 3 → 3 too here, by coincidence. Look at the contents: `out1` is `[[1, 2], [3], []]`, `out2` is `[1, 2, 3]`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "py-22-prac4",
+    "label": "Practice 4 · MovieLens: mean rating and number of ratings by decade",
+    "question": "With `data` and its integer `year` column from the cards above: (a) make a `decade` column (1975 → 1970). (b) Make a table of the mean rating and number of ratings per decade. Which decade has the highest mean, and what's odd about the 2000s row?",
+    "code": "data['decade'] = data.year // 10 * 10\nby_dec = data.groupby('decade')['rating'].agg(['mean', 'size'])\nby_dec\n#>             mean    size\n#> decade\n#> 1910    3.466667      45\n#> 1920    3.999410    1696\n#> 1930    4.022076   12729\n#> 1940    4.051160   21501\n#> 1950    3.959469   35232\n#> 1960    3.918113   48555\n#> 1970    3.831742   82552\n#> 1980    3.594999  224056\n#> 1990    3.466730  532843\n#> 2000    3.373341   41000\nby_dec['mean'].idxmax()\n#> np.int64(1940)",
+    "comment": "- `data.year // 10 * 10`: integer division drops the last digit (1975 // 10 = 197), times 10 → **1970**. Needs `year` as an **int** (the `.astype(int)` step).\n- `.agg(['mean', 'size'])`: both numbers per decade in one table (Py 21).\n- **Highest mean: the 1940s** (4.05; the 1920s–30s are close), based on 21,501 ratings vs. 532,843 for the 1990s. Same selection story as the scatterplot: old movies that still get rated are the classics.\n- The **2000s** \"decade\" is only the year 2000 (the data ends there), and the **1910s** row is only 1919: 45 ratings.\n\nR: `data |> mutate(decade = year %/% 10 * 10) |> group_by(decade) |> summarise(mean = mean(rating), n = n())`.",
     "key": false,
     "lang": "python"
    }

@@ -1,0 +1,219 @@
+[
+  {
+    "abstract": "Made-up abstract 0.",
+    "web_url": "https://www.nytimes.com/2018/05/15/opinion/example-oped.html",
+    "snippet": "Made-up snippet.",
+    "lead_paragraph": "Made-up lead paragraph.",
+    "print_section": "A",
+    "print_page": "1",
+    "source": "The New York Times",
+    "multimedia": [],
+    "headline": {
+      "main": "Breaking News: An Example Op-Ed",
+      "kicker": null,
+      "content_kicker": null,
+      "print_headline": "An Example Op-Ed",
+      "name": null,
+      "seo": null,
+      "sub": null
+    },
+    "keywords": [
+      {
+        "name": "subject",
+        "value": "Example",
+        "rank": 1,
+        "major": "N"
+      }
+    ],
+    "pub_date": "2018-05-15T05:23:11+0000",
+    "document_type": "article",
+    "news_desk": "OpEd",
+    "section_name": "Opinion",
+    "subsection_name": null,
+    "byline": {
+      "original": "By Bob",
+      "person": [
+        {
+          "firstname": "Bob",
+          "middlename": "M",
+          "lastname": "Doe",
+          "qualifier": null,
+          "title": null,
+          "role": "reported",
+          "organization": "",
+          "rank": 1
+        }
+      ],
+      "organization": null
+    },
+    "type_of_material": "Op-Ed",
+    "_id": "nyt://article/0000",
+    "word_count": 800,
+    "uri": "nyt://article/0000"
+  },
+  {
+    "abstract": "Made-up abstract 1.",
+    "web_url": "https://www.nytimes.com/2018/05/15/nyregion/example-hospitals.html",
+    "snippet": "Made-up snippet.",
+    "lead_paragraph": "Made-up lead paragraph.",
+    "print_section": "A",
+    "print_page": "2",
+    "source": "The New York Times",
+    "multimedia": [],
+    "headline": {
+      "main": "Hospitals in NYC Are Making an Example",
+      "kicker": null,
+      "content_kicker": null,
+      "print_headline": "Hospitals Make an Example",
+      "name": null,
+      "seo": null,
+      "sub": null
+    },
+    "keywords": [
+      {
+        "name": "subject",
+        "value": "Example",
+        "rank": 1,
+        "major": "N"
+      }
+    ],
+    "pub_date": "2018-05-15T06:13:20+0000",
+    "document_type": "article",
+    "news_desk": "Metro",
+    "section_name": "New York",
+    "subsection_name": null,
+    "byline": {
+      "original": "By Mary, Ana, Wei",
+      "person": [
+        {
+          "firstname": "Mary",
+          "middlename": "Jane",
+          "lastname": "Smith",
+          "qualifier": null,
+          "title": null,
+          "role": "reported",
+          "organization": "",
+          "rank": 1
+        },
+        {
+          "firstname": "Ana",
+          "middlename": null,
+          "lastname": "Lopez",
+          "qualifier": null,
+          "title": null,
+          "role": "reported",
+          "organization": "",
+          "rank": 2
+        },
+        {
+          "firstname": "Wei",
+          "middlename": null,
+          "lastname": "Chen",
+          "qualifier": null,
+          "title": null,
+          "role": "reported",
+          "organization": "",
+          "rank": 3
+        }
+      ],
+      "organization": null
+    },
+    "type_of_material": "News",
+    "_id": "nyt://article/0001",
+    "word_count": 810,
+    "uri": "nyt://article/0001"
+  },
+  {
+    "abstract": "Made-up abstract 2.",
+    "web_url": "https://www.nytimes.com/2018/05/15/sports/example-game.html",
+    "snippet": "Made-up snippet.",
+    "lead_paragraph": "Made-up lead paragraph.",
+    "print_section": "A",
+    "print_page": "3",
+    "source": "The New York Times",
+    "multimedia": [],
+    "headline": {
+      "main": "An Example Team Wins an Example Game",
+      "kicker": null,
+      "content_kicker": null,
+      "print_headline": "Example Team Wins",
+      "name": null,
+      "seo": null,
+      "sub": null
+    },
+    "keywords": [
+      {
+        "name": "subject",
+        "value": "Example",
+        "rank": 1,
+        "major": "N"
+      }
+    ],
+    "pub_date": "2018-05-15T07:02:45+0000",
+    "document_type": "article",
+    "news_desk": "Sports",
+    "section_name": "Sports",
+    "subsection_name": null,
+    "byline": {
+      "original": "By Mary",
+      "person": [
+        {
+          "firstname": "Mary",
+          "middlename": "Jane",
+          "lastname": "Smith",
+          "qualifier": null,
+          "title": null,
+          "role": "reported",
+          "organization": "",
+          "rank": 1
+        }
+      ],
+      "organization": null
+    },
+    "type_of_material": "News",
+    "_id": "nyt://article/0002",
+    "word_count": 820,
+    "uri": "nyt://article/0002"
+  },
+  {
+    "abstract": "Made-up abstract 3.",
+    "web_url": "https://www.nytimes.com/2018/05/15/us/example-wire.html",
+    "snippet": "Made-up snippet.",
+    "lead_paragraph": "Made-up lead paragraph.",
+    "print_section": "A",
+    "print_page": "4",
+    "source": "The New York Times",
+    "multimedia": [],
+    "headline": {
+      "main": "An Example Wire Story",
+      "kicker": null,
+      "content_kicker": null,
+      "print_headline": null,
+      "name": null,
+      "seo": null,
+      "sub": null
+    },
+    "keywords": [
+      {
+        "name": "subject",
+        "value": "Example",
+        "rank": 1,
+        "major": "N"
+      }
+    ],
+    "pub_date": "2018-05-15T08:40:00+0000",
+    "document_type": "article",
+    "news_desk": "National",
+    "section_name": "U.S.",
+    "subsection_name": null,
+    "byline": {
+      "original": "By The Associated Press",
+      "person": [],
+      "organization": "The Associated Press"
+    },
+    "type_of_material": "News",
+    "_id": "nyt://article/0003",
+    "word_count": 830,
+    "uri": "nyt://article/0003"
+  }
+]

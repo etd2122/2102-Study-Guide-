@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-07T17:30:00Z";
+window.ENTRIES_SAVED = "2026-12-09T04:00:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -10337,6 +10337,190 @@ window.ENTRIES = {
     "question": "Many economists contend that the average of GDP growth and GDI growth is a more reliable measure of the change in output. Create a new column within growth called gdo_growth that computes this average.",
     "code": "",
     "comment": "**This needs:** a **new column** assigned with brackets, computed from two existing columns.\n\n**Look at:** Py 18 → *A new column: tips['tip_pct'] = ...* and Rec 10 → *4 · New columns* and *6 · Summaries per column or per row: axis=*.\n\n**Think about:** there are two ways to average, and they differ only in quarters where one value is missing: arithmetic on the two columns gives `NaN` there, while a row mean with `axis=\"columns\"` skips the missing one. Decide which is the right \"average\" and say so in your answer.\n\n**Watch out:** create it with `growth[\"gdo_growth\"] = ...`; `growth.gdo_growth = ...` does not add a column.",
+    "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "hw-06": {
+  "type": "hw",
+  "num": "06",
+  "title": "USDA foods (JSON, explode, merge) and 2012 donations: what each question needs",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "read_json",
+   "dtypes",
+   "lambda",
+   "apply",
+   "explode",
+   "to_list",
+   "to_numpy",
+   "index alignment",
+   "drop",
+   "rename",
+   "merge",
+   "validate",
+   "nunique",
+   "boolean mask",
+   "value_counts",
+   "groupby",
+   "sum",
+   "idxmax",
+   "str.contains"
+  ],
+  "pdfs": [
+   {
+    "name": "Homework Assignment 6.Rmd",
+    "size": 2252,
+    "type": "text/plain"
+   }
+  ],
+  "notes": "**Homework 6, due Sunday, December 13 by 11:59 PM.** Python chunks only. Two datasets: USDA foods (a JSON file with lists inside cells) and 2012 presidential donations (FEC, about 1 million rows).\n\n**This page has no answers.** Each question lists what it needs and where on this site that tool is explained. Three short **concept demos** on made-up data cover the tools the lectures haven't: `explode()`, copying a column after `explode()`, and merging tables that share a column name. The assignment file is attached above.\n\n**Setup:** open `Python.Rproj`, start a new R Markdown file, and use `{python}` chunks (Py 14 → *R Markdown / Quarto*). Both datasets come from the internet, so knit while online.\n\n| Question | Tools | Where |\n|---|---|---|\n| 1 Top-level structure | `.dtypes`, `type()` on one cell | Py 17, Py 18 |\n| 2 Portions | `.apply(lambda x: ...)`, `x[0]`, dict by key, one-line if-else | Py 16, Py 20, Py 21 |\n| 3 Nutrients | `explode()`, `.to_list()`, `.to_numpy()` (index alignment) | Demo below, Rec 10 |\n| 4 Joining | `.drop()`, `.rename(columns=)`, `pd.merge(on=, validate=)` | Rec 12, Py 21 |\n| 5 Caffeine | mask, `.nunique()` | Rec 10 |\n| 6 Two candidates | masks on `cand_nm` | Py 18, Rec 10 |\n| 7–8 States | `.value_counts()`, `.groupby().sum()`, `.idxmax()` | Py 17, Py 18 |\n| 9 Columbia | mask with `&`, `.sum()` | Rec 10, Py 18 |\n\n**The traps were checked on what appears to be the same data** (the USDA and FEC files from *Python for Data Analysis*, which match the assignment's columns): 460 foods have no portions, the copied `id` fails on duplicate labels, caffeine is listed with value 0 for most foods, some foods repeat a nutrient, and FEC amounts include refunds.\n\n**Submitting:** upload **only the PDF**. Same YAML fix as HW 4 so long lines wrap:\n\n```\n---\ntitle: \"UNSTAT2102: Homework 6\"\nauthor: \"Due Sunday December 13 by 11:59PM\"\noutput: \n  pdf_document: \n    number_sections: true\n    pandoc_args: --listings\nheader-includes:\n  - \\lstset{breaklines=true, basicstyle=\\ttfamily\\small}\n---\n```\n\n**Don't print whole tables** (389,000 nutrient rows, 1 million donations): use `.head()`, `.shape`, or the one number asked for, or the PDF will be hundreds of pages.",
+  "takeaways": [
+   "pd.read_json() reads a list of {key: value} records; a cell can hold a whole list, and .dtypes calls it object.",
+   "s.apply(lambda x: x[0] if len(x) > 0 else None): guard x[0] against empty lists.",
+   "explode() keeps the old index, so labels repeat. Copy a column onto a fresh DataFrame with .to_numpy() (by position), not by label.",
+   "Rename clashing columns before merge, or you get meaningless _x / _y. One row per nutrient-within-food = as many rows as nutrients.",
+   "\"How many foods\" = .nunique() on the id, not the number of rows. Listed with value 0 is not the same as containing it.",
+   "Each FEC row is a donation, not a person. Count rows/people with value_counts or nunique; add money with groupby().sum() (refunds are negative)."
+  ],
+  "updatedAt": "2026-12-09T04:00:00Z",
+  "chunks": [
+   {
+    "id": "hw-06-setup-food",
+    "label": "USDA foods · Setup code from the assignment (run as given)",
+    "question": "First, execute this, which has information from the United States' Department of Agriculture on various foods.",
+    "code": "import pandas as pd\nfood = pd.read_json(\"https://tinyurl.com/5206usda\")",
+    "comment": "This is the assignment's own code, copied so you can paste it.\n\n**What you get:** one row per **food** (about 6,600). Most columns are ordinary values, but two cells hold **whole lists**: every `portions` cell is a list of dicts (amount, unit, grams), and every `nutrients` cell is a list of dicts (value, units, description, group). The rest of the homework is about unpacking those two.\n\n**New tool:** `pd.read_json()` is `pd.read_csv()` for a `.json` file. A JSON file is a list of `{key: value}` records, so each record becomes a row and each key a column.\n\n**Look at:** Py 15 → *Dictionaries: { key: value }* (each nutrient is one dict). Knit while online: the file comes from the internet.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q1",
+    "label": "Top-level Structure",
+    "question": "What are the types of each field in food?",
+    "code": "",
+    "comment": "**This needs:** the type of every column at once.\n\n**Look at:** Py 17 / Py 18 → *Attributes: .shape vs .size, .index, .columns, .axes, .dtypes*. Function finder: *.shape / .size / .columns / .index / .dtypes*.\n\n**Think about:** `.dtypes` calls text columns **and** the list columns `object` (newer pandas shows text as `str`). `object` just means \"Python objects, not numbers\", so it hides what's really inside. To say what a `portions` or `tags` cell actually is, look at **one cell**: `type(food.tags[0])`, `type(food.portions[0])`, `type(food.portions[0][0])`. A complete answer names both: the pandas dtype, and that `tags` / `portions` / `nutrients` hold lists (of strings / of dicts).",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-toy-lambda",
+    "label": "Concept demo (not the homework data) · lambda on a column of lists, and the empty-list trap",
+    "question": "",
+    "code": "import pandas as pd\n\npitches = pd.DataFrame({\n    \"pitcher\": [\"Ava\", \"Bea\", \"Cam\"],\n    \"speeds\": [[61, 63], [], [58]]\n})\n\n# pitches.speeds.apply(lambda x: x[0])\n#> IndexError: list index out of range      (Bea's list is empty)\n\npitches[\"first_speed\"] = pitches.speeds.apply(lambda x: x[0] if len(x) > 0 else None)\npitches\n#>   pitcher    speeds  first_speed\n#> 0     Ava  [61, 63]         61.0\n#> 1     Bea        []          NaN\n#> 2     Cam      [58]         58.0",
+    "comment": "**Why it's here:** Q2 runs a `lambda` on every cell of a list column. This tiny made-up table shows the pattern and the one thing that breaks it.\n\n**Reading the line:**\n- `.apply(f)` on a **Series** runs `f` once per cell; `x` is that cell, here a whole list.\n- `x[0]` is the first item (Python counts from 0, Py 16).\n- `A if condition else B` is the one-line if-else (Py 20 → *Defaults and one-line if-else*), so empty lists give `None`, which pandas shows as `NaN`.\n\n**In the homework:** the first portion is itself a **dict**, so you still have to pull one value out of it by its **key** (Py 16 → *Subsetting a dict by key*).",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q2",
+    "label": "Portions Information",
+    "question": "The portions field can contain one or several entries that depend on the units used to measure the recommended portion. Use a lambda function to replace the portions field with the number of grams from the first portion given for each observation.",
+    "code": "",
+    "comment": "**This needs:** (1) `food.portions.apply(lambda x: ...)`, (2) the **first** item of the list, (3) the value under the `'grams'` key of that dict, (4) assigning the result back to `food['portions']` so it **replaces** the column.\n\n**Look at:** the demo above; Py 21 → *Make a column name for each measurement: .apply(lambda x: ...)*; Py 16 → *Subsetting a dict by key*.\n\n**Watch out:** a few hundred foods have an **empty** `portions` list, so plain `x[0]` stops with `IndexError: list index out of range`. Decide what those foods should get (the demo uses `None` → `NaN`) and say so.\n\n**Check:** afterwards `food.portions.dtype` should be a number type (`float64`), not `object`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-setup-nutr",
+    "label": "Nutrients Information · Setup code from the assignment (run as given)",
+    "question": "Each food item has many nutrients, which are given in the nutrients field of food. First, call",
+    "code": "nutrients_food = food.explode('nutrients')\nnutrients = pd.DataFrame(nutrients_food.nutrients.to_list())",
+    "comment": "**What each line does:**\n\n| Line | Does |\n|---|---|\n| `food.explode('nutrients')` | one row per **nutrient** instead of per food; the food's other columns are repeated on each of its rows |\n| `.nutrients.to_list()` | a plain Python list of all the nutrient dicts |\n| `pd.DataFrame(...)` | turns that list of dicts into columns `value`, `units`, `description`, `group` |\n\nSo `nutrients` has the nutrient facts but **no** `id`: it doesn't know which food each row came from. That's Q3.\n\n**Check:** both should have the same number of rows (about 389,000): `nutrients_food.shape[0] == nutrients.shape[0]`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-toy-explode",
+    "label": "Concept demo (not the homework data) · explode() repeats the index, and copying a column across",
+    "question": "",
+    "code": "games = pd.DataFrame({\n    \"game\": [1, 2],\n    \"stats\": [[{\"stat\": \"K\", \"n\": 7}, {\"stat\": \"BB\", \"n\": 2}],\n              [{\"stat\": \"K\", \"n\": 5}]]\n})\n\nlong = games.explode(\"stats\")\nlong\n#>    game                   stats\n#> 0     1   {'stat': 'K', 'n': 7}\n#> 0     1  {'stat': 'BB', 'n': 2}      <- index 0 twice\n#> 1     2   {'stat': 'K', 'n': 5}\n\nstats = pd.DataFrame(long.stats.to_list())\nstats\n#>   stat  n\n#> 0    K  7\n#> 1   BB  2                             <- brand-new index 0, 1, 2\n#> 2    K  5\n\nstats[\"game\"] = long[\"game\"]\n#> ValueError: cannot reindex on an axis with duplicate labels\n\nstats[\"game\"] = long[\"game\"].to_numpy()   # values only, by position\nstats\n#>   stat  n  game\n#> 0    K  7     1\n#> 1   BB  2     1\n#> 2    K  5     2",
+    "comment": "**Why it's here:** this is exactly the trap in Q3, on three rows you can see.\n\n**What happens:**\n- `explode()` **keeps the original row labels**, so a game with two stats gets index `0` twice.\n- `pd.DataFrame(... .to_list())` starts a **new** index `0, 1, 2`.\n- `stats[\"game\"] = long[\"game\"]` makes pandas **match labels**, not positions (Rec 10 → *5 · Arithmetic matches labels*). With repeated labels it can't decide which row goes where, so it refuses.\n- `.to_numpy()` (or `.values`, Py 17) strips the labels and copies **by position**. That's safe here because both tables come from the same exploded rows **in the same order**.\n\n**Other fix:** `long.reset_index(drop=True)` first, so both have `0, 1, 2`.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q3",
+    "label": "Nutrients Information · copy the id",
+    "question": "Second, copy the id field from nutrients_food into nutrients.",
+    "code": "",
+    "comment": "**This needs:** a new column `nutrients['id']` filled from `nutrients_food['id']`, row by row **by position**.\n\n**Look at:** the demo above; Rec 10 → *4 · New columns* and *5 · Arithmetic matches labels*; Py 17 → *.values*.\n\n**Watch out:** the obvious one-liner `nutrients['id'] = nutrients_food['id']` fails with `ValueError: cannot reindex on an axis with duplicate labels`. The index of `nutrients_food` repeats; the index of `nutrients` doesn't.\n\n**Check:** `nutrients['id'].isna().sum()` is 0, and `nutrients['id'].nunique()` equals the number of foods.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-toy-merge",
+    "label": "Concept demo (not the homework data) · two tables with the same column name",
+    "question": "",
+    "code": "roster = pd.DataFrame({\"game\": [1, 2], \"stat\": [\"home\", \"away\"]})\n\npd.merge(stats, roster, on=\"game\").columns.tolist()\n#> ['stat_x', 'n', 'game', 'stat_y']      <- two different things both called \"stat\"\n\npd.merge(stats.rename(columns={\"stat\": \"stat_type\"}), roster, on=\"game\")\n#>   stat_type  n  game  stat\n#> 0         K  7     1  home\n#> 1        BB  2     1  home\n#> 2         K  5     2  away",
+    "comment": "**Why it's here:** in Q4 both tables have a `description` and a `group` column, but they mean different things (the **food's** name/group vs. the **nutrient's** name/group). That's the assignment's hint.\n\n**What happens:** `merge` keeps both and tacks on `_x` / `_y`. It runs fine, but `_x` vs `_y` tells you nothing about which is which. Rename first with `.rename(columns={old: new})` (a dict, Py 15) so every column name says what it is.\n\n**Look at:** Py 21 → *Join the three tables: ratings.merge(movies, on=...)*; Rec 12 → *3 · Different key names: left_on= / right_on=*.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q4",
+    "label": "Joining",
+    "question": "First, drop the nutrients field from food because it is made redundant by the nutrients dataframe created in the previous subproblem. Second, combine food with nutrients in order to create a dataframe that is tidy by nutrient-within-food. Hint: You may want to rename some of the columns in nutrients or food in order to avoid giving the same name to different variables.",
+    "code": "",
+    "comment": "**This needs:** (1) `.drop(columns=...)` (or `axis=1`) and **assign it back**, (2) `.rename(columns={...})` on the clashing columns, (3) `pd.merge(..., on='id')`.\n\n**Look at:** Rec 10 → *5 · .reindex() and .drop()*; Rec 12 → *3 · The four join types* and *3 · Attach a section to every score: many_to_one + inner join*; Py 21 → *Join the three tables*.\n\n**Think about:** \"tidy by nutrient-within-food\" means **one row per nutrient of each food**, with that food's facts repeated on its rows. So the result should have as many rows as `nutrients`, not as `food`. Many nutrient rows match **one** food: `validate=\"many_to_one\"` checks that for you (Rec 12).\n\n**Watch out:** do Q2 first so `portions` is already grams. `food.drop(...)` alone doesn't change `food`; it returns a new table.\n\n**Check:** `combined.shape[0] == nutrients.shape[0]`, and `combined.columns` has no `_x` / `_y`.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q5",
+    "label": "Caffeine",
+    "question": "Using the combined dataframe that you created in the previous problem, how many foods contain caffeine as one of their nutrients?",
+    "code": "",
+    "comment": "**This needs:** (1) the rows where the nutrient's name is `'Caffeine'` (a True/False mask, Py 18 → *.loc[condition]*), (2) the number of **different foods** in those rows.\n\n**Look at:** Rec 10 → *3 · Filtering rows with a Boolean mask* and *7 · unique(), value_counts()*. Check the spelling first: `combined[nutrient_col].str.contains('affein').any()` (Py 18 → *Text columns*).\n\n**Watch out (two traps, both real in this data):**\n- **Rows ≠ foods.** Some foods list the same nutrient more than once, so counting rows overcounts. Count unique `id`s (`.nunique()`).\n- **Listed ≠ contains.** Most foods that list caffeine list it with a value of **0**. \"Contain caffeine\" could mean *listed* or *amount > 0*, and the two answers are very different. Pick one, say which in a sentence, and (better) report both.\n\n**Watch out:** filter on the **nutrient's** description, not the food's (this is why the rename in Q4 matters).",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-setup-fec",
+    "label": "2012 Election Contributions · Setup code from the assignment (run as given)",
+    "question": "First, execute this to download data on individual donations to the presidential campaigns of various candidates in 2012.",
+    "code": "donations = pd.read_csv(\"https://tinyurl.com/5206fec\", dtype={'contbr_zip': str})",
+    "comment": "This is the assignment's own code. About **1 million rows**, one per **donation** (not per person), so it takes a moment to download.\n\n**Why `dtype={'contbr_zip': str}`:** ZIP codes look like numbers, but as numbers `02139` would lose its leading 0. Reading them as text keeps them exact (Py 17 → *dtypes*).\n\n**Columns you'll use:** `cand_nm` (candidate), `contbr_nm` (donor name), `contbr_st` (state), `contbr_employer`, `contb_receipt_amt` (dollars).\n\n**Look at:** Py 18 → *pd.read_csv()*.",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q6",
+    "label": "2012 Election Contributions · Obama and Romney dataframes",
+    "question": "Second, create two separate dataframes for the contributions to Barack Obama (who was the Democratic candidate) and Mitt Romney (who was the Republican candidate).",
+    "code": "",
+    "comment": "**This needs:** two True/False masks on `cand_nm`, each saved to its own name.\n\n**Look at:** Py 18 → *.head() and .loc[condition]*; Rec 10 → *3 · Filtering rows with a Boolean mask*.\n\n**Watch out:** the names are stored **last name first**. Run `donations.cand_nm.unique()` and copy the exact strings rather than typing `\"Barack Obama\"` (a mask that matches nothing gives an empty table, not an error).\n\n**Check:** both have rows (`.shape`), and `.cand_nm.unique()` on each shows a single name. Add `.copy()` if you'll make new columns on them (Rec 10 → *4 · .copy()*).",
+    "key": false,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q7",
+    "label": "State Analysis · most people who donated to Obama",
+    "question": "Which state has the most people who donated to Barack Obama?",
+    "code": "",
+    "comment": "**This needs:** a count per state, then the state with the biggest count.\n\n**Look at:** Py 17 → *A Series of text and .value_counts()* (already sorted, biggest first); or Py 18 → *.groupby()* with `.size()`, then `.idxmax()` (Function finder: *.mean() / .max() / .idxmax()*).\n\n**Think about:** \"people\" vs donations: each **row** is a donation, and one person can donate many times. Strictly, count **distinct donors** per state, e.g. drop repeat donors first with `.drop_duplicates(['contbr_nm', 'contbr_zip'])` (Rec 12 → *6 · Retakes: duplicated(keep=False)*) or use `.groupby('contbr_st').contbr_nm.nunique()`. Say which you did. (The top state is the same either way in this data, but the counts are not.)\n\n**Watch out:** `contbr_st` has more than 50 codes (DC, military codes like AE/AP, foreign entries). They're harmless for \"which is biggest\", but don't be surprised.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q8",
+    "label": "State Analysis · most money to Romney",
+    "question": "Which state provided the most money to Mitt Romney?",
+    "code": "",
+    "comment": "**This needs:** a **sum** of `contb_receipt_amt` per state, then the largest.\n\n**Look at:** Py 18 → *Beyond the slides: an average by group with .groupby()* (swap `.mean()` for `.sum()`); Function finder: *.groupby(\"g\")[\"col\"].mean()*; then `.idxmax()` or `.sort_values(ascending=False).head()` (Rec 10 → *7 · sort_values()*).\n\n**Watch out:** some amounts are **negative** (refunds). Summing everything gives *net* money, which is the honest total; say so in a sentence.\n\n**Contrast with Q7:** Q7 *counts* rows/people, Q8 *adds up dollars*. Same `groupby('contbr_st')`, different summary.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "hw-06-q9",
+    "label": "Columbia Analysis",
+    "question": "Of the contributions made by people whose employer is \"COLUMBIA UNIVERSITY\", how much went to Barack Obama versus Mitt Romney?",
+    "code": "",
+    "comment": "**This needs:** (1) a mask on `contbr_employer == \"COLUMBIA UNIVERSITY\"` applied to each of your two dataframes (or to `donations`, then grouped by `cand_nm`), (2) `.sum()` of `contb_receipt_amt` for each candidate.\n\n**Look at:** Rec 10 → *3 · Filtering rows with a Boolean mask, &, |*; Py 18 → *.groupby()*.\n\n**Think about:** the question puts the employer in quotes, so the exact match is what's asked. But the data also has `COLUMBIA UNIV`, `COLUMBIA UNIVERSITY MEDICAL CENTER`, `TEACHERS COLLEGE, COLUMBIA UNIVERSITY`, typos like `COLUMBIA UNIVERISTY`, and missing employers. Use `==` for the answer; a one-line note that `.str.contains('COLUMBIA UNIV', na=False)` would catch more (Py 18 → *Text columns*) shows you noticed.\n\n**Watch out:** \"how much\" means **dollars** (`.sum()`), not the number of donations. `&` needs brackets around each condition: `(a == x) & (b == y)`.",
     "key": false,
     "lang": "python"
    }

@@ -1,0 +1,64 @@
+---
+title: "UNSTAT2102: Homework 6"
+author: "Due Sunday December 13 by 11:59PM"
+output: 
+  pdf_document: 
+    number_sections: true
+---
+
+First, execute this
+
+```{python}
+import pandas as pd
+food = pd.read_json("https://tinyurl.com/5206usda")
+```
+
+which has information from the United States' Department of Agriculture on various foods. 
+
+# Top-level Structure
+
+What are the types of each field in `food`?
+
+# Portions Information
+
+The `portions` field can contain one or several entries that depend on the units used to measure the recommended portion. Use a `lambda` function to replace the `portions` field with the number of grams from the *first* portion given for each observation.
+
+# Nutrients Information
+
+Each food item has many nutrients, which are given in the `nutrients` field of `food`. First, call
+
+```{python}
+nutrients_food = food.explode('nutrients')
+nutrients = pd.DataFrame(nutrients_food.nutrients.to_list())
+```
+
+Second, copy the `id` field from `nutrients_food` into `nutrients`.
+
+# Joining
+
+First, drop the `nutrients` field from `food` because it is made redundant by the `nutrients` dataframe created in the previous subproblem. Second, combine `food` with `nutrients` in order to create a dataframe that is tidy by nutrient-within-food. Hint: You may want to rename some of the columns in `nutrients` or `food` in order to avoid giving the same name to different variables.
+
+# Caffeine
+
+Using the combined dataframe that you created in the previous problem, how many foods contain caffeine as one of their nutrients?
+
+\pagebreak
+
+# 2012 Election Contributions
+
+First, execute
+
+```{python}
+donations = pd.read_csv("https://tinyurl.com/5206fec", dtype={'contbr_zip': str})
+```
+
+to download data on individual donations to the presidential campaigns of various candidates in 2012. Second, create two separate dataframes for the contributions to Barack Obama (who was the Democratic candidate) and Mitt Romney (who was the Republican candidate).
+
+# State Analysis
+
+- Which state has the most people who donated to Barack Obama?
+- Which state provided the most money to Mitt Romney?
+
+# Columbia Analysis
+
+Of the contributions made by people whose employer is "COLUMBIA UNIVERSITY", how much went to Barack Obama versus Mitt Romney?

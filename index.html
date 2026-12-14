@@ -13,7 +13,7 @@
   --paper:#f4f7fb; --panel:#ffffff; --ink:#152033; --muted:#5a6677; --line:#d9e0ea;
   --accent:#1f5fae; --accent-ink:#ffffff; --accent-soft:#e2ecf8; --mark:#f6dc5c; --mark-ink:#3a2f00;
   --code-bg:#eef2f8; --danger:#b3261e; --danger-soft:#fbe7e5;
-  --t-hw:#1f5fae; --t-rec:#257a5c; --t-lec:#55617a; --t-prac:#a5610f; --t-kit:#7a3fa0; --t-core:#b3332b; --t-test:#0f7c86; --t-py:#7a6400;
+  --t-hw:#1f5fae; --t-rec:#257a5c; --t-lec:#55617a; --t-prac:#a5610f; --t-kit:#7a3fa0; --t-core:#b3332b; --t-test:#0f7c86; --t-py:#7a6400; --t-quiz:#0f6b52;
   --hl-kw:#8a2f9e; --hl-str:#2b7a2b; --hl-num:#b3541e; --hl-com:#7a8496; --hl-fn:#1f5fae;
   color-scheme:light;
   --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .item .tag{font-family:var(--mono);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .item .t{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .meta{grid-column:2;font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
-.tc-core{color:var(--t-core)}.tc-test{color:var(--t-test)}.tc-kit{color:var(--t-kit)}.tc-hw{color:var(--t-hw)}.tc-rec{color:var(--t-rec)}.tc-lec{color:var(--t-lec)}.tc-prac{color:var(--t-prac)}.tc-py{color:var(--t-py)}
+.tc-quiz{color:var(--t-quiz)}.tc-core{color:var(--t-core)}.tc-test{color:var(--t-test)}.tc-kit{color:var(--t-kit)}.tc-hw{color:var(--t-hw)}.tc-rec{color:var(--t-rec)}.tc-lec{color:var(--t-lec)}.tc-prac{color:var(--t-prac)}.tc-py{color:var(--t-py)}
 .side-foot{margin-top:auto;font-size:12px;color:var(--muted)}
 .savebox{border:1px solid var(--mark);background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .savebox b{font-family:var(--display);font-size:15px}
@@ -403,6 +403,13 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
 .lookup h3{font-size:1.2rem;margin:0 0 6px}
 .lookup table{display:table;width:100%}
 .lookup td:first-child{color:var(--muted);font-size:13.5px}
+.chunk details.ans{border:1px dashed var(--line);border-radius:8px;background:var(--panel)}
+.chunk details.ans>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--accent,#1f5fae);list-style:none}
+.chunk details.ans>summary::-webkit-details-marker{display:none}
+.chunk details.ans>summary::before{content:'▸ ';}
+.chunk details.ans[open]>summary::before{content:'▾ ';}
+.chunk details.ans .ans-body{padding:0 12px 10px;display:flex;flex-direction:column;gap:10px}
+.quiz-tools{display:flex;gap:8px;margin:0 0 10px}
 .lookup tr.grp td{background:var(--code-bg);font-weight:650;color:var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>
@@ -412,7 +419,7 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
     <div class="brand">
       <span class="code">STAT 2102 · Fall 2026</span>
       <h1>Applied Statistical Computing</h1>
-      <span class="sub">Homework, recitation and lecture study guide</span>
+      <span class="sub">Python lectures, quizzes, homework and recitations</span>
     </div>
     <div class="side-actions">
       <button class="btn primary" id="btnNew" type="button">+ New entry</button>
@@ -423,7 +430,7 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
     <a class="btn" href="practice.html" style="justify-content:center;text-decoration:none;color:inherit">Code practice: instant feedback →</a>
     <button class="btn match-btn" id="btnMatch" type="button" aria-pressed="false">Find code for a question</button>
     <div class="side-actions tool-row">
-      <button class="btn" id="btnErr" type="button" aria-pressed="false">Check code / error</button>
+      <button class="btn" id="btnErr" type="button" aria-pressed="false" hidden>Check code / error</button>
       <button class="btn" id="btnQuiz" type="button" aria-pressed="false">Self-test</button>
     </div>
     <div class="collapsible" style="display:flex;flex-direction:column;gap:12px">
@@ -452,10 +459,10 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script>
 (function(){
-const TYPES={core:{label:'Must-know',short:'Core'},test:{label:'Practice tests',short:'Test'},kit:{label:'Everyday code',short:'Kit'},hw:{label:'Homework',short:'HW'},rec:{label:'Recitation',short:'Rec'},lec:{label:'R lectures',short:'Lec'},py:{label:'Python lectures',short:'Py'},prac:{label:'Exam review',short:'Rev'}};
-const TYPE_ORDER=['py','core','kit','prac','test','hw','rec','lec'];
+const TYPES={core:{label:'Must-know',short:'Core'},test:{label:'Practice tests',short:'Test'},kit:{label:'Everyday code',short:'Kit'},hw:{label:'Homework',short:'HW'},rec:{label:'Recitation',short:'Rec'},lec:{label:'R lectures',short:'Lec'},py:{label:'Python lectures',short:'Py'},quiz:{label:'Lecture quizzes',short:'Quiz'},prac:{label:'Exam review',short:'Rev'}};
+const TYPE_ORDER=['py','quiz','kit','prac','test','hw','rec'];
 const PYQ='Python Quiz';
-const EXAMS=['Midterm 1','Midterm 2',PYQ,'Final'];
+const EXAMS=[PYQ,'Final'];
 
 let canWrite=true; const localUrls={};
 const LS_KEY='s2102.entries', LS_PENDING='s2102.pending', LS_DELETED='s2102.deleted', LS_EDITED='s2102.edited';
@@ -541,11 +548,11 @@ function highlight(root){
   root.querySelectorAll('pre code').forEach(el=>{ if(!el.className) el.className='language-r'; try{hljs.highlightElement(el)}catch(e){} });
 }
 function sorted(){
-  const rank=t=>(query&&t==='py'&&!wantsRLang(query))?-2:(query&&t==='hw')?-1:TYPE_ORDER.indexOf(t);   // while searching, Python lectures come first, then Homework
+  const rank=t=>{ if(t==='quiz') t='py'; return (query&&t==='py'&&!wantsRLang(query))?-2:(query&&t==='hw')?-1:TYPE_ORDER.indexOf(t); };   // while searching, Python lectures come first, then Homework; each quiz sits right after its lecture
   return Object.entries(entries).map(([id,e])=>({id,...e})).sort((a,b)=>{
     const ta=rank(a.type), tb=rank(b.type);
     if(ta!==tb)return ta-tb;
-    return (Number(a.num)||0)-(Number(b.num)||0) || String(a.title).localeCompare(String(b.title));
+    return (Number(a.num)||0)-(Number(b.num)||0) || ((a.type==='quiz')-(b.type==='quiz')) || String(a.title).localeCompare(String(b.title));
   });
 }
 function matches(e){
@@ -575,14 +582,17 @@ function renderList(){
   const box=$('#csBox'); if(box){ box.innerHTML=csSideHTML(cs); box.hidden=!cs.length; highlight(box); }
   let html='',last='',shut=false;
   if(!items.length){list.innerHTML=`<li class="empty-line" style="padding:8px">${Object.keys(entries).length?(cs.length?'No entries contain that exact text.':'Nothing matches. Try a function name (loc, mean) or what the code does ("count missing values").'):'No entries yet.'}</li>`;return;}
-  const counts={}; items.forEach(e=>{counts[e.type]=(counts[e.type]||0)+1;});
+  const gk=e=>e.type==='quiz'?'py':e.type;   // each quiz is listed right under its lecture
+  const counts={}; items.forEach(e=>{counts[gk(e)]=(counts[gk(e)]||0)+1;});
+  const hasQuiz=items.some(e=>e.type==='quiz'), hasPy=items.some(e=>e.type==='py');
   for(const e of items){
-    if(e.type!==last){const op=groupOpen(e.type); shut=!op;
-      html+=`<li><button class="group-btn" type="button" data-group="${esc(e.type)}" aria-expanded="${op}"><span class="chev">\u25B8</span>${TYPES[e.type]?.label||'Other'}<span class="gcount">${counts[e.type]}</span></button></li>`;last=e.type;}
+    if(gk(e)!==last){const g=gk(e); const op=groupOpen(g); shut=!op;
+      const lab=g==='py'&&hasQuiz?(hasPy?'Python lectures + quizzes':TYPES.quiz.label):(TYPES[g]?.label||'Other');
+      html+=`<li><button class="group-btn" type="button" data-group="${esc(g)}" aria-expanded="${op}"><span class="chev">\u25B8</span>${lab}<span class="gcount">${counts[g]}</span></button></li>`;last=g;}
     if(shut)continue;
     const meta=[];
     if((e.pdfs||[]).length)meta.push(`${e.pdfs.length} file${e.pdfs.length>1?'s':''}`);
-    if((e.chunks||[]).length)meta.push(`${e.chunks.length} chunk${e.chunks.length>1?'s':''}`);
+    if((e.chunks||[]).length)meta.push(`${e.chunks.length} ${e.type==='quiz'?'question':'chunk'}${e.chunks.length>1?'s':''}`);
     if((e.exams||[]).length)meta.push(e.exams.join(', '));
     html+=`<li><button class="item" type="button" data-id="${esc(e.id)}" aria-current="${view==='entry'&&!editing&&curId===e.id || (editing&&!isNew&&curId===e.id)}">
       <span class="tag tc-${esc(e.type)}">${esc(tagOf(e))}</span><span class="t">${esc(e.title||'Untitled')}</span>
@@ -657,7 +667,7 @@ function entryHTML(id,e){
     <div class="badges">${(e.exams||[]).map(x=>`<span class="badge exam">${esc(x)}</span>`).join('')}${(e.topics||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join('')}</div>
   </header>
 
-  <section class="block" id="sec-files" ${(e.type==='prac'||e.type==='kit'||e.type==='core')&&!pdfs.length?'hidden':''}>
+  <section class="block" id="sec-files" ${(e.type==='prac'||e.type==='kit'||e.type==='core'||e.type==='quiz')&&!pdfs.length?'hidden':''}>
     <div class="block-h"><h3>Files<span class="count">${pdfs.length}</span></h3>
 
     </div>
@@ -671,7 +681,7 @@ function entryHTML(id,e){
 
   ${codeSectionHTML(e,chunks)}
 
-  <section class="block" id="sec-remember">
+  <section class="block" id="sec-remember" ${e.type==='quiz'&&!tk.length?'hidden':''}>
     <div class="block-h"><h3>Remember for the test<span class="count">${tk.length}</span></h3></div>
     ${tk.length?`<ol class="takeaways">${tk.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:`<p class="empty-line">Nothing flagged yet. These lines feed the study guide view.</p>`}
   </section>`;
@@ -717,7 +727,8 @@ function codeSectionHTML(e,chunks){
   if(!ans.length||(!prac.length&&!exp.length)){
     const hide=(e.type==='prac'||e.type==='kit'||e.type==='core')&&!chunks.length;
     return `<section class="block" ${hide?'hidden':''}>
-    <div class="block-h"><h3>Code<span class="count">${chunks.length} chunk${chunks.length===1?'':'s'}</span></h3></div>
+    <div class="block-h"><h3>${e.type==='quiz'?'Questions':'Code'}<span class="count">${chunks.length} ${e.type==='quiz'?'question':'chunk'}${chunks.length===1?'':'s'}</span></h3></div>
+    ${e.type==='quiz'?'<div class="quiz-tools"><button class="btn sm" type="button" onclick="document.querySelectorAll(\'details.ans\').forEach(d=>d.open=true)">Show all answers</button><button class="btn sm" type="button" onclick="document.querySelectorAll(\'details.ans\').forEach(d=>d.open=false)">Hide all answers</button></div>':''}
     ${chunks.length?answersHTML(all):`<p class="empty-line">No code yet. Use Edit to paste chunks or import an .R / .Rmd file.</p>`}
   </section>`;
   }
@@ -785,12 +796,15 @@ function chunkHTML(c,i,opt){
   const lbl=opt.label||c.label||('Chunk '+(i+1));
   const cm=splitComment(c.comment);
   return `<section class="chunk book ${c.key?'key':''}" id="ch-${i}" data-toc="${esc(lbl)}">
-    <div class="chunk-h"><h3>${esc(lbl)}</h3>${c.key?'<span class="star">Exam</span>':''}<button class="btn sm ghost" type="button" data-act="copy" data-i="${i}">Copy code</button></div>
-    ${c.question&&!opt.noQ?(/^Use it when:/.test(c.question)?`<div class="callout q"><div class="callout-t">Use it when</div>${esc(c.question.replace(/^Use it when:\s*/,'').replace(/\n\s*\nSearch words:[\s\S]*$/,''))}</div>`:`<div class="callout q"><div class="callout-t">Question</div>${esc(c.question)}</div>`):''}
+    <div class="chunk-h"><h3>${esc(lbl)}</h3>${c.key?'<span class="star">Exam</span>':''}${c.hide?'':`<button class="btn sm ghost" type="button" data-act="copy" data-i="${i}">Copy code</button>`}</div>
+    ${c.question&&!opt.noQ?(/^Use it when:/.test(c.question)?`<div class="callout q"><div class="callout-t">Use it when</div>${esc(c.question.replace(/^Use it when:\s*/,'').replace(/\n\s*\nSearch words:[\s\S]*$/,''))}</div>`:`<div class="callout q"><div class="callout-t">Question</div>${c.hide?`<div class="prose">${md(c.question)}</div>`:esc(c.question)}</div>`):''}
+    ${c.hide?`<details class="ans"><summary>Show answer</summary><div class="ans-body">`:''}
+    ${(c.hide&&(c.code||'').trim())?`<div class="cell">${cellsHTML(c.code,c.lang||'r')}</div>`:''}
     ${cm.main?`<div class="prose">${cm.main}</div>`:''}
-    ${(c.code||'').trim()?`<div class="cell">${cellsHTML(c.code,c.lang||'r')}</div>`:''}
+    ${(!c.hide&&(c.code||'').trim())?`<div class="cell">${cellsHTML(c.code,c.lang||'r')}</div>`:''}
     ${cm.plots?`<div class="chunk-plots">${cm.plots}</div>`:''}
     ${cm.warn?`<div class="callout warn"><div class="callout-t">Watch out</div><div class="prose">${cm.warn}</div></div>`:''}
+    ${c.hide?`</div></details>`:''}
   </section>`;
 }
 function guideHTML(){
@@ -965,7 +979,10 @@ const CS_SYN_RAW={
   separate:['split','rsplit'], strsplit:['split'], split:['split','rsplit'], unstack:['unstack','pivot_table'],
   fromjson:['json','json_normalize'], 'read_json':['json','load'], jsonlite:['json','load'], 'unnest_longer':['json_normalize','extend','explode'], 'unnest_wider':['json_normalize'],
   unnest:['json_normalize','explode','extend'], flatten:['json_normalize','extend'], nested:['json','json_normalize'], hierarchical:['json','json_normalize'],
-  'str_sub':['str','slice'], substr:['str','slice'], substring:['str','slice'], 'str_extract':['extract'], 'str_remove_all':['replace','strip']
+  'str_sub':['str','slice'], substr:['str','slice'], substring:['str','slice'], 'str_extract':['extract'], 'str_remove_all':['replace','strip'],
+  dnorm:['pdf','normal','norm'], pnorm:['cdf','normal','norm'], qnorm:['ppf','icdf','normal'], dbinom:['pmf','bernoulli','binom'], pbinom:['cdf','binom'], rbinom:['rvs','bernoulli'],
+  dpois:['pmf','poisson'], ppois:['cdf','poisson'], rpois:['rvs','poisson'], qt:['ppf','t'], 't.test':['ttest_ind','ttest_1samp'], ttest:['ttest_ind','ttest_1samp'], 'ks.test':['ks_2samp'],
+  lm:['ols','smf','params'], regression:['ols','smf','params'], coef:['params'], fitted:['predict','fittedvalues'], residuals:['resid'], confint:['conf_int'], arima:['autoreg','lags'], lag:['shift','autoreg']
 };
 const CS_SYN={}; for(const [k,v] of Object.entries(CS_SYN_RAW)) CS_SYN[csNorm(k)]=v;
 // Common plain-English tasks → the chunks that answer them (matched by chunk title), shown first.
@@ -991,6 +1008,10 @@ const CS_INTENTS=[
   [/\bsplit\b.*\b(col(umn)?|text|string|name|label)s?\b|\bseparate\b|\bstrsplit\b|\bpaste\b.*\bcol(umn)?s\b/, ['paste text columns, split them apart','Split the label back apart']],
   [/\bjson\b|\bnested\b|\bhierarch|\bone row per (author|item|person)\b|\bflatten\b|\bunnest/, ['open a JSON file','nested records to one row per item','flatten nested JSON in one line','Build the rows for ONE article']],
   [/\b(year|number|digits?)\b.*\b(from|out of|in)\b.*\b(title|text|string|name)\b|\blast \d+ char|\bsubstring\b|\bstr_sub\b|\bparenthes/, ['pull part of a text column','Pull the year out of the title']],
+  [/\bt.?test\b|\bcompare (the )?means\b|\bp.?value\b|\bhypothesis\b|\bks.?test\b|\bsame distribution\b/, ['t tests and KS test','One-sample t test','Two-sample t test','KS test']],
+  [/\bregress|\blinear model\b|\blm\(|\bols\b|\bcoefficients?\b|\br.?squared\b/, ['linear regression','smf.ols','sm.OLS']],
+  [/\b(probability|quantile|percentile)\b.*\b(normal|poisson|binomial|bernoulli)\b|\b[dpqr](norm|binom|pois)\b/, ['d/p/q/r for any distribution','Normal random variable','Poisson random variable']],
+  [/\bautoreg|\bar\(1\)|\blag(ged)?\b|\btime series\b/, ['AR(1) time-series model','Autoregressive model AR(1)']],
   [/\bstack\b.*\brows\b|\bappend\b.*\b(rows|files|tables)\b|\bbind_?rows\b|\bconcat\b/, ['pd.concat([a, b])','2 · stack the two quiz files']],
   [/\bfor ?loops?\b|\bloop\b|\biterate\b/, ['for loop ·','for loop that'], true],   // the Python lectures have no loops yet: show the R ones
 ];
@@ -1407,7 +1428,7 @@ function quizHTML(){
     const sk=detectSkills(c.question||'');
     body=`<div class="quiz-card">
       <span class="label">Question</span>
-      <div class="quiz-q">${esc((c.question||'').replace(/\n\s*\nSearch words:[\s\S]*$/,''))}</div>
+      <div class="quiz-q">${c.hide?`<div class="prose">${md(c.question||'')}</div>`:esc((c.question||'').replace(/\n\s*\nSearch words:[\s\S]*$/,''))}</div>
       <div class="quiz-bar">
         <button class="btn sm" type="button" data-act="q-hint">${quizShow.hint?'Hide hint':'Hint: what does it need?'}</button>
         <button class="btn sm" type="button" data-act="q-code">${quizShow.code?'Hide code':'Show the code'}</button>
@@ -1631,7 +1652,7 @@ function saveEdit(){
   if(!draft.title){saveMsg='Add a title before saving.';$('#saveMsg').textContent=saveMsg;$('#f-title').focus();return;}
   const body={type:draft.type,num:draft.num,title:draft.title,date:draft.date,exams:draft.exams,topics:draft.topics,
     pdfs:draft.pdfs.map(({name,size,type})=>({name,size,type})),
-    chunks:draft.chunks.filter(c=>c.code.trim()||c.comment.trim()||c.label.trim()||(c.question||'').trim()).map(({id,label,question,code,comment,key})=>({id,label,question:question||'',code,comment,key:!!key})),
+    chunks:draft.chunks.filter(c=>c.code.trim()||c.comment.trim()||c.label.trim()||(c.question||'').trim()).map(({id,label,question,code,comment,key,hide,lang})=>({id,label,question:question||'',code,comment,key:!!key,...(hide?{hide:true}:{}),...(lang?{lang}:{})})),
     notes:draft.notes,takeaways:draft.takeaways,updatedAt:new Date().toISOString()};
   const id=isNew?slug(draft):curId;
   entries={...entries,[id]:body};

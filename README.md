@@ -1,6 +1,6 @@
 # STAT 2102 Study Guide
 
-Your study guide as a regular website: homework, recitation and lecture entries, each with PDFs, R code chunks, your comments, notes and "Remember for the test" points.
+Your study guide for the **Python half** of the course (Py 14 to Py 23) as a regular website: lecture entries with slides, run code and explanations, a **20-question quiz after every lecture** (written like HW 4 to HW 6, answers hidden until you click), the Python homework and recitations, and "Remember for the test" points. The R material from the first half was removed in December 2026; it is still in this repository's history if you ever need it.
 
 ## What's in this folder
 
@@ -55,5 +55,5 @@ If the exam Wi-Fi is slow or blocked: on the repository page click **Code → Do
 - **Python Quiz study page**: every point and exam chunk tagged *Python Quiz* (Py 14–18, Rec 10, HW 4), an R → Python lookup table, and a button for Python-only Self-test questions.
 
 - **Find code for a question**: paste an exam question; it lists the steps it needs and the most similar code on the site.
-- **Check code / error**: paste your R code and it points out common mistakes by line (missing brackets or commas, `replace = TRUE`, `==` vs `=`, `if` on a vector, loops that overwrite or never stop, functions that return nothing, capitalized levels…) with the fix. Or paste an R error / warning (or describe a strange result like "answer is NA") and it explains the cause and the fix. It does not run the code.
-- **Self-test**: random practice questions with the code hidden; mark each one "I got it" or "Need practice" and review the missed ones.
+- **Lecture quizzes**: each Python lecture is followed by "Quiz NN" in the list: 20 questions under section headings, like his homework. Write your answer first, then **Show answer** for the code, its real output and why it works. **Show all answers** opens them all. The quiz questions are also in Self-test.
+- **Self-test**: random practice questions (including every quiz question) with the code hidden; mark each one "I got it" or "Need practice" and review the missed ones.

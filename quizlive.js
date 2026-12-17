@@ -1,6 +1,6 @@
 /* "Type your code" boxes under quiz questions. Runs real Python in the browser (Pyodide) and checks
    1) the format, 2) that it runs, 3) the answer. The checks themselves are in files/practice/quizcheck.py.
-   Quizzes 21 to 23 are in quizcheck_more.py.
+   Quizzes 21 to 24 are in quizcheck_more.py.
    To add another quiz: add its questions to Q below and a grader for each in quizcheck_more.py. */
 (function(){
 'use strict';
@@ -9,7 +9,7 @@ const VERSIONS=['v314.0.8','v314.0.3','v0.27.7'].map(v=>'https://cdn.jsdelivr.ne
 const ML='https://raw.githubusercontent.com/wesm/pydata-book/3rd-edition/datasets/movielens/';
 
 // given  = symbols from the question that already exist, so you don't have to retype them.
-// data   = 'movies' (small), 'ml' (all three MovieLens tables, 24 MB once) or 'json'
+// data   = 'movies' (small), 'ml' (all three MovieLens tables, 24 MB once), 'json' or 'penguins'
 // pk     = extra packages: 'stats' (SciPy), 'models' (SciPy + statsmodels) or 'plot'
 // fields = questions with no code to write: type or pick the answer
 const A=(label,answer,ok,wrong,no)=>({label,answer:[].concat(answer),ok,wrong:wrong||{},no});
@@ -59,6 +59,23 @@ const Q={
 };
 for(const [k,g] of Object.entries({'01':'scipy','02':'scipy','03':'scipy','04':'scipy, H (the Poisson)','05':'scipy','06':'scipy','07':'scipy, X (the Normal from 5)','08':'scipy, x (the 50 speeds)','09':'scipy, tips','10':'scipy, lunch, dinner','11':'scipy, tips','12':'scipy','13':'scipy'})) Q['quiz-23-q'+k]={given:g,pk:'stats'};
 for(const [k,g] of Object.entries({'14':'sm, AutoReg','15':'y, res (the AR(1) fit)','16':'y, sm, smf','17':'tips, smf','18':'m (the model from 17)','19':'mtcars, sm, smf','20':'fit (the mtcars model)'})) Q['quiz-23-q'+k]={given:g,pk:'models'};
+Object.assign(Q,{
+  'quiz-24-q01':{given:'runs'},
+  'quiz-24-q02':{fields:[
+    A('len(fall)',['3'],'3: spring is the same list, so appending to spring changed fall.',{'2':'spring = fall doesn’t copy anything. Both names point to one list.','4':'plan is a copy, so adding to plan doesn’t touch fall.'},'How many different lists are there, and which names point to each one?'),
+    A('len(plan)',['4'],'4: the three courses that were in fall, plus one.',{'3':'plan starts as a copy of fall after STAT2103 was added. Then one more is appended.'},'What was in fall when it was copied?'),
+    A('result',['none'],'None: append changes the list and gives nothing back.',{'4':'append doesn’t return the length.'},'What does .append() give back?')]},
+  'quiz-24-q03':{given:'np'}, 'quiz-24-q04':{given:'m'},
+  'quiz-24-q11':{given:'games'}, 'quiz-24-q12':{given:'lines'}, 'quiz-24-q13':{given:'lines, roster'},
+  'quiz-24-q19':{fields:[
+    {...A('t for x0',['-0.075','−0.075','-.075','-0.0748'],'−0.0791 / 1.057 = −0.075.',{'0.075':'Check the sign. The coefficient is negative.','.075':'Check the sign. The coefficient is negative.','-13.36':'It’s upside down: coefficient divided by standard error.'},'t = coef / std err. Use three decimals.'),exact:true},
+    A('Residual degrees of freedom',['2','2.0'],'2 = 5 observations − 3 coefficients.',{'3':'The intercept is a coefficient too: 5 − 3.','4':'Subtract all three coefficients, not only 1.'},'Observations minus coefficients.'),
+    A('How many are significant at 5%?',['0','none','zero'],'None: every p-value is above 0.05 and every interval contains 0.',{},'Compare each p-value with 0.05.')]}
+});
+for(const n of ['05','06','07','08','09','10']) Q['quiz-24-q'+n]={given:n==='05'?'penguins':'complete (333 penguins)',data:'penguins'};
+Q['quiz-24-q10'].pk='plot';
+for(const [k,g] of Object.entries({'14':'scipy, complete','15':'scipy, a (the Adelie body masses)'})) Q['quiz-24-q'+k]={given:g,pk:'stats',data:'penguins'};
+for(const [k,g] of Object.entries({'16':'patsy, complete, penguins','17':'sm, y, X','18':'smf, complete','20':'smf, complete, fit (the model from 18)'})) Q['quiz-24-q'+k]={given:g,pk:'models',data:'penguins'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const get=k=>{try{return localStorage.getItem('s2102.qz.'+k)||''}catch(e){return ''}};
@@ -138,7 +155,8 @@ async function prepare(id){
   if(q.pk==='models') await step('sm',()=>{ say('Loading statsmodels (once)…'); return py.loadPackage('statsmodels'); });
   if(q.pk==='plot') await step('plot',()=>{ say('Loading the plotting library (once)…'); return py.loadPackage('matplotlib'); });
   if(q.data==='json') await step('json',()=>local(py,'nytimes_metadata_example.json'));
-  if(q.data) if(q.data!=='json') await step('movies',()=>{ say('Loading the movies table…'); return movielens(py,'movies'); });
+  if(q.data==='penguins') await step('penguins',()=>local(py,'practice/penguins.csv'));
+  if(q.data==='movies'||q.data==='ml') await step('movies',()=>{ say('Loading the movies table…'); return movielens(py,'movies'); });
   if(q.data==='ml'){ await step('users',()=>movielens(py,'users')); await step('ratings',()=>movielens(py,'ratings',25)); }
   return py;
 }

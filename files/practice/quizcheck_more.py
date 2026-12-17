@@ -1,4 +1,4 @@
-"""Checks for Quizzes 21, 22 and 23. Uses the machinery in quizcheck.py and registers one grader per question.
+"""Checks for Quizzes 21 to 24. Uses the machinery in quizcheck.py and registers one grader per question.
 Expected answers are computed from the data here, not typed in, so they match what the question gives you."""
 import ast, copy, functools, io, json, re
 import numpy as np
@@ -1096,3 +1096,341 @@ def _(r):
     n = [v for v in shown(r) if isinstance(v, pd.Series) and len(v) and str(v.index[0]) == car]
     return I + [OK(f"The largest positive residual: {car}.") if car in txt and (txt.count("\n") < 25 or n or r.calls("idxmax")) else
                 NO(f"{low} has the most negative residual. Use `idxmax()`." if low in txt else "Which car? `fit.resid` has the car names as its index, and `.idxmax()` gives the label of the largest.")]
+
+
+# ================================================================ Quiz 24 (review of everything)
+@once
+def PENG():
+    return C._read_csv("penguins.csv")
+
+
+@once
+def FULL():
+    return PENG().dropna()
+
+
+def peng_ns():
+    return {"penguins": cp(PENG())}
+
+
+def full_ns():
+    return {"penguins": cp(PENG()), "complete": cp(FULL())}
+
+
+BILL = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm"]
+RUNS = {"Ava": [3, 0, 2], "Bea": [1, 4, 4], "Cal": []}
+GAMES = [
+    {"date": "2026-04-04", "opponent": "Yale", "pitchers": [{"name": "Ava", "ip": 5, "so": 7}, {"name": "Bea", "ip": 2, "so": 1}]},
+    {"date": "2026-04-05", "opponent": "Yale", "pitchers": [{"name": "Ava", "ip": 7, "so": 9}]},
+    {"date": "2026-04-11", "opponent": "Brown", "pitchers": [{"name": "Cal", "ip": 4, "so": 3}, {"name": "Ava", "ip": 3, "so": 4}]},
+    {"date": "2026-04-12", "opponent": "Penn", "pitchers": []}]
+
+
+def LINES():
+    return pd.DataFrame([{"opponent": g["opponent"], **p} for g in GAMES for p in g["pitchers"]])
+
+
+@grader("quiz-24-q01", {"runs": RUNS})
+def _(r):
+    I = [C.need_loop(r, "The question asks for a loop, like `for name, r in runs.items():`.")]
+    want = {"Ava": 5 / 3, "Bea": 3.0}
+    ds = [v for v in r.vars.values() if isinstance(v, dict) and set(v) & set(RUNS) and not any(isinstance(x, list) for x in v.values())]
+    if not ds:
+        return I + [NO("No dictionary of averages yet. Start with `average = {}` and add one key per player inside the loop.")]
+    d = max(ds, key=len)
+    good = all(near(d.get(k), v, .006) for k, v in want.items())
+    I.append(OK("Ava 1.67 and Bea 3.0.") if good else NO("Ava should be 1.67 and Bea 3.0. Divide the sum of the list by its length."))
+    if good and d["Ava"] != 1.67:
+        I.append(NO("Round to two decimals: `round(..., 2)`."))
+    I.append(OK("Cal has no games and gets `None`.") if "Cal" in d and d["Cal"] is None else
+             NO("Cal is missing from the dictionary. She should be there with the value `None`." if "Cal" not in d else "Cal has no games, so her value should be `None` (no quotes)."))
+    return I
+
+
+@grader("quiz-24-q03")
+def _(r):
+    f, I = get_fn(r, "zscore")
+    if f is None:
+        return I
+    x = np.array([2., 4., 6.])
+    v, e, out = call(f, x.copy())
+    z = (x - 4) / x.std()
+    if e:
+        return [NO(f"`zscore(np.array([2., 4., 6.]))` stops with {type(e).__name__}: {str(e)[:80]}")]
+    if v is None:
+        return [NO("It gives back `None`. Use `return`" + (" instead of `print`." if out else "."))]
+    v = np.asarray(v, dtype=float)
+    if v.shape == (3,) and np.allclose(v, z, atol=1e-6):
+        I.append(OK("Right values: \u22121.22, 0, 1.22."))
+    elif v.shape == (3,) and np.allclose(v, [-1, 0, 1]):
+        I.append(NO("That divides by the SD with n \u2212 1. The question wants n, which is NumPy's default `.std()`."))
+    else:
+        I.append(NO("It should give \u22121.22, 0, 1.22. Subtract the mean, then divide by the SD; the parentheses matter."))
+    _, e, _ = call(f, np.array([5., 5.]))
+    has_raise = r.has(ast.Raise)
+    I.append(OK("Raises a `ValueError` when every value is the same.") if isinstance(e, ValueError) and has_raise else
+             NO("`zscore(np.array([5., 5.]))` should raise a `ValueError`. Check whether the SD is 0 and use `raise ValueError(\"...\")`."))
+    if isinstance(e, ValueError) and has_raise and not str(e):
+        I.append(NO("Add a helpful message inside `ValueError(\"...\")`."))
+    used = any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "zscore" for n in ast.walk(r.tree))
+    return I + [OK("Used on the array.") if used else NO("Now use it: `zscore(np.array([2., 4., 6.]))`.")]
+
+
+def MAT():
+    return np.random.default_rng(2102).normal(loc=2, scale=3, size=(10, 4))
+
+
+@grader("quiz-24-q04", lambda: {"m": MAT()})
+def _(r):
+    m = MAT()
+    big, cols = m[m[:, 0] > 2, :], m[:, m[0, :] > 2]
+    A = [v for v in shown(r) if isinstance(v, np.ndarray)]
+    same = lambda t: any(v.shape == t.shape and np.allclose(v, t) for v in A)
+    if not same(big):
+        return [NO("You kept columns. The question asks for rows, so the mask goes before the comma: `m[m[:, 0] > 2, :]`." if same(cols) else
+                   "No matrix yet with the rows where the first column is above 2. Build the mask from `m[:, 0]`.")]
+    I = [OK("The right 6 rows.")]
+    I.append(OK("Shape (6, 4).") if any(isinstance(v, tuple) and v == (6, 4) for v in shown(r)) or "(6, 4)" in r.out else NO("Show its shape with `.shape`."))
+    I.append(OK("The mean of each column.") if any(np.allclose(v, big.mean(axis=0), atol=.006) for v in A if v.shape == (4,)) else
+             NO("Those are the means of the rows. For one mean per column use `axis=0`." if any(v.shape == (6,) and np.allclose(v, big.mean(axis=1), atol=.006) for v in A) else
+                "The column means are missing: `.mean(axis=0)`."))
+    return I
+
+
+@grader("quiz-24-q05", peng_ns)
+def _(r):
+    I = [OK("11 penguins have a missing value.") if shows(r, 11) else
+         NO("19 is the number of missing values. Some penguins have several, so count rows: `.any(axis=1)`." if shows(r, 19) else "How many rows have a missing value? `.isna()`, then `.any(axis=1)`, then `.sum()`.")]
+    c = r.vars.get("complete")
+    if not isinstance(c, pd.DataFrame):
+        return I + [NO("Save the penguins with no missing values as `complete`.")]
+    I.append(OK("`complete` has the right penguins.") if len(c) == 333 and c.isna().sum().sum() == 0 else NO(f"`complete` has {len(c)} rows; it should have 333. `.dropna()` drops every row with a missing value."))
+    return I + [OK("333 are left.") if shows(r, 333) else NO("Show how many are left, with `len(complete)`.")]
+
+
+@grader("quiz-24-q06", full_ns)
+def _(r):
+    c, s = r.ns.get("complete"), FULL()
+    ratio = s.bill_length_mm / s.bill_depth_mm
+    if not isinstance(c, pd.DataFrame) or "bill_ratio" not in c.columns:
+        return [NO("`complete` has no column `bill_ratio` yet. Make it with `complete[\"bill_ratio\"] = ...`.")]
+    if len(c) != len(ratio) or not np.allclose(c.bill_ratio, ratio):
+        return [NO("It's upside down: length divided by depth." if len(c) == len(ratio) and np.allclose(c.bill_ratio, 1 / ratio) else "`bill_ratio` isn't bill length divided by bill depth.")]
+    I = [OK("`bill_ratio` is right.")]
+    g = ratio.groupby(s.species).mean()
+    I.append(OK("Gentoo has the highest average ratio.") if has_table(r, table_of(g), ["species"]) or any(isinstance(v, str) and v == "Gentoo" for v in shown(r)) else
+             NO("Now the average for each species: `groupby(\"species\")`, then the mean of `bill_ratio`."))
+    return I
+
+
+@grader("quiz-24-q07", full_ns)
+def _(r):
+    s = FULL()
+    n = s.loc[s.body_mass_g.idxmax()]
+    txt = r.out
+    I = [OK("6,300 grams.") if shows(r, 6300) or re.search(r"\b6300\b", txt) else NO("The largest body mass is missing. Find its row with `complete.body_mass_g.idxmax()`.")]
+    ok = any(isinstance(v, (pd.Series, pd.DataFrame)) and len(v) <= 12 and "Gentoo" in str(v) and "Biscoe" in str(v) for v in shown(r)) or ("Gentoo" in txt and "Biscoe" in txt and len(txt) < 900)
+    if ok and I[0][0]:
+        return I + [OK("A Gentoo from Biscoe.")]
+    return I + [NO("Show the species and island of that one penguin. `.idxmax()` gives a row label, so use it inside `.loc[...]`, not `.iloc[...]`.")]
+
+
+@grader("quiz-24-q08", full_ns)
+def _(r):
+    s = FULL()
+    t = s.pivot_table(index="species", columns="sex", values="body_mass_g", aggfunc="mean")
+    if not has_table(r, table_of(t), ["species"], .051):
+        return [NO("No table yet of the mean body mass by species and sex. Use `pivot_table` with `index=`, `columns=`, `values=` and `aggfunc=`.")]
+    I = [OK("The means are right.")]
+    if not any({"Male", "Female"} <= set(map(str, d.columns)) for d in frames(r)):
+        I.append(NO("Put `sex` in the columns: `columns=\"sex\"`, or `.unstack()` after a `groupby`."))
+    gap = t["Male"] - t["Female"]
+    hit = any(near(abs(x), gap["Gentoo"], .06) for x in scalars(r)) or any(isinstance(v, str) and v == "Gentoo" for v in shown(r))
+    I.append(OK("The difference is largest for Gentoo (805 grams).") if hit else NO("Now compute the difference between the two columns. For which species is it largest?"))
+    return I
+
+
+@grader("quiz-24-q09", full_ns)
+def _(r):
+    s = FULL()
+    d = r.vars.get("long")
+    if not isinstance(d, pd.DataFrame):
+        return [NO("Save the long version as `long`, made with `complete.melt(...)`.")]
+    I = []
+    if len(d) != 999:
+        return [NO(f"`long` has {len(d):,} rows; it should have 999 (3 measures for each of 333 penguins). " + ("Choose the three columns with `value_vars=`." if len(d) > 999 else "All three measures should be in it."))]
+    I.append(OK("999 rows."))
+    if not {"species", "measure", "mm"} <= set(d.columns):
+        return I + [NO("The columns should be called `species`, `measure` and `mm`. Use `var_name=` and `value_name=`.")]
+    if set(d.measure) != set(BILL):
+        return I + [NO("`measure` should hold the three names of the measurements.")]
+    e = s.melt(id_vars="species", value_vars=BILL, var_name="measure", value_name="mm").groupby(["species", "measure"]).mm.mean()
+    if not np.allclose(d.groupby(["species", "measure"]).mm.mean(), e):
+        return I + [NO("The values in `mm` don't match the original columns.")]
+    I.append(OK("The right columns and values."))
+    I.append(OK("The number of rows is shown.") if shows(r, 999) or "999" in r.out else NO("Show how many rows it has, with `len(long)`."))
+    return I + [OK("The mean of each measure for each species.") if has_table(r, table_of(e), ["species", "measure"], .051) else NO("Now the means: group `long` by both `species` and `measure`.")]
+
+
+C.PLOT["quiz-24-q10"] = plot_hook
+
+
+@grader("quiz-24-q10", full_ns)
+def _(r):
+    import matplotlib.pyplot as plt
+    axes = [a for i in plt.get_fignums() for a in plt.figure(i).axes]
+    if not axes:
+        return [NO("No plot was drawn. Try `complete.plot.scatter(x=..., y=...)`.")]
+    s = FULL()
+    pts = [np.asarray(c.get_offsets()) for a in axes for c in a.collections if hasattr(c, "get_offsets") and len(c.get_offsets())]
+    pts += [np.column_stack(l.get_data()) for a in axes for l in a.lines if l.get_linestyle() in ("None", "", " ")]
+    if not pts:
+        return [NO("That isn't a scatterplot. Use `.plot.scatter(...)`.")]
+    p = np.vstack(pts)
+    key = lambda q: q[np.lexsort((q[:, 1], q[:, 0]))]
+    want = s[["flipper_length_mm", "body_mass_g"]].to_numpy()
+    if p.shape == want.shape and np.allclose(key(p), key(want)):
+        return [OK("Flipper length on x, body mass on y, one point per penguin."), TIP("Now say in one sentence what it suggests, then compare with Show answer.")]
+    if p.shape == want.shape and np.allclose(key(p[:, ::-1]), key(want)):
+        return [NO("The axes are swapped. \"Body mass against flipper length\" puts body mass on y.")]
+    return [NO("It should have one point for each of the 333 penguins in `complete`, with `flipper_length_mm` on x and `body_mass_g` on y.")]
+
+
+@grader("quiz-24-q11", lambda: {"games": GAMES})
+def _(r):
+    d = r.vars.get("lines")
+    if not isinstance(d, pd.DataFrame):
+        return [NO("Save the result as a dataframe called `lines`: `pd.DataFrame(rows)`.")]
+    need = ["opponent", "name", "ip", "so"]
+    if not set(need) <= set(d.columns):
+        return [NO("`lines` needs the columns `opponent`, `name`, `ip` and `so`. Missing: " + ", ".join(f"`{c}`" for c in need if c not in d.columns) + ".")]
+    w = LINES()[need]
+    k = lambda x: sorted(map(tuple, x[need].astype(str).to_numpy().tolist()))
+    if len(d) != 5 or k(d) != k(w):
+        return [NO(f"`lines` has {len(d)} rows. " + ("It should have 5: one for each pitcher in each game, so you need a loop inside a loop." if len(d) != 5 else "The number of rows is right but the values aren't. Did you make a new dict for every pitcher?"))]
+    I = [OK("One row per pitcher per game."), OK("5 rows.") if shows(r, 5) or re.search(r"\b5\b", r.out) else NO("Show how many rows it has, with `len(lines)`.")]
+    return I + [OK("The Penn game is missing.") if re.search(r"\bPenn\b", r.out) else NO("Also show which game is missing. Compare the opponents in `games` with the ones in `lines`.")]
+
+
+@grader("quiz-24-q12", lambda: {"lines": LINES()})
+def _(r):
+    d = LINES()
+    t = d.groupby("name")[["ip", "so"]].sum()
+    good = 7 * t.so / t.ip
+    # `lines` itself has several rows per pitcher, so leave tables with repeated names out
+    r.seen = [v for v in r.seen if not (isinstance(v, pd.DataFrame) and "name" in v.columns and v["name"].duplicated().any())]
+    r.vars = {k: v for k, v in r.vars.items() if not (isinstance(v, pd.DataFrame) and "name" in v.columns and v["name"].duplicated().any())}
+    if has_table(r, table_of(good), ["name"], .0051) or has_table(r, table_of(good.round(1)), ["name"], 1e-9):
+        return [OK("Ava 9.33, Bea 3.50, Cal 5.25.")]
+    if has_table(r, table_of((7 * d["so"] / d["ip"]).groupby(d["name"]).mean()), ["name"], .0051):
+        return [NO("That's the average of each game's rate. Add up the innings and strikeouts first, then divide once.")]
+    if has_table(r, table_of(t.so / t.ip), ["name"], .0051):
+        return [NO("That's strikeouts per inning. Multiply by 7.")]
+    if has_table(r, table_of(7 * t.ip / t.so), ["name"], .0051):
+        return [NO("It's upside down: strikeouts divided by innings.")]
+    return [NO("It should give one number per pitcher. Group by `name`, sum `ip` and `so`, then compute 7 \u00d7 so / ip.")]
+
+
+def ROSTER():
+    return pd.DataFrame({"name": ["Ava", "Bea", "Dee"], "year": [2027, 2028, 2029]})
+
+
+@grader("quiz-24-q13", lambda: {"lines": LINES(), "roster": ROSTER()})
+def _(r):
+    F = [d for d in frames(r) if "year" in d.columns and {"name", "so"} <= set(d.columns)]
+    left = [d for d in F if len(d) == 5 and d.year.isna().sum() == 1]
+    if not left:
+        n = sorted({len(d) for d in F})
+        return [NO("That join lost a row of `lines`. Keep them all with `how=\"left\"`." if 4 in n else
+                   "That join added a row for Dee, who never pitched. Use `how=\"left\"`, with `lines` on the left." if 6 in n else
+                   "No joined table yet. Use `lines.merge(roster, on=\"name\", how=...)`.")]
+    I = [OK("All 5 rows of `lines` are kept.")]
+    I.append(OK("Cal is missing from the roster.") if re.search(r"\bCal\b", r.out) else NO("Who has no year? Show the name, for example the rows where `year` is missing."))
+    return I + [OK("An inner join has 4 rows.") if shows(r, 4) else NO("How many rows does an inner join have? Show its `len()`.")]
+
+
+def AC():
+    s = FULL()
+    return s.loc[s.species == "Adelie", "body_mass_g"], s.loc[s.species == "Chinstrap", "body_mass_g"]
+
+
+@grader("quiz-24-q14", lambda: dict(stats_ns(), **full_ns()))
+def _(r):
+    import scipy.stats as st
+    a, c = AC()
+    w, p, k = st.ttest_ind(a, c, equal_var=False), st.ttest_ind(a, c), st.ks_2samp(a, c)
+    got = scalars(r)
+    I = [OK(f"Welch's t test, p = {w.pvalue:.2f}.") if any(near(x, w.pvalue, .0011) for x in got) else
+         NO("That's the pooled test. Add `equal_var=False`." if any(near(x, p.pvalue, .0011) for x in got) else "The t test is missing. Split `body_mass_g` by species, then `scipy.stats.ttest_ind(..., equal_var=False)`.")]
+    I.append(OK(f"KS test, p = {k.pvalue:.2f}.") if any(near(x, k.pvalue, .0051) for x in got) else NO("The test of the whole distributions is missing: `scipy.stats.ks_2samp`."))
+    return I + ([TIP("Now say what you conclude, without claiming the two are the same.")] if all(i[0] for i in I) else [])
+
+
+@grader("quiz-24-q15", lambda: dict(stats_ns(), a=AC()[0].copy()))
+def _(r):
+    import scipy.stats as st
+    a = AC()[0]
+    m, s = a.mean(), a.std()
+    return want_nums(r, [(float(st.norm.sf(4500, m, s)), "Proportion in the model", .0004, {float(st.norm.cdf(4500, m, s)): "That's the proportion below 4,500. Subtract it from 1.", float(st.norm.sf(4500, m, a.std(ddof=0))): "That SD divides by n. Use n \u2212 1, pandas' default."}),
+                         (float((a > 4500).mean()), "Proportion in the data", .0004, {float((a > 4500).sum()): "That's a count. Use `.mean()` to get a proportion."})])
+
+
+def pats_ns():
+    import patsy
+    return dict(sm_ns(), patsy=patsy, **full_ns())
+
+
+FORM = "body_mass_g ~ flipper_length_mm + standardize(bill_length_mm)"
+
+
+@grader("quiz-24-q16", pats_ns)
+def _(r):
+    I = uses(r, r"dmatrices\(", "Build the matrices with `patsy.dmatrices(formula, data)`.")
+    if I:
+        return I
+    sh = [tuple(v) for v in shown(r) if isinstance(v, tuple) and len(v) == 2 and all(isnum(x) for x in v)]
+    has = lambda t: t in sh or str(t) in r.out
+    I = [OK("(333, 3) for `complete`.") if has((333, 3)) else NO("Without `standardize()` in the formula you get (342, 3) from `penguins`. Use the standardized bill length, and `complete`." if has((342, 3)) else "The shape of `X` should be (333, 3): show `X.shape`.")]
+    I.append(OK("The names of the three columns.") if "Intercept" in r.out and "standardize(bill_length_mm)" in r.out else NO("Show the column names: `X.design_info.column_names`."))
+    return I + [OK("(0, 3) for `penguins`: every row was dropped.") if has((0, 3)) else NO("Now the same with the original `penguins`, and show the shape.")]
+
+
+@once
+def PFIT():
+    sm_ns()
+    import statsmodels.formula.api as smf
+    return smf.ols(FORM, data=FULL()).fit(), smf.ols("body_mass_g ~ flipper_length_mm + bill_length_mm", data=FULL()).fit()
+
+
+def yx_ns():
+    import patsy
+    y, X = patsy.dmatrices(FORM, FULL())
+    return dict(pats_ns(), y=y, X=X)
+
+
+def coef_specs(p):
+    return [(float(p.iloc[0]), "Intercept", .51, {}), (float(p.iloc[1]), "flipper_length_mm", .051, {}), (float(p.iloc[2]), "Standardized bill length", .051, {float(PFIT()[1].params.iloc[2]): "That's the coefficient for the raw bill length. Standardize it in the formula."})]
+
+
+@grader("quiz-24-q17", yx_ns)
+def _(r):
+    f = PFIT()[0]
+    return uses(r, r"OLS\(", "Fit the matrices with `sm.OLS(y, X)` (capital letters).") + want_nums(r, coef_specs(f.params) + [(float(f.rsquared), "R-squared", .0011, {float(f.rsquared_adj): "That's the adjusted R-squared. Use `.rsquared`."})])
+
+
+@grader("quiz-24-q18", pats_ns)
+def _(r):
+    f = PFIT()[0]
+    v = float(f.predict(pd.DataFrame({"flipper_length_mm": [200], "bill_length_mm": [45]})).iloc[0])
+    z = float(f.params.iloc[0] + 200 * f.params.iloc[1] + 45 * f.params.iloc[2])
+    return uses(r, r"\bols\(", "Fit it with `smf.ols(formula, data=complete)`.") + want_nums(r, coef_specs(f.params) + [(v, "Predicted body mass", .51, {z: "You multiplied the coefficient by the raw 45, but that coefficient is for the standardized bill length. Let `.predict()` do it."})])
+
+
+@grader("quiz-24-q20", lambda: dict(pats_ns(), fit=PFIT()[0]))
+def _(r):
+    s, w = PFIT()
+    got = scalars(r)
+    f = lambda v, t: any(near(x, v, t) for x in got)
+    I = want_nums(r, [(float(w.params.iloc[2]), "Coefficient, raw bill length", .0051, {}), (float(s.params.iloc[2]), "Coefficient, standardized", .0051, {}), (float(s.rsquared), "R-squared, the same in both", .0006, {})])
+    I.insert(2, OK("t statistic, the same in both: 0.95.") if f(float(s.tvalues.iloc[2]), .0051) else NO("The t statistics are missing: `.tvalues`."))
+    return I + ([TIP("Now say why only the coefficient changes.")] if all(i[0] for i in I) else [])

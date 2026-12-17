@@ -228,6 +228,8 @@ def explain(e, code, ns):
         return "The `validate=` you chose isn't true for these tables. Many ratings point to one movie, so which side is the \"many\"?"
     if t == "ValueError" and "duplicate entries" in m:
         return "`pivot` found two values for the same box. `pivot_table` can combine them with `aggfunc`."
+    if t == "ValueError" and "zero-size array" in m:
+        return "The regression got 0 rows. `standardize()` in a formula drops every row when the column has a missing value: use data without missing values."
     if t == "PatsyError":
         return "The formula can't find one of those names. Check the spelling and that you passed `data=`."
     if t == "KeyError":
@@ -841,7 +843,7 @@ def check(qid, code, grade=True):
     if tree is None:
         return res
     if not q.startswith("q") or len(q) > 3:
-        import quizcheck_more      # Quizzes 21 to 23; adds its graders to the tables below
+        import quizcheck_more      # Quizzes 21 to 24; adds its graders to the tables below
     if PLOT.get(q):
         PLOT[q]("start")
     r = Run(code, tree, GIVEN.get(q), allow=ALLOW.get(q, ()))

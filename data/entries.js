@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-16T23:55:00Z";
+window.ENTRIES_SAVED = "2026-12-17T17:30:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -3196,6 +3196,103 @@ window.ENTRIES = {
     "code": "# (a)\nsm.OLS(tips.tip, tips[['total_bill', 'size']]).fit().params.index.tolist()\n#> ['total_bill', 'size']\n# (b)\nscipy.stats.ttest_ind(a, b).df\n#> np.float64(242.0)\n# (c)\nscipy.stats.poisson.mean(mu = 4) == scipy.stats.poisson.var(mu = 4)\n#> np.True_\n# (d)\nscipy.stats.Normal(mu = 0, sigma = 1).sample(size = 3)\n#> TypeError: UnivariateDistribution.sample() got an unexpected keyword argument 'size'",
     "comment": "- **(a)** Only `['total_bill', 'size']`: `sm.OLS` with your own columns has **no intercept**. Add `sm.add_constant(...)` or use `smf.ols`.\n- **(b)** 242 = 93 + 151 − 2: the default `ttest_ind` is the pooled test. Welch would give a non-whole df (192.3).\n- **(c)** `True`: for a Poisson, mean = variance = μ.\n- **(d)** Error: the **new** `Normal` uses `shape=`, not `size=` (that's `.rvs` in the old style).",
     "key": false,
+    "lang": "python"
+   }
+  ]
+ },
+ "py-24": {
+  "type": "py",
+  "num": "24",
+  "title": "Review: linear models with patsy and statsmodels, plus a map of what to review for the final",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [
+   "review",
+   "final exam",
+   "patsy",
+   "dmatrices",
+   "standardize",
+   "statsmodels",
+   "sm.OLS",
+   "smf.ols",
+   "formula",
+   "lm",
+   "summary",
+   "params",
+   "predict",
+   "resid",
+   "std err",
+   "t statistic",
+   "p-value",
+   "confidence interval",
+   "R-squared",
+   "missing values",
+   "Uris 326"
+  ],
+  "pdfs": [
+   {
+    "name": "Lecture24 slides - Review.html",
+    "size": 3470477,
+    "type": "text/html"
+   }
+  ],
+  "notes": "Professor Goodrich's slides **Lecture24.html** (\"UN2102: Review\").\n\n**There is no new code in this lecture.** Slides 3 to 6 repeat the last four slides of Lecture 23: patsy, `sm.OLS`, the summary table and `smf.ols`, with the same five rows of data. Py 23 explains them in full. The cards here are the short version, plus one problem that the slides don't mention.\n\n**Final exam (slide 2):** Monday, December 21, 8:30 AM, in **Uris 326**, not Chandler. Make sure you can plug in at the tables without blocking other people: [photos of the Uris classrooms](https://registrar.columbia.edu/content/uris-classroom-information-and-photos). Recitation is happening this week.\n\n**How to use this page:** do **Quiz 24** first. It covers everything from Py 14 to Py 24 on new data. Then go back only to the lectures you missed:\n\n| If you missed | Review | What it tests |\n|---|---|---|\n| 1, 2, 3 | Py 15, Py 16, Py 20 | dictionaries, copies, loops, functions, `raise` |\n| 4 | Py 16 | NumPy masks, `axis=` |\n| 5, 6, 7 | Py 18 | missing values, new columns, `.loc` with `.idxmax()` |\n| 8, 9 | Py 21 | `pivot_table`, `melt` |\n| 10 | Py 19 | scatterplots |\n| 11 | Py 22 | nested lists and dicts to one row each |\n| 12, 13 | Py 21, Rec 12 | `groupby`, `merge` |\n| 14, 15 | Py 23 | tests, the normal distribution |\n| 16 to 20 | Py 24, Py 23 | patsy, `sm.OLS`, `smf.ols`, reading the summary |",
+  "takeaways": [
+   "Final exam: Monday Dec 21, 8:30 AM, Uris 326 (not Chandler). Check that you can reach an outlet.",
+   "y, X = patsy.dmatrices('y ~ x0 + standardize(x1)', data): one formula string, then the DataFrame. Returns two things and adds the Intercept column.",
+   "sm.OLS(y, X).fit(): outcome first, then the matrix. Results are on the fitted object, not on the model.",
+   "smf.ols('y ~ x0 + x1', data=data).fit() is R's lm(): intercept included, results have names.",
+   "Summary table: t = coef / std err; Df Residuals = observations − coefficients, counting the intercept; significant at 5% ⇔ p < 0.05 ⇔ the 95% interval leaves out 0.",
+   ".predict() = fitted values, .predict(new_df) = new rows with the raw values, .resid = y − fitted.",
+   "standardize() in a formula with missing values drops every row. Use .dropna() first and check X.shape."
+  ],
+  "updatedAt": "2026-12-17T17:30:00Z",
+  "chunks": [
+   {
+    "id": "py-24-patsy",
+    "label": "Patsy: from an R-style formula to the matrices y and X",
+    "question": "",
+    "code": "import patsy\nimport pandas as pd\n\ndata = pd.DataFrame({'x0': [1, 2, 3, 4, 5],\n                     'x1': [0.01, -0.01, 0.25, -4.1, 0.],\n                     'y': [-1.5, 0., 3.6, 1.3, -2.]})\ny, X = patsy.dmatrices('y ~ x0 + standardize(x1)', data) # like R\nX.shape\n#> (5, 3)\nX.design_info.column_names\n#> ['Intercept', 'x0', 'standardize(x1)']",
+    "comment": "**Slide 3.** A regression needs two things: the outcome **y** (5 numbers) and the design matrix **X** (one row per observation, one column per coefficient). `dmatrices` builds both from a formula.\n\n- Left of `~` is the outcome, right of it are the predictors, as in R's `lm()`.\n- The column names are in quotes inside **one** string. The DataFrame comes second.\n- X has **3** columns for 2 predictors, because patsy adds the `Intercept` column of 1s.\n- `standardize(x1)` is (x1 − mean) / SD, with the SD dividing by n.\n- It returns two things, so write `y, X =`.\n\nThe last two lines aren't on the slide. They're how you check what you built.\n\n*More detail: Py 23 → Patsy.*",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-24-ols",
+    "label": "Statsmodels: sm.OLS(y, X), then .fit()",
+    "question": "",
+    "code": "import statsmodels.api as sm\nmodel = sm.OLS(y, X)\nresults = model.fit()\nresults.params\n#> array([ 0.51731691, -0.07910564, -0.44274721])",
+    "comment": "**Slide 4.** Two steps:\n\n1. `sm.OLS(y, X)` describes the model. The outcome comes **first**. Nothing is estimated yet.\n2. `.fit()` estimates it. Everything you want (`.params`, `.summary()`) is on `results`, not on `model`.\n\nThe three numbers have no names. They follow the columns of X: intercept 0.517, x0 −0.079, standardized x1 −0.443.\n\n**⚠** `sm.OLS` has an intercept here only because patsy made that column. With your own columns, add it with `sm.add_constant(X)`.\n\n*More detail: Py 23 → Statsmodels; Two regression traps.*",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-24-summary",
+    "label": "Summaries of OLS: check every column of the table yourself",
+    "question": "",
+    "code": "results.params / results.bse             # t = coef / std err\n#> array([ 0.14919654, -0.07482676, -0.29613541])\nresults.pvalues                          # P>|t|\n#> array([0.89508435, 0.9471634 , 0.79504586])\nresults.conf_int()                       # [0.025  0.975]\n#> array([[-14.40149453,  15.43612836],\n#>        [ -4.62780039,   4.46958911],\n#>        [ -6.87557302,   5.9900786 ]])\nresults.rsquared, results.df_resid\n#> (np.float64(0.042426616741264134), np.float64(2.0))",
+    "comment": "**Slide 5** shows `results.summary()`. These lines give the same numbers one piece at a time (the full table is in Py 23).\n\n| In the table | What it is | Here |\n|---|---|---|\n| `coef` | the estimate | x0: −0.0791 |\n| `std err` | how uncertain the estimate is | 1.057 |\n| `t` | coef / std err | −0.0791 / 1.057 = −0.075 |\n| `P>\\|t\\|` | p-value for \"the true coefficient is 0\" | 0.947 |\n| `[0.025  0.975]` | 95% confidence interval | −4.628 to 4.470 |\n| `R-squared` | share of the variation in y that the model accounts for | 0.042 |\n| `Df Residuals` | observations − coefficients | 5 − 3 = 2 |\n\n**What it says:** nothing is significant. Every p-value is above 0.05, and every interval contains 0. With 5 observations and 3 coefficients that's no surprise, and the adjusted R² is even negative (−0.915).\n\n`nan` for Omnibus only means that test needs at least 8 observations.",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-24-smf",
+    "label": "The more R-like way: smf.ols(formula, data=data).fit()",
+    "question": "",
+    "code": "import statsmodels.formula.api as smf\nresults = smf.ols('y ~ x0 + standardize(x1)', data=data).fit()\nresults.params\n#> Intercept          0.517317\n#> x0                -0.079106\n#> standardize(x1)   -0.442747\n#> dtype: float64\nresults.predict()\n#> array([ 0.23114948,  0.15735312,  0.00922688,  1.08488895, -0.08261843])\nresults.resid\n#> 0   -1.731149\n#> 1   -0.157353\n#> 2    3.590773\n#> 3    0.215111\n#> 4   -1.917382\n#> dtype: float64\nnp.allclose(data.y - results.predict(), results.resid)   # y - fitted\n#> True",
+    "comment": "**Slide 6.** The formula and the DataFrame go straight into `smf.ols`, so you don't need patsy or X. Same estimates as `sm.OLS`, now with names.\n\n| | `sm.OLS(y, X)` | `smf.ols(formula, data=)` |\n|---|---|---|\n| import | `statsmodels.api as sm` | `statsmodels.formula.api as smf` |\n| name | capital `OLS` | lowercase `ols` |\n| you give it | two matrices | a formula and a DataFrame |\n| intercept | only if X has one | added for you |\n| `.params` | array without names (from patsy matrices) | Series with names |\n\n- `.predict()` with nothing inside gives the fitted values.\n- `.resid` is y − fitted, one per row (the only output shown on the slide).\n\n**Which to use:** `smf.ols`, unless the question asks for the matrices.\n\n*More detail: Py 23 → The more R-like way.*",
+    "key": true,
+    "lang": "python"
+   },
+   {
+    "id": "py-24-nan",
+    "label": "Watch out: standardize() in a formula with missing values",
+    "question": "",
+    "code": "import numpy as np\nd = pd.DataFrame({'y': [1., 2., 3., 5.], 'x': [1., 2., np.nan, 5.]})\npatsy.dmatrices('y ~ x', d)[1].shape                 # drops the 1 bad row\n#> (3, 2)\npatsy.dmatrices('y ~ standardize(x)', d)[1].shape    # drops ALL the rows\n#> (0, 2)\nsmf.ols('y ~ standardize(x)', data=d).fit()\n#> ValueError: zero-size array to reduction operation maximum which has no identity\nsmf.ols('y ~ standardize(x)', data=d.dropna()).fit().params.round(3)\n#> Intercept         2.667\n#> standardize(x)    1.700\n#> dtype: float64",
+    "comment": "**Not on the slides.** I found it while testing Quiz 24 on real data.\n\nHis example has no missing values. If yours does, a plain formula drops only the incomplete rows. With `standardize(x)`, the mean of `x` is `NaN`, so every standardized value is `NaN` and patsy drops **every** row. `dmatrices` gives no error, only 0 rows. `smf.ols` fails with a message about a \"zero-size array\" that never mentions missing values.\n\n**Fix:** `.dropna()` on the columns you use before the formula. Check `X.shape` after `dmatrices`.",
+    "key": true,
     "lang": "python"
    }
   ]
@@ -7258,6 +7355,222 @@ window.ENTRIES = {
     "question": "Using the `mtcars` model, predict the mpg of a car weighing 3,000 lb (`wt = 3`) with 150 horsepower. Which car has the largest positive residual?",
     "code": "fit = smf.ols(\"mpg ~ wt + hp\", data=mtcars).fit()\nfit.predict(pd.DataFrame({\"wt\": [3], \"hp\": [150]}))\n#> 0    20.827836\n#> dtype: float64\nfit.resid.idxmax(), fit.resid.max().round(2)\n#> ('Toyota Corolla', np.float64(5.85))",
     "comment": "`.predict(new_df)` needs the formula's column names. `.resid` = observed − fitted, indexed by car name, so `.idxmax()` names the car that beats its prediction the most (the Toyota Corolla, by 5.8 mpg). R: `predict(fit, newdata)`, `resid(fit)`. *Py 23 → More R-like way.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   }
+  ]
+ },
+ "quiz-24": {
+  "type": "quiz",
+  "num": "24",
+  "title": "Review quiz for the final: everything from Py 14 to Py 24, mixed",
+  "date": "",
+  "exams": [
+   "Final"
+  ],
+  "topics": [],
+  "pdfs": [],
+  "notes": "**20 questions on the whole Python half, written the way his homework is (HW 4 – HW 6).** Lecture 24 has no new code, so this quiz is a review for the final instead of a quiz on one lecture. Try it without looking anything up, then use the table in **Py 24** to see which lecture to review for each question you missed.\n\nType your answer in the box under a question and press **Check**, or write it in a `{python}` chunk. **Show answer** has the code, the real output (every answer was run) and why it works.\n\n**Sections:** Basic Python and NumPy (8 points) · Penguins (12 points) · Nested Data (6 points) · Distributions and Tests (4 points) · Linear Models (10 points)\n\nFirst, execute this\n\n```{python}\nimport numpy as np\nimport pandas as pd\nimport seaborn as sns\nimport patsy\nimport scipy.stats\nimport statsmodels.api as sm\nimport statsmodels.formula.api as smf\npenguins = sns.load_dataset(\"penguins\")\n```\n\nwhich gives you the Palmer penguins data from Lecture 19. In the boxes on this page the packages and data are already loaded.",
+  "takeaways": [],
+  "updatedAt": "2026-12-17T17:30:00Z",
+  "chunks": [
+   {
+    "id": "quiz-24-q01",
+    "label": "1 · Average per Player  (Basic Python and NumPy)",
+    "question": "Execute\n\n```python\nruns = {\"Ava\": [3, 0, 2], \"Bea\": [1, 4, 4], \"Cal\": []}\n```\n\nwhich has the runs each player scored in each of her games. Use a loop to create a dictionary `average` whose keys are the players and whose values are the mean runs per game, rounded to two decimals. A player with no games should get `None`.",
+    "code": "runs = {\"Ava\": [3, 0, 2], \"Bea\": [1, 4, 4], \"Cal\": []}\naverage = {}\nfor name, r in runs.items():\n    if r:\n        average[name] = round(sum(r) / len(r), 2)\n    else:\n        average[name] = None\naverage\n#> {'Ava': 1.67, 'Bea': 3.0, 'Cal': None}",
+    "comment": "`.items()` gives the key and the value together. `if r:` is False for an empty list, and without that check Cal gives `ZeroDivisionError`. Assigning to `average[name]` adds a key. *Py 15 → Dictionaries; Py 20 → if / else.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q02",
+    "label": "2 · Same List or a Copy?  (Basic Python and NumPy)",
+    "question": "Without running it, what are `len(fall)`, `len(plan)` and `result` at the end?\n\n```python\nfall = [\"STAT2102\", \"ECON3412\"]\nspring = fall\nspring.append(\"STAT2103\")\nplan = fall.copy()\nresult = plan.append(\"MUSI1123\")\n```",
+    "code": "fall = [\"STAT2102\", \"ECON3412\"]\nspring = fall\nspring.append(\"STAT2103\")\nplan = fall.copy()\nresult = plan.append(\"MUSI1123\")\nlen(fall), len(plan), result\n#> (3, 4, None)",
+    "comment": "`spring = fall` is a second name for the **same** list, so appending to `spring` changes `fall` (3 courses). `.copy()` makes a new list, so `plan` grows to 4 and `fall` stays at 3. `.append()` changes the list in place and returns `None`, which is why `x = x.append(...)` loses your list. *Py 16 → copies.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q03",
+    "label": "3 · A z-Score Function  (Basic Python and NumPy)",
+    "question": "Write a function `zscore(x)` that returns (x − mean) / SD for a NumPy array, where the SD divides by n. It should raise a `ValueError` with a helpful message when every value is the same. Use it on `np.array([2., 4., 6.])`.",
+    "code": "def zscore(x):\n    sd = x.std()\n    if sd == 0:\n        raise ValueError(\"every value is the same, so the SD is 0\")\n    return (x - x.mean()) / sd\n\nzscore(np.array([2., 4., 6.]))\n#> array([-1.22474487,  0.        ,  1.22474487])\nzscore(np.array([5., 5.]))\n#> ValueError: every value is the same, so the SD is 0",
+    "comment": "NumPy's `.std()` divides by **n**, which is what patsy's `standardize()` in Lecture 24 does. pandas' `.std()` divides by n − 1 (like R's `sd()`), so on a Series you would write `.std(ddof=0)`. Don't name your own function `standardize`: patsy would then use yours inside formulas. Check for the problem **before** dividing, or NumPy only warns and returns `nan`. *Py 20 → raise; Py 23 → Two regression traps.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q04",
+    "label": "4 · Subsetting Rows  (Basic Python and NumPy)",
+    "question": "Execute\n\n```python\nm = np.random.default_rng(2102).normal(loc=2, scale=3, size=(10, 4))\n```\n\nCreate a new matrix `big` with only the **rows** of `m` where the value in the first column is greater than 2. What is its shape, and what is the mean of each of its columns?",
+    "code": "m = np.random.default_rng(2102).normal(loc=2, scale=3, size=(10, 4))\nbig = m[m[:, 0] > 2, :]\nbig.shape\n#> (6, 4)\nbig.mean(axis=0)\n#> array([3.55946378, 1.75971805, 3.74074223, 3.22116964])",
+    "comment": "`m[:, 0] > 2` is a mask with one True/False per row, so it goes **before** the comma. HW 4 asked for columns, where the mask goes after it: `m[:, m[0, :] > 1]`. `axis=0` goes down the rows and leaves one number per column; `axis=1` gives rowsums. *Py 16 → masks.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q05",
+    "label": "5 · Complete Observations  (Penguins)",
+    "question": "How many penguins have at least one missing value? Create `complete`, which has only the penguins with no missing values. How many are left?",
+    "code": "penguins.isna().any(axis=1).sum()\n#> np.int64(11)\ncomplete = penguins.dropna()\nlen(complete)\n#> 333",
+    "comment": "`.isna()` gives a True/False table and `.any(axis=1)` asks \"any True in this row?\". `penguins.isna().sum()` counts per **column** instead; adding those up (19) counts some penguins more than once. *Py 18 → missing values.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q06",
+    "label": "6 · Bill Shape  (Penguins)",
+    "question": "Create a new column within `complete` called `bill_ratio` that is the bill length divided by the bill depth. Which species has the highest average ratio?",
+    "code": "complete = complete.copy()\ncomplete[\"bill_ratio\"] = complete.bill_length_mm / complete.bill_depth_mm\ncomplete.groupby(\"species\").bill_ratio.mean()\n#> species\n#> Adelie       2.121478\n#> Chinstrap    2.653756\n#> Gentoo       3.176602\n#> Name: bill_ratio, dtype: float64\ncomplete.groupby(\"species\").bill_ratio.mean().idxmax()\n#> 'Gentoo'",
+    "comment": "A new column needs `complete[\"...\"] =`, not `complete.bill_ratio =`. Arithmetic on two columns works row by row. `.idxmax()` gives the **label** of the largest value, `.max()` the value itself. *Py 18 → new columns; Py 21 → groupby.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q07",
+    "label": "7 · The Heaviest Penguin  (Penguins)",
+    "question": "What are the species, island and body mass of the heaviest penguin in `complete`?",
+    "code": "complete.loc[complete.body_mass_g.idxmax(), [\"species\", \"island\", \"body_mass_g\"]]\n#> species        Gentoo\n#> island         Biscoe\n#> body_mass_g    6300.0\n#> Name: 237, dtype: object",
+    "comment": "`.idxmax()` returns a row **label**, so it goes in `.loc`, not `.iloc`. After `.dropna()` the labels have gaps, so `.iloc` would give a different penguin. *Py 18 → .loc / .iloc.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q08",
+    "label": "8 · Species by Sex  (Penguins)",
+    "question": "Make a table of the mean body mass with `species` in the rows and `sex` in the columns. In which species is the difference between males and females the largest?",
+    "code": "mass = complete.pivot_table(index=\"species\", columns=\"sex\",\n                            values=\"body_mass_g\", aggfunc=\"mean\")\nmass.round(1)\n#> sex        Female    Male\n#> species                  \n#> Adelie     3368.8  4043.5\n#> Chinstrap  3527.2  3939.0\n#> Gentoo     4679.7  5484.8\n(mass[\"Male\"] - mass[\"Female\"]).round(1)\n#> species\n#> Adelie       674.7\n#> Chinstrap    411.8\n#> Gentoo       805.1\n#> dtype: float64\n(mass[\"Male\"] - mass[\"Female\"]).idxmax()\n#> 'Gentoo'",
+    "comment": "`pivot_table` groups by both variables and spreads `sex` into columns. The same table: `complete.groupby([\"species\", \"sex\"]).body_mass_g.mean().unstack()`. *Py 21 → pivot_table.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q09",
+    "label": "9 · Wide to Long  (Penguins)",
+    "question": "Make a dataframe `long` that is tidy by measurement-within-penguin: keep `species`, put the names `bill_length_mm`, `bill_depth_mm` and `flipper_length_mm` in a column `measure` and the values in a column `mm`. How many rows does it have, and what is the mean of each measure for each species?",
+    "code": "long = complete.melt(id_vars=\"species\",\n                     value_vars=[\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\"],\n                     var_name=\"measure\", value_name=\"mm\")\nlen(long)\n#> 999\nlong.groupby([\"species\", \"measure\"]).mm.mean().round(1)\n#> species    measure          \n#> Adelie     bill_depth_mm         18.3\n#>            bill_length_mm        38.8\n#>            flipper_length_mm    190.1\n#> Chinstrap  bill_depth_mm         18.4\n#>            bill_length_mm        48.8\n#>            flipper_length_mm    195.8\n#> Gentoo     bill_depth_mm         15.0\n#>            bill_length_mm        47.6\n#>            flipper_length_mm    217.2\n#> Name: mm, dtype: float64",
+    "comment": "`melt` is R's `pivot_longer()`: `id_vars` stay, `value_vars` are stacked. Three measures for each of 333 penguins = 999 rows. *Py 21 → melt.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q10",
+    "label": "10 · A Scatterplot  (Penguins)",
+    "question": "Make a scatterplot of body mass against flipper length, using `complete`. What does it suggest about the relationship?",
+    "code": "import matplotlib.pyplot as plt\ncomplete.plot.scatter(x=\"flipper_length_mm\", y=\"body_mass_g\")\nplt.show()",
+    "comment": "\"Body mass **against** flipper length\" puts body mass on y. The relationship is positive and close to linear, so the regressions at the end of this quiz are reasonable. With plotnine: `p9.ggplot(complete, p9.aes(x=\"flipper_length_mm\", y=\"body_mass_g\")) + p9.geom_point()`. *Py 19 → pandas plots.*\n\n[![Plot for question 10](files/plots/quiz24-q10.png)](files/plots/quiz24-q10.png)",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q11",
+    "label": "11 · Flattening Games  (Nested Data)",
+    "question": "Execute\n\n```python\ngames = [\n    {\"date\": \"2026-04-04\", \"opponent\": \"Yale\",\n     \"pitchers\": [{\"name\": \"Ava\", \"ip\": 5, \"so\": 7}, {\"name\": \"Bea\", \"ip\": 2, \"so\": 1}]},\n    {\"date\": \"2026-04-05\", \"opponent\": \"Yale\",\n     \"pitchers\": [{\"name\": \"Ava\", \"ip\": 7, \"so\": 9}]},\n    {\"date\": \"2026-04-11\", \"opponent\": \"Brown\",\n     \"pitchers\": [{\"name\": \"Cal\", \"ip\": 4, \"so\": 3}, {\"name\": \"Ava\", \"ip\": 3, \"so\": 4}]},\n    {\"date\": \"2026-04-12\", \"opponent\": \"Penn\", \"pitchers\": []}\n]\n```\n\nCreate a dataframe `lines` with one row per pitcher per game and the columns `opponent`, `name`, `ip` and `so`. How many rows does it have, and which game is missing from it?",
+    "code": "games = [\n    {\"date\": \"2026-04-04\", \"opponent\": \"Yale\",\n     \"pitchers\": [{\"name\": \"Ava\", \"ip\": 5, \"so\": 7}, {\"name\": \"Bea\", \"ip\": 2, \"so\": 1}]},\n    {\"date\": \"2026-04-05\", \"opponent\": \"Yale\",\n     \"pitchers\": [{\"name\": \"Ava\", \"ip\": 7, \"so\": 9}]},\n    {\"date\": \"2026-04-11\", \"opponent\": \"Brown\",\n     \"pitchers\": [{\"name\": \"Cal\", \"ip\": 4, \"so\": 3}, {\"name\": \"Ava\", \"ip\": 3, \"so\": 4}]},\n    {\"date\": \"2026-04-12\", \"opponent\": \"Penn\", \"pitchers\": []}\n]\nrows = []\nfor game in games:\n    for p in game[\"pitchers\"]:\n        rows.append({\"opponent\": game[\"opponent\"], \"name\": p[\"name\"],\n                     \"ip\": p[\"ip\"], \"so\": p[\"so\"]})\nlines = pd.DataFrame(rows)\nlines\n#>   opponent name  ip  so\n#> 0     Yale  Ava   5   7\n#> 1     Yale  Bea   2   1\n#> 2     Yale  Ava   7   9\n#> 3    Brown  Cal   4   3\n#> 4    Brown  Ava   3   4\nlen(lines)\n#> 5\nset(g[\"opponent\"] for g in games) - set(lines.opponent)\n#> {'Penn'}",
+    "comment": "One loop per level: games, then the pitchers inside each game. The Penn game has an empty list, so the inner loop never runs and the game disappears with no error, like the NYT articles with no authors. One line instead: `pd.json_normalize(games, record_path=\"pitchers\", meta=\"opponent\")`. *Py 22 → step_two, data loss.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q12",
+    "label": "12 · Strikeouts per 7 Innings  (Nested Data)",
+    "question": "Using `lines`, compute the number of strikeouts per 7 innings for each pitcher over all of her games.",
+    "code": "totals = lines.groupby(\"name\")[[\"ip\", \"so\"]].sum()\n(7 * totals.so / totals.ip).round(2)\n#> name\n#> Ava    9.33\n#> Bea    3.50\n#> Cal    5.25\n#> dtype: float64",
+    "comment": "Add up first, then divide. Averaging the rate from each game gives a different answer (9.38 instead of 9.33 for Ava), because a 3-inning game would count as much as a 7-inning game. *Py 21 → split-apply-combine.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q13",
+    "label": "13 · Joining the Roster  (Nested Data)",
+    "question": "Execute\n\n```python\nroster = pd.DataFrame({\"name\": [\"Ava\", \"Bea\", \"Dee\"],\n                       \"year\": [2027, 2028, 2029]})\n```\n\nAdd the graduation year to `lines` without losing any rows of `lines`. Who is missing from the roster? How many rows would an inner join have?",
+    "code": "roster = pd.DataFrame({\"name\": [\"Ava\", \"Bea\", \"Dee\"],\n                       \"year\": [2027, 2028, 2029]})\nboth = lines.merge(roster, on=\"name\", how=\"left\")\nboth\n#>   opponent name  ip  so    year\n#> 0     Yale  Ava   5   7  2027.0\n#> 1     Yale  Bea   2   1  2028.0\n#> 2     Yale  Ava   7   9  2027.0\n#> 3    Brown  Cal   4   3     NaN\n#> 4    Brown  Ava   3   4  2027.0\nboth.loc[both.year.isna(), \"name\"].unique().tolist()\n#> ['Cal']\nlen(lines.merge(roster, on=\"name\"))\n#> 4",
+    "comment": "`how=\"left\"` keeps every row of the left table and fills in `NaN` where there is no match. `merge` is an **inner** join by default, which drops Cal without telling you. Dee pitched in no games, so neither version has her. `year` became a float because `NaN` is a float. *Py 21 → merge; Rec 12.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q14",
+    "label": "14 · Two Species  (Distributions and Tests)",
+    "question": "Do Adelie and Chinstrap penguins in `complete` have the same mean body mass? Test it without assuming equal variances. Then test whether the two body mass **distributions** are the same.",
+    "code": "a = complete.loc[complete.species == \"Adelie\", \"body_mass_g\"]\nc = complete.loc[complete.species == \"Chinstrap\", \"body_mass_g\"]\na.mean().round(1), c.mean().round(1)\n#> (np.float64(3706.2), np.float64(3733.1))\nscipy.stats.ttest_ind(a, c, equal_var=False)\n#> TtestResult(statistic=np.float64(-0.44792967534690686), pvalue=np.float64(0.6548333152810651), df=np.float64(154.03261935924448))\nscipy.stats.ks_2samp(a, c)\n#> KstestResult(statistic=np.float64(0.12026591458501208), pvalue=np.float64(0.4680655161653631), statistic_location=np.float64(3200.0), statistic_sign=np.int8(1))",
+    "comment": "`equal_var=False` is Welch's test, which R's `t.test()` uses by default; SciPy's default assumes equal variances. p = 0.65 for the means and p = 0.47 for the distributions, so there is no evidence of a difference in either. That is not proof that the two species weigh the same. *Py 23 → Two-sample t test; KS test.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q15",
+    "label": "15 · A Normal Model  (Distributions and Tests)",
+    "question": "Suppose the body mass of Adelie penguins is normal with the mean and standard deviation (with n − 1) in `complete`. According to this model, what proportion weigh more than 4,500 grams? What proportion of the Adelie penguins in the data do?",
+    "code": "X = scipy.stats.Normal(mu=a.mean(), sigma=a.std())\n1 - X.cdf(4500)\n#> np.float64(0.041732851119941294)\n(a > 4500).mean()\n#> np.float64(0.04794520547945205)",
+    "comment": "About 4.2% under the model and 4.8% in the data, so the model is close here. pandas' `.std()` already uses n − 1. The mean of a True/False Series is the proportion of `True`. Old style: `scipy.stats.norm.sf(4500, loc=a.mean(), scale=a.std())`. *Py 23 → Normal.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q16",
+    "label": "16 · Design Matrix  (Linear Models)",
+    "question": "Use `patsy.dmatrices` on `complete` to make `y` and `X` for a regression of `body_mass_g` on `flipper_length_mm` and the standardized `bill_length_mm`. What are the shape and the column names of `X`? What is the shape if you use the original `penguins` instead?",
+    "code": "f = \"body_mass_g ~ flipper_length_mm + standardize(bill_length_mm)\"\ny, X = patsy.dmatrices(f, complete)\nX.shape\n#> (333, 3)\nX.design_info.column_names\n#> ['Intercept', 'flipper_length_mm', 'standardize(bill_length_mm)']\npatsy.dmatrices(f, penguins)[1].shape\n#> (0, 3)",
+    "comment": "The formula adds the `Intercept` column, so 2 predictors give 3 columns. With the original `penguins` you get **0 rows** and no error: 2 bill lengths are missing, so the mean that `standardize()` computes is `NaN`, every standardized value is `NaN`, and patsy drops every row. Use `.dropna()` first. *Py 24 → Missing values and standardize().*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q17",
+    "label": "17 · Statsmodels  (Linear Models)",
+    "question": "Fit that regression by OLS using the matrices `y` and `X`. Report the coefficients and the R-squared.",
+    "code": "results = sm.OLS(y, X).fit()\nresults.params\n#> array([-5618.15601445,    48.88969177,    27.07619897])\nresults.rsquared\n#> np.float64(0.7627425336380345)",
+    "comment": "The order is the order of the columns of `X`: intercept, flipper, standardized bill. Holding bill length fixed, 1 mm more flipper goes with about 49 grams more body mass. R² = 0.76: the two predictors account for 76% of the variation in body mass. The outcome comes **first** in `sm.OLS(y, X)`, and nothing is estimated until `.fit()`. *Py 24 → Statsmodels.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q18",
+    "label": "18 · The R-like Way  (Linear Models)",
+    "question": "Fit the same regression with `smf.ols`. Then predict the body mass of a penguin with a 200 mm flipper and a 45 mm bill.",
+    "code": "f = \"body_mass_g ~ flipper_length_mm + standardize(bill_length_mm)\"\nfit = smf.ols(f, data=complete).fit()\nfit.params\n#> Intercept                     -5618.156014\n#> flipper_length_mm                48.889692\n#> standardize(bill_length_mm)      27.076199\n#> dtype: float64\nnew = pd.DataFrame({\"flipper_length_mm\": [200], \"bill_length_mm\": [45]})\nfit.predict(new)\n#> 0    4164.776679\n#> dtype: float64",
+    "comment": "The coefficients match, now with names. Give `.predict()` the **raw** 45: patsy remembers the mean and SD of the original data and standardizes it for you. The column names have to match the formula. *Py 24 → More R-like way.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q19",
+    "label": "19 · Reading the Summary  (Linear Models)",
+    "question": "These lines are from `results.summary()` in Lecture 24, with one number removed:\n\n```\nNo. Observations:   5      R-squared:   0.042\n\n                     coef   std err        t    P>|t|    [0.025    0.975]\nIntercept          0.5173     3.467    0.149    0.895   -14.401    15.436\nx0                -0.0791     1.057        ?    0.947    -4.628     4.470\nstandardize(x1)   -0.4427     1.495   -0.296    0.795    -6.876     5.990\n```\n\nWhat is the missing t statistic? How many residual degrees of freedom are there? How many of the three coefficients are significant at the 5% level?",
+    "code": "round(-0.0791 / 1.057, 3)\n#> -0.075\n5 - 3\n#> 2",
+    "comment": "t = coef / std err = −0.075. Residual df = observations − coefficients = 5 − 3 = 2 (the intercept counts). **None** are significant: every p-value is above 0.05 and every interval contains 0, which are two ways of saying the same thing. *Py 24 → Summaries of OLS.*",
+    "key": false,
+    "lang": "python",
+    "hide": true
+   },
+   {
+    "id": "quiz-24-q20",
+    "label": "20 · Does Standardizing Matter?  (Linear Models)",
+    "question": "Fit the regression again with the raw `bill_length_mm` instead of the standardized one. Compare the bill length coefficient, its t statistic and the R-squared of the two fits. Which of them change?",
+    "code": "raw = smf.ols(\"body_mass_g ~ flipper_length_mm + bill_length_mm\", data=complete).fit()\nraw.params[\"bill_length_mm\"], fit.params[\"standardize(bill_length_mm)\"]\n#> (np.float64(4.958601257760243), np.float64(27.076198973756167))\nraw.tvalues[\"bill_length_mm\"], fit.tvalues[\"standardize(bill_length_mm)\"]\n#> (np.float64(0.9511070010073763), np.float64(0.9511070010074008))\nraw.rsquared, fit.rsquared\n#> (np.float64(0.7627425336380346), np.float64(0.7627425336380345))",
+    "comment": "Only the coefficient (and the intercept) changes. 4.96 is grams per **1 mm** of bill; 27.08 is grams per **1 SD** of bill (5.46 mm), and 4.96 × 5.46 = 27.08. The t statistic (0.95), p-value, R² and predictions are the same, because it is the same model in different units. *Py 24 → Summaries of OLS; Py 23 → Two regression traps.*",
     "key": false,
     "lang": "python",
     "hide": true

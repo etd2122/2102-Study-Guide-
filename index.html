@@ -422,8 +422,17 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
 .try-l{font-size:13px;color:var(--muted)}
 .try-body code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
 .try-code,.try-in{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:10px 12px;font-family:var(--mono);font-size:14px;line-height:1.55}
-.try-code{resize:vertical;min-height:120px;white-space:pre;overflow:auto;tab-size:4}
+.try-code{resize:vertical;min-height:120px;white-space:pre;overflow:auto;tab-size:4;flex:1;min-width:0;width:auto;border:0;border-radius:0 6px 6px 0}
+.try-ed{display:flex;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.try-ed:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.try-ed .try-code:focus-visible{outline:none}
+.try-nums{position:relative;flex:none;width:38px;overflow:hidden;border-right:1px solid var(--line);background:var(--code-bg);border-radius:6px 0 0 6px;user-select:none}
+.try-nums>div{position:absolute;inset:0 0 auto 0;padding:10px 8px 10px 0;text-align:right;white-space:pre;font-family:var(--mono);font-size:14px;line-height:1.55;color:var(--muted);font-variant-numeric:tabular-nums}
+.try-nums b{display:inline-block;margin:0 -8px 0 0;padding:0 8px 0 6px;background:var(--danger);color:var(--panel);font-weight:600}
+.try-f{display:flex;flex-direction:column;gap:4px}
+.try-img{display:block;margin-bottom:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .try-in{max-width:220px;padding:6px 10px}
+select.try-in{max-width:100%;width:fit-content;font-family:var(--body)}
 .try-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .try-keys{margin-left:auto;font-size:12px;color:var(--muted)}
 .try-body .btn:disabled{opacity:.55;cursor:wait}
@@ -442,7 +451,7 @@ details.alt{border-left-width:1px;border-left-color:color-mix(in srgb,var(--acce
 .try-out{margin:0;padding:10px 12px;background:var(--code-bg);border-radius:6px;font-family:var(--mono);font-size:13px;white-space:pre-wrap;max-height:300px;overflow:auto}
 .try-out .e{color:var(--danger)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:640px){.try-keys{display:none}.try-code{font-size:16px}}
+@media (max-width:640px){.try-keys{display:none}.try-code,.try-nums>div{font-size:16px}input.try-in,select.try-in{font-size:16px}}
 .lookup tr.grp td{background:var(--code-bg);font-weight:650;color:var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head>

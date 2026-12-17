@@ -160,15 +160,29 @@ class Ticks(ast.NodeTransformer):
     visit_For = visit_While = _loop
 
 
-def base(given=None):
+LIMIT = 1500000
+
+
+def base(given=None, seen=None):
     count = [0]
     def tick():
         count[0] += 1
-        if count[0] > 200000:
+        if count[0] > LIMIT:
             raise TooLong()
-    ns = {"np": np, "pd": pd, "tips": tips(), "__name__": "__main__", "__tick__": tick}
-    ns.update(copy.deepcopy(given or {}))
+    def rec_print(*a, **k):
+        if seen is not None:
+            seen.extend(snap(v) for v in a)
+        print(*a, **k)
+    ns = {"np": np, "pd": pd, "tips": tips(), "__name__": "__main__", "__tick__": tick, "print": rec_print}
+    ns.update(given() if callable(given) else copy.deepcopy(given or {}))
     return ns
+
+
+def snap(v):
+    """Remember a shown value as it was, even if the code changes it later."""
+    if isinstance(v, (pd.DataFrame, pd.Series)):
+        return v.copy(deep=False)
+    return copy.copy(v) if isinstance(v, (list, dict, set)) else v
 
 
 def explain(e, code, ns):
@@ -177,9 +191,15 @@ def explain(e, code, ns):
     if t == "NameError":
         n = (re.search(r"name '(\w+)'", m) or [None, "that"])[1]
         close = [k for k in ns if not k.startswith("_") and k.lower() == n.lower() and k != n]
+        mods = {"pd": "import pandas as pd", "np": "import numpy as np", "plt": "import matplotlib.pyplot as plt", "patsy": "import patsy", "scipy": "import scipy.stats",
+                "sm": "import statsmodels.api as sm", "smf": "import statsmodels.formula.api as smf", "json": "import json", "StringIO": "from io import StringIO"}
+        if n in mods:
+            return f"`{n}` isn't imported yet. Add `{mods[n]}` at the top."
         return f"`{n}` doesn't exist yet. " + (f"You have `{close[0]}`: capital letters matter." if close else "Create it first, or check the spelling.")
     if t == "TypeError" and "unsupported operand" in m and "'list'" in m:
         return "You're doing math on a whole list. A plain list can't do that: use `sum(x)`, a loop, or `pd.Series(x)` first."
+    if t == "TypeError" and "does not support operation" in m:
+        return "You can't average text columns. Pick the number column before the summary, like `groupby(\"...\")[\"tip\"].mean()`."
     if t == "TypeError" and "for &" in m:
         return "`&` doesn't join two results. To return or store two things, separate them with a comma."
     if t == "TypeError" and "not iterable" in m:
@@ -192,6 +212,10 @@ def explain(e, code, ns):
         return "The function got the wrong number of inputs. Compare your call with the names in the `def` line."
     if t == "AttributeError" and "'NoneType'" in m:
         return "Something is `None`, often from `x = x.append(...)`. Write just `x.append(...)`."
+    if t == "AttributeError" and "Normal" in m and "scipy" in m:
+        return "This browser loaded an older SciPy without `Normal`. Reload the page, or do this one in RStudio."
+    if t == "AttributeError" and "DataFrame" in m:
+        return "This DataFrame has no column or method with that name. Check the spelling with `.columns`."
     if t == "AttributeError":
         return "That method doesn't exist for this object. Check the spelling, and whether it's a list, a dict or a DataFrame."
     if t == "ValueError" and "ambiguous" in m:
@@ -200,6 +224,12 @@ def explain(e, code, ns):
         return "That text can't become a number. This is the error to catch with `except ValueError:`."
     if t == "ValueError" and "unpack" in m:
         return "The number of names on the left of `=` doesn't match the number of values on the right."
+    if t == "MergeError":
+        return "The `validate=` you chose isn't true for these tables. Many ratings point to one movie, so which side is the \"many\"?"
+    if t == "ValueError" and "duplicate entries" in m:
+        return "`pivot` found two values for the same box. `pivot_table` can combine them with `aggfunc`."
+    if t == "PatsyError":
+        return "The formula can't find one of those names. Check the spelling and that you passed `data=`."
     if t == "KeyError":
         return "That key or column doesn't exist. Check the spelling and the quotes."
     if t == "IndexError":
@@ -212,9 +242,10 @@ def explain(e, code, ns):
 
 
 class Run:
-    def __init__(self, code, tree, given=None, keep_going=False, override=None):
+    def __init__(self, code, tree, given=None, allow=(), override=None):
         self.code, self.tree, self.given = code, tree, given or {}
-        self.ns, self.stmts, self.error, self.err_line, self.hint = base(given), [], "", 0, ""
+        self.seen, self.allowed = [], []      # values shown; errors the question expects
+        self.ns, self.stmts, self.error, self.err_line, self.hint = base(given, self.seen), [], "", 0, ""
         self.exc = None
         if override:
             self.ns.update(copy.deepcopy(override))
@@ -231,11 +262,12 @@ class Run:
                     if isinstance(st, ast.Expr):
                         val = eval(compile(ast.Expression(st.value), FN, "eval"), self.ns)
                         if val is not None:
+                            self.seen.append(snap(val))
                             print(repr(val))
                     else:
                         exec(compile(ast.Module([st], []), FN, "exec"), self.ns)
             except TooLong:
-                self.error, self.err_line = "Your loop never stops", orig.lineno
+                self.error, self.err_line = "Your loop never stops (it ran over a million times)", orig.lineno
                 self.hint = "Something inside the loop has to end it: a `break` that is reached, or a condition that becomes False."
             except (Exception, SystemExit, KeyboardInterrupt) as e:
                 ln, tb = orig.lineno, e.__traceback__
@@ -244,7 +276,8 @@ class Run:
                         ln = tb.tb_lineno
                     tb = tb.tb_next
                 msg = f"{type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}".strip()
-                if keep_going:
+                if type(e).__name__ in allow:
+                    self.allowed.append(type(e).__name__)
                     print(msg, file=buf)
                 else:
                     self.exc, self.error, self.err_line, self.hint = e, msg, ln, explain(e, code, self.ns)
@@ -790,14 +823,16 @@ GIVEN = {
     "q12": {"bills": [12.5, 48.2, 7.0, 31.9, 22.4]},
     "q16": {"raw": ["3.5", "4", "n/a", "2.25"]},
 }
+ALLOW = {"q19": ("TypeError", "ValueError")}   # errors the question asks for
+PLOT = {}
 GRADERS = {k: v for k, v in list(globals().items()) if re.fullmatch(r"q\d\d", k)}
 
 
 def check(qid, code, grade=True):
     """qid like 'quiz-20-q07'. Returns a dict for the page."""
-    q = qid.rsplit("-", 1)[-1]
+    q = qid if not qid.startswith("quiz-20") else qid.rsplit("-", 1)[-1]
     code = clean(code)
-    res = dict(ok=False, format=[], error="", line=0, text="", hint="", output="", answer=[])
+    res = dict(ok=False, format=[], error="", line=0, text="", hint="", output="", answer=[], image="")
     if not mask(code).strip():
         res["format"] = [[False, "Type your code first."]]
         return res
@@ -805,7 +840,13 @@ def check(qid, code, grade=True):
     res["format"] = fmt
     if tree is None:
         return res
-    r = Run(code, tree, GIVEN.get(q), keep_going=(q == "q19"))
+    if not q.startswith("q") or len(q) > 3:
+        import quizcheck_more      # Quizzes 21 to 23; adds its graders to the tables below
+    if PLOT.get(q):
+        PLOT[q]("start")
+    r = Run(code, tree, GIVEN.get(q), allow=ALLOW.get(q, ()))
+    if PLOT.get(q):
+        res["image"] = PLOT[q]("image")
     res["output"] = r.out[:6000] + ("\n..." if len(r.out) > 6000 else "")
     if r.error:
         ls = code.split("\n")
@@ -813,7 +854,10 @@ def check(qid, code, grade=True):
         return res
     if grade:
         try:
-            res["answer"] = GRADERS[q](r)
+            res["answer"] = [[a[0], a[1]] for a in GRADERS[q](r)]
+            bare = [v.__name__ for v in r.seen if type(v).__name__ in ("method", "builtin_function_or_method")]
+            if bare:
+                res["answer"].insert(0, [False, f"You left the parentheses off `{bare[0]}`. Without `()` Python shows the function (\"<bound method ...\") and never runs it."])
             res["ok"] = all(i[0] is not False for i in res["answer"])
         except Exception as e:
             res["answer"] = [[None, f"The checker couldn't judge this version ({type(e).__name__}). Compare your output with Show answer."]]

@@ -1,5 +1,5 @@
 // STAT 2102 study guide data. Replace this file with the one you download from the site.
-window.ENTRIES_SAVED = "2026-12-14T17:00:00Z";
+window.ENTRIES_SAVED = "2026-12-16T23:55:00Z";
 window.ENTRIES = {
  "py-14": {
   "type": "py",
@@ -7029,7 +7029,7 @@ window.ENTRIES = {
    {
     "id": "quiz-22-q19",
     "label": "19 · pd.read_json  (Read JSON Into pandas)",
-    "question": "Execute\n\n```python\nfood = pd.read_json('[{\"id\": 1, \"name\": \"apple\", \"portions\": [{\"grams\": 182}, {\"grams\": 5}]}, {\"id\": 2, \"name\": \"tea\", \"portions\": [{\"grams\": 240}]}]')\n```\n\nUse a `lambda` function to replace the `portions` field with the number of grams from the *first* portion given for each observation.",
+    "question": "Execute\n\n```python\nfrom io import StringIO\nfood = pd.read_json(StringIO('[{\"id\": 1, \"name\": \"apple\", \"portions\": [{\"grams\": 182}, {\"grams\": 5}]}, {\"id\": 2, \"name\": \"tea\", \"portions\": [{\"grams\": 240}]}]'))\n```\n\nUse a `lambda` function to replace the `portions` field with the number of grams from the *first* portion given for each observation.",
     "code": "from io import StringIO\nfood = pd.read_json(StringIO('[{\"id\": 1, \"name\": \"apple\", \"portions\": [{\"grams\": 182}, {\"grams\": 5}]}, {\"id\": 2, \"name\": \"tea\", \"portions\": [{\"grams\": 240}]}]'))\nfood\n#>    id   name                        portions\n#> 0   1  apple  [{'grams': 182}, {'grams': 5}]\n#> 1   2    tea                [{'grams': 240}]\nfood[\"portions\"] = food.portions.apply(lambda p: p[0][\"grams\"])\nfood\n#>    id   name  portions\n#> 0   1  apple       182\n#> 1   2    tea       240",
     "comment": "Each `portions` cell is a **list of dicts**: `p[0]` = first portion, `[\"grams\"]` = its grams. Exactly HW 6's \"Portions Information\" question. (Newer pandas wants literal JSON text wrapped in `StringIO`; a URL or file name works directly.) *HW 6; Py 22.*",
     "key": false,
